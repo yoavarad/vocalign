@@ -6,3 +6,4 @@ ratings/
 *.flac
 *.m4a
 .superpowers/
+.ydk/cache/

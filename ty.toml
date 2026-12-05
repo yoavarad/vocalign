@@ -1,0 +1,6 @@
+[src]
+exclude = ["spikes", ".claude"]
+
+# Spike-only packages live in per-spike virtual environments.
+[analysis]
+allowed-unresolved-imports = ["phonikud.**", "phonikud_onnx.**", "renikud_onnx.**", "huggingface_hub.**", "tokenizers.**", "onnxruntime.**"]

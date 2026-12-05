@@ -1,0 +1,3 @@
+# Spikes are throwaway; .claude holds generated hooks. Neither is product code.
+extend-exclude = ["spikes", ".claude"]
+force-exclude = true

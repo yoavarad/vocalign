@@ -1,0 +1,8 @@
+# Copyrighted song material and local ratings: never committed
+data/
+ratings/
+*.mp3
+*.wav
+*.flac
+*.m4a
+.superpowers/

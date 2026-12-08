@@ -121,7 +121,7 @@ If it reports an extra repeat, fix `lyrics.txt`, run the suggester and `run` aga
   - The repeat check reported "printed 1, heard 3". The last word of that line was still stretched into a later repeat (one error far over the limit), so fix a reported mismatch before trusting the numbers.
   - Pitch gave a value for all 30 syllables; accuracy not checked.
 - This is clear synthetic speech and says nothing about accuracy on singing (unverified).
-- GPU run and memory use on 6 GB: not tried (unverified).
+- GPU run and memory use on 6 GB: see the JamendoLyrics check below.
 - `forced_align` is deprecated, to be removed in torchaudio 2.9 (verified from its warning): keep the 2.8.0 pin.
 
 ## Results
@@ -138,3 +138,58 @@ Optimistic: the labels are corrected suggestions (see "How far to trust the numb
 - Listening notes, pitch:
 - Repeat mismatches:
 - What would need hand-fixing, and estimated minutes:
+
+## Independent check: JamendoLyrics, word onsets (2026-12-08)
+
+Script `spikes/audio/jamendo.py` (throwaway). It calls `evaluate.py`'s own `run` unchanged on the 20 English songs of [JamendoLyrics](https://huggingface.co/datasets/jamendolyrics/jamendolyrics) (local copy, 5693 annotated words, 72 minutes) and compares each predicted word onset with the annotated `word_start`.
+"Separated" is the real pipeline. "Mix" skips separation and aligns the unseparated song. No setting or offset was tuned on this set (verified: nothing was changed after seeing numbers). All numbers below are measured here (verified).
+
+| pooled | words | not aligned | median ms | p90 ms | within 150 ms % | within 300 ms % | over 1 s | median signed ms (+ = late) |
+|---|---|---|---|---|---|---|---|---|
+| separated | 5693 | 0 | 40 | 181 | 87.2 | 93.8 | 171 | +22 |
+| mix | 5693 | 0 | 54 | 3295 | 71.3 | 78.1 | 869 | +27 |
+
+- **Pooled median 40 ms against the 150 ms limit**, which was set for syllables of the user's song; this is words of other songs, so it is not a pass of the Task 5 test.
+- 19 of 20 songs have a median of at most 150 ms (the other: 152 ms). With the mix: 15 of 20.
+- The typical word is close, but the tail is not: 171 words (3.0 %) are more than 1 s off, 126 of them in four songs; one song has a p90 of about 11 s.
+- Separation mainly removes large errors: p90 3295 to 181 ms, words over 1 s 869 to 171. With the mix, two songs lose most of the alignment (median 16 s and 33 s).
+- Predictions lean late by a median of 22 ms. Not corrected. The cause is unknown (annotation convention, aligner, or MP3 decoder delay; unverified).
+- No word was left unaligned and no song failed. This is no quality sign: forced alignment places every word somewhere.
+- 52 words are not in CMUdict. That only affects syllable splitting inside a word, not the word onsets measured here (verified in the code).
+
+| song | words | median ms | p90 ms | within 150 / 300 ms % | median signed ms | mix: median ms | mix: within 150 ms % |
+|---|---|---|---|---|---|---|---|
+| Avercage - Embers | 189 | 152 | 1704 | 49 / 66 | +89 | 16007 | 3 |
+| Color Out - Falling Star | 224 | 115 | 259 | 66 / 92 | +111 | 169 | 46 |
+| Cortez - Feel  Stripped | 355 | 42 | 143 | 90 / 98 | +28 | 45 | 89 |
+| Explosive Ear Candy - Like The Sun | 265 | 36 | 115 | 94 / 98 | +2 | 56 | 68 |
+| HILA - Give Me the Same | 322 | 51 | 260 | 84 / 92 | +31 | 57 | 76 |
+| JASON MILLER - CROWD PLEASER | 521 | 31 | 88 | 98 / 100 | +11 | 31 | 97 |
+| Kinematic - Peyote | 147 | 49 | 261 | 84 / 90 | +3 | 119 | 53 |
+| LUNABLIND - Vision  Radio Edit | 288 | 36 | 97 | 97 / 100 | +22 | 47 | 84 |
+| Lower Loveday - Is It Right | 212 | 50 | 167 | 88 / 95 | +29 | 293 | 44 |
+| Moon I Mean - Wrong Concept | 272 | 38 | 127 | 92 / 98 | +11 | 96 | 59 |
+| Pure Mids - The Leader | 114 | 107 | 11137 | 57 / 67 | +61 | 32982 | 27 |
+| Quentin Hannappe - Keep On | 175 | 29 | 96 | 97 / 98 | +8 | 36 | 85 |
+| Ridgway - Fire Inside | 304 | 37 | 343 | 80 / 89 | +13 | 78 | 60 |
+| Rxbyn - Bad Side | 440 | 39 | 157 | 89 / 95 | +22 | 43 | 84 |
+| Slingshot Miracle - Whistler | 162 | 44 | 246 | 83 / 93 | +28 | 122 | 52 |
+| Songwriterz - Back In Time | 238 | 28 | 155 | 89 / 97 | +8 | 82 | 61 |
+| The.madpix.project - One Way Street | 183 | 37 | 160 | 88 / 98 | +23 | 60 | 69 |
+| The Rinn - Voices  2017 Version | 203 | 37 | 153 | 89 / 97 | +13 | 351 | 41 |
+| Tom Orlando - The One  feat. Tina G | 498 | 34 | 2621 | 81 / 85 | +17 | 35 | 79 |
+| Wordsmith - The Statement | 581 | 27 | 84 | 99 / 100 | +24 | 29 | 97 |
+
+**6 GB GPU (RTX 4050 Laptop):** all 20 whole songs fitted. Peak PyTorch memory, allocated / reserved: separation 630 / 1710 MiB, alignment 2048 / 2190 MiB, pitch 1407 / 1690 MiB (verified).
+The models run one after another, not together; `nvidia-smi` showed about 2.3 GB during one spot check (single observation, not saved). Chunking is `evaluate.py`'s own: Demucs splits the song into segments (`split=True`), the aligner takes 30 s windows with 2 s of context, forced alignment runs once over the whole song on CPU, pitch uses batches of 512 frames (verified in the code).
+**Run time:** separated 925 s (about 15 minutes, 4.7 times faster than real time, including pitch and reloading the models for each song); mix 200 s (no separation, no pitch) (verified).
+
+Limits:
+
+- Word onsets only. A word onset is also its first syllable's onset; syllables inside words are **not** measured, and those are placed from the spelling.
+- Not the user's song, and the 20 songs may not resemble it (unverified).
+- Whether the annotators marked the first consonant or the vowel is not checked; the dataset README does not say (unverified). Annotation accuracy itself is not checked.
+- The aligner was given the dataset's own word list (not checked against the audio); a hand-typed `lyrics.txt` with missing repeats would likely do worse (unverified).
+- One run only. Demucs uses a random time shift by default, so a rerun may differ slightly (unverified).
+
+Rerun (offline, `$d` as above): `& $d\venvs\audio\Scripts\python.exe spikes\audio\jamendo.py run`. Output is in `data\spikes\audio\jamendo\` (`summary.txt` has both full per-song tables).

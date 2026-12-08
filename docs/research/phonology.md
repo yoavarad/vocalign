@@ -1,8 +1,8 @@
 # Hebrew sound tool: Phonikud or ReNikud
 
-Step 0 research, 2026-12-05; results added 2026-12-08 from the user's filled sheet `data/spikes/phonology/review.md`. **Status: tool and threshold proposed, waiting for the user to accept them.**
+Step 0 research, 2026-12-05; results added 2026-12-08 from the user's filled sheet `data/spikes/phonology/review.md`. **Status: the user decided on 2026-12-08: ReNikud, and the 95% bar for syllables and for stress. The optional-syllable bar is still a placeholder.**
 
-**Recommendation:** Phonikud, although ReNikud was more accurate here (see [Tool choice](#tool-choice)). **Proposed step 1 threshold:** at least 95% of words right for syllables and, separately, for stress; for optional syllables at least 90%, a placeholder with no measurement behind it.
+**Decision:** ReNikud checks syllables and stress (see [Tool choice](#tool-choice)). **Accepted step 1 threshold:** at least 95% of words right for syllables and, separately, for stress. For optional syllables, at least 90% is a placeholder, not accepted and with no measurement behind it.
 
 Claims are marked **verified** (read in the source or measured here) or **unverified**. A mark under a heading covers the whole section except where a claim is marked otherwise.
 
@@ -165,40 +165,39 @@ One word, שר (2.7), is wrong for both tools; the sheet marks it `+`.
 
 ## Tool choice
 
-**Proposed: Phonikud.** This is a judgment, not a measurement. Its main reason, the vowelled output, rests on text whose quality was never reviewed: that it is good enough for the lyrics sheet is **unverified**.
+**Decided by the user, 2026-12-08: ReNikud** checks syllables and stress.
 
-For Phonikud:
+Why:
 
-- The lyrics sheet needs vowelled Hebrew. Only Phonikud returns it (**verified**).
-- The checker needs optional syllables. Neither tool returns them, but Phonikud's marks (meteg, hataf, patah) give something to derive them from; ReNikud's phonemes do not mark vocal shva or hataf (**verified**). Whether the marks are good enough is **unverified**.
+- Higher accuracy here: 6 more words than Phonikud right for syllables and 3 more for stress (**verified** on these 108 words). The gap is not statistically settled (see [Limits](#limits-of-these-results)).
+- Model download about 15 times smaller and inference about 9 times faster (**verified**: measured 2026-12-05, times from one run).
 
-Against, which is the price of this choice:
+Costs of this choice:
 
-- Less accurate here: 3 fewer words than ReNikud for stress, 6 for syllables and 6 fully right (**verified**).
-- Weakest on slang and on literary forms where speech has another syllable count (**verified** on these lines). A wrong syllable count would pass the hard rules unnoticed (**unverified**: the checker is not built).
-- About 15 times larger and about 9 times slower here (**verified**), which may matter for checking during writing (step 5b) (**unverified**).
-- On syllables it is below the threshold proposed below (**verified** on these 108 words).
+- No vowelled Hebrew (**verified**), which the lyrics sheet needs. How to get it is decided when the lyrics sheet is built. Phonikud is the candidate; its vowelled text was never reviewed (**verified**), and using it means two tools that may disagree on a word (they differ on 14 of 108 here, **verified**).
+- No optional syllables, and no marks for vocal shva or hataf to derive them from (**verified** for the calls the spike uses). They need our own rules, which are untested.
+- It still failed on 5 of 108 words: a slang word, stress in a loanword and a name, and two homographs (**verified**).
 
-ReNikud would be the better choice if the vowelled sheet and optional syllables could be had another way (**unverified** judgment). Using both tools was not evaluated. ReNikud's repository reports 89.3% word accuracy against 86.1% for Phonikud on its own 100-sentence benchmark ([docs/EVALUATION.md](https://github.com/renikud/renikud/blob/main/docs/EVALUATION.md)); this is self-reported, not on lyrics, and not reproduced here (**unverified**).
+ReNikud's repository reports 89.3% word accuracy against 86.1% for Phonikud on its own 100-sentence benchmark ([docs/EVALUATION.md](https://github.com/renikud/renikud/blob/main/docs/EVALUATION.md)); this is self-reported, not on lyrics, and not reproduced here (**unverified**).
 
 ## Step 1 pass threshold
 
-**Proposed**, to be fixed before the 50-line test is run. At the 5.4 words per line seen here, the test has about 270 words.
+**The 95% bars for syllables and stress were accepted by the user on 2026-12-08.** The optional-syllable bar is a placeholder, to be fixed before the 50-line test is run. At the 5.4 words per line seen here, the test has about 270 words.
 
 | Measure | Pass |
 |---|---|
 | Syllables (spoken form), per word | at least 95% |
 | Stress, per word | at least 95% |
-| Optional syllables: words where the allowed forms are exactly the user's | at least 90% of words that have an optional syllable in either the tool's or the user's answer |
+| Optional syllables: words where the allowed forms are exactly the user's | placeholder, not accepted: at least 90% of words that have an optional syllable in either the tool's or the user's answer |
 
 Basis:
 
-- The 95% figures are the assistant's judgment (**unverified**), not derived from any requirement. **The user decides.**
+- The 95% figures were proposed as the assistant's judgment (**unverified**), not derived from any requirement, and accepted by the user.
 - Arithmetic: with 5.4 words per line and independent errors (**unverified** assumption), 95% on one measure leaves about 76% of lines free of that error (0.95^5.4), and 95% on both leaves about 57% of lines free of both (0.95^10.8). A tool just passing can therefore still leave many lines with an error.
-- Phonikud measured 93.5% for syllables and 95.4% for stress (**verified**), so passing is not assured: syllables would fail as of now and stress has almost no margin.
-- The optional-syllable figure is a placeholder with **no measurement behind it** (**unverified**).
+- On the 108 words here ReNikud measured 99.1% for syllables and 98.1% for stress, Phonikud 93.5% and 95.4% (**verified**). Passing the 50-line test is not assured for either (**unverified**).
+- The optional-syllable figure is a placeholder with **no measurement behind it** (**unverified**); it was not accepted.
 - Consonant and vowel-sound errors have no pass bar, but are counted and reported in the 50-line test, since rhyme depends on them. A vowel error also counts against syllables, as above.
 
-If Phonikud fails the test, score ReNikud on the same 50 lines and decide then.
+Both tools are scored on the 50-line test.
 
-For the test: use lines not seen here, closer to real lyrics; score the tool without hand pronunciation overrides; have the user mark optional syllables; and hide tool output from the reviewer, or at least have the reviewer write the forms first.
+For the test: use lines not seen here, closer to real lyrics; score each tool without hand pronunciation overrides; have the user mark optional syllables; and hide tool output from the reviewer, or at least have the reviewer write the forms first.

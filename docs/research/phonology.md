@@ -217,7 +217,7 @@ Measured 2026-12-08 on CPU (`renikud-onnx` 0.1.1, model `a59c632`, onnxruntime 1
 
 - The cause is not the spike's syllable splitter: the vowel is already missing from the tool's raw output (**verified**).
 - It is the model's prediction. It reads the whole input as characters; its probability of `a` after ש is 0.96 for the word alone and 0.35 before עולם (**verified**).
-- `ʃlom ʔolam` is also a real Hebrew reading ("peace of the world", construct form), as is `ʃlom` in שלום בית, where the model gives it too. So this case may be a choice between two readings rather than an error (**unverified**, for the user). Phonikud gives the same two forms (**verified**).
+- `ʃlom ʔolam` is also a real Hebrew reading ("peace of the world", construct form), as is `ʃlom` in שלום בית, where the model gives it too. The user decided on 2026-12-08: the correct form here is `ʃalom ʔolam`, maybe not the most correct Hebrew but how people say it. So for this project `ʃlˈom ʔolˈam` counts as an error: the checker should follow spoken usage, and such lines need a pronunciation override. Phonikud gives the same two forms (**verified**).
 
 ### The 108 reviewed words
 

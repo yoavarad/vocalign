@@ -3,6 +3,7 @@
 Run with the spike venv: <venv>/Scripts/python.exe -I -B word_vs_line.py DATA_DIR MODEL_ONNX
 DATA_DIR holds lines.txt and review.md. Reads only, prints only. CPU.
 """
+import io
 import re
 import sys
 from pathlib import Path
@@ -11,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from renikud_onnx import G2P
 from try_tools import STRESS, syllabify, words
 
+assert isinstance(sys.stdout, io.TextIOWrapper)
 sys.stdout.reconfigure(encoding="utf-8")
 data, g2p = Path(sys.argv[1]), G2P(sys.argv[2])
 

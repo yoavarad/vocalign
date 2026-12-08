@@ -8,6 +8,7 @@ Run with the venv under data/spikes/models/venv:
 All inputs and outputs stay under data/spikes/models/. Nothing is sent anywhere.
 """
 import ctypes
+import importlib
 import json
 import os
 import random
@@ -18,6 +19,7 @@ import sysconfig
 import threading
 import time
 from pathlib import Path
+from typing import Any
 
 HERE = Path(__file__).resolve().parent
 # data/ is git-ignored and lives in the main checkout, also when run from a worktree.
@@ -75,10 +77,12 @@ class GpuMemory:
         self.proc = subprocess.Popen(
             ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits", "-lms", "100"],
             stdout=subprocess.PIPE, text=True)
+        assert self.proc.stdout is not None
         self.last = self.peak = int(self.proc.stdout.readline())
         threading.Thread(target=self._read, daemon=True).start()
 
     def _read(self):
+        assert self.proc.stdout is not None
         for line in self.proc.stdout:
             self.last = int(line)
             self.peak = max(self.peak, self.last)
@@ -136,6 +140,7 @@ def generate(llm, prompt_tokens, seed, is_eog, on_line=None):
     line = text.split("\n")[0].strip()
     check(" ".join(line.split()))
     # Timed from the first token, so prompt processing is left out.
+    assert first is not None
     return {"text": line, "tokens": len(out), "seconds": time.perf_counter() - first,
             "truncated": len(out) >= MAX_TOKENS, "calls": calls}
 
@@ -159,7 +164,7 @@ def speed(rows):
 
 def run(name):
     spec = MODELS[name]
-    path = DATA / "gguf" / spec["file"]
+    path = DATA / "gguf" / str(spec["file"])
     if not path.is_file():
         sys.exit(f"missing model file: {path} (see docs/research/models.md)")
 
@@ -172,7 +177,7 @@ def run(name):
     # release b12387 (the commit the wheel was built from), which picks a CPU backend at run time.
     libs = DATA / "llama-b12387"
     os.environ["LLAMA_CPP_LIB_PATH"] = str(libs)
-    import llama_cpp
+    llama_cpp = importlib.import_module("llama_cpp")  # only in the spike venv
     from renikud_onnx import G2P
 
     ctypes.CDLL(str(libs / "ggml.dll"), winmode=0).ggml_backend_load_all_from_path(str(libs).encode())
@@ -188,7 +193,7 @@ def run(name):
         return llama_cpp.llama_vocab_is_eog(llm._model.vocab, token)
 
     generate(llm, llm.tokenize(b"hello"), 0, is_eog)  # warm-up, not measured
-    result = {"model": spec["id"], "idle_mib": idle, "load_peak_mib": memory.peak,
+    result: dict[str, Any] = {"model": spec["id"], "idle_mib": idle, "load_peak_mib": memory.peak,
               "sampling": SAMPLING, "llama_cpp": llama_cpp.__version__}
     for label, on_line in (("plain", None), ("callback", renikud.phonemize)):
         print(label)

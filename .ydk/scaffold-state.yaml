@@ -1,0 +1,9 @@
+hashes:
+  .github/PULL_REQUEST_TEMPLATE.md: a3e6f9e7554d2babb4bfa4bddcdcf5fdb082c503c29e4e31ed4f78526b94ba8c
+  .github/workflows/ci.yml: 2a3eab005a6b3315b2d50ba2eb86be8215af501585815016e587799d28023669
+  .github/workflows/ydk-delete-merged-branch.yml: 2733a76f82832855b3bade1bf6a8240fc4ed8bc71f24e524ca8ebde4050be7d7
+  .github/workflows/ydk-graphify.yml: 5d34b88d7af8549fe3e46d8ad43d812ee35473a5a80e095f7fe9751c7b321e16
+  .github/workflows/ydk-pr-body.yml: ce81c69d7c3a4b8130494752bd2b2a39a791bf69aaf675283634710ec686745b
+  .github/workflows/ydk-pr-checks.yml: c5edb03eb79622769e83393e15f9fc623dd6ba360d73644cb0ff43d1f9a9943f
+  .github/workflows/ydk-spec-integrity.yml: 65eac0ccb2678febe90377e595fc12a1680ed96ae948583d22d8a9989b390660
+  .github/workflows/ydk-sync.yml: c3bc1495306eb324385c880b52dddc8a9cd9216126cbf433293870de76f085fe

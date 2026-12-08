@@ -1,0 +1,46 @@
+epics:
+  - id: E-step0
+    title: "Step 0: Research"
+    spec_refs: 2026-12-05-song-translation-design.md
+stories:
+  - id: S-step0
+    title: "Make the choices step 1 depends on"
+    epic: E-step0
+    spec_refs: 2026-12-05-song-translation-design.md
+    acceptance: "Five findings files exist and the user has accepted model, sound tool and karaoke choices"
+tasks:
+  - id: T-papers
+    title: "Step 0.1: Read the papers"
+    story: S-step0
+    spec_refs: 2026-12-05-song-translation-design.md
+    description: "Read key papers, search the Hebrew gap, define adopted metrics and baselines. Full steps: docs/superpowers/plans/2026-12-05-step0-research.md"
+    acceptance: "Every listed paper has notes marked verified or says why not; Hebrew gap stated with searches used"
+    depends_on: []
+  - id: T-models
+    title: "Step 0.2: Compare local models"
+    story: S-step0
+    spec_refs: 2026-12-05-song-translation-design.md
+    description: "Compare Dicta-LM 3.0 1.7B and DictaLM 2.0 7B 4-bit: memory, speed with and without per-word check, naturalness rated by user. Full steps: docs/superpowers/plans/2026-12-05-step0-research.md"
+    acceptance: "docs/research/models.md has comparison table and recommendation"
+    depends_on: ['T-phonology:blocks']
+  - id: T-phonology
+    title: "Step 0.3: Choose the Hebrew sound tool"
+    story: S-step0
+    spec_refs: 2026-12-05-song-translation-design.md
+    description: "Try Phonikud and ReNikud on 20 invented lines; user corrects syllables and stress. Full steps: docs/superpowers/plans/2026-12-05-step0-research.md"
+    acceptance: "docs/research/phonology.md reports accuracy, failures, choice and step 1 threshold"
+    depends_on: []
+  - id: T-karaoke
+    title: "Step 0.4: Choose the karaoke format"
+    story: S-step0
+    spec_refs: 2026-12-05-song-translation-design.md
+    description: "Samples in UltraStar, enhanced LRC and ASS; user checks right-to-left display in players. Full steps: docs/superpowers/plans/2026-12-05-step0-research.md"
+    acceptance: "docs/research/karaoke.md records display results per format and a recommendation"
+    depends_on: []
+  - id: T-audio
+    title: "Step 0.5: Audio alignment test on one song"
+    story: S-step0
+    spec_refs: 2026-12-05-song-translation-design.md
+    description: "Separate vocals, align lyrics, measure syllable onset error against user-marked truth; limit set before measuring. Full steps: docs/superpowers/plans/2026-12-05-step0-research.md"
+    acceptance: "docs/research/audio.md has median and 90th percentile error per section, pass or fail"
+    depends_on: []

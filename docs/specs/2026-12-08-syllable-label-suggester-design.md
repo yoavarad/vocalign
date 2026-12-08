@@ -52,7 +52,7 @@ The user imports `suggested.txt` into Audacity, drags, adds or deletes labels, a
 
 ## Effect on issue #7
 
-- The practice song's `truth.txt` comes from corrected suggestions, not blind marking (user's choice).
+- The practice song's true onsets in `labels.txt` come from corrected suggestions, not blind marking (user's choice).
 - The measured onset error is therefore optimistic: small errors the user does not notice stay in. `docs/research/audio.md` must say so next to the numbers.
 
 ## Done when

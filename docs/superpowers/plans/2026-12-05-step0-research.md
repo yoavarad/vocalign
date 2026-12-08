@@ -98,9 +98,9 @@ Needs from the user: one practice song (audio file and lyrics text) in `data/son
 - Produces: median and 90th percentile syllable onset error in milliseconds, per section; tools used; estimate of hand-fixing minutes.
 
 - [ ] **Step 1: Set the limit before measuring:** median syllable onset error at most 150 ms (proposed). Record it in `audio.md`.
-- [ ] **Step 2:** The user marks the true onset of about 40 syllables, spread over a verse and a chorus, as an Audacity label file `data/songs/<name>/truth.txt`.
-- [ ] **Step 3:** Write `align.py`: separate vocals from backing, force-align the given lyrics to the vocals, extract pitch, write predicted onsets to `data/spikes/audio/pred.txt`.
-- [ ] **Step 4:** Compare predictions with `truth.txt`; note any printed lines whose repeats do not match the audio.
+- [ ] **Step 2:** `spikes/audio/align.py` (the label suggester) writes `data/songs/<name>/suggested.txt`. The user corrects it in Audacity and exports it as `data/songs/<name>/labels.txt`. Because the true onsets are corrected suggestions, the measured error is optimistic, and `audio.md` must say so.
+- [ ] **Step 3:** `spikes/audio/evaluate.py` writes predicted onsets to `data/spikes/audio/pred.txt`. Pitch extraction is not part of the suggester.
+- [ ] **Step 4:** `evaluate.py` compares `pred.txt` with `labels.txt`; note any printed lines whose repeats do not match the audio.
 - [ ] **Step 5: Check:** `audio.md` has median and 90th percentile per section, pass or fail against the limit, listening notes on separation quality and pitch, and what would need hand-fixing.
 - [ ] **Step 6: Commit** `docs: add audio alignment findings`
 

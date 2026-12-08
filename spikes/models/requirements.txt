@@ -1,0 +1,14 @@
+# Throwaway spike. Windows, Python 3.12, NVIDIA driver with CUDA 13 support.
+# Also needs llama.cpp release b12387 libraries under data/ (see docs/research/models.md, CPU library).
+# llama-cpp-python: the CUDA 13.0 wheel from the project's GitHub release (PyPI has source only).
+llama-cpp-python @ https://github.com/abetlen/llama-cpp-python/releases/download/v0.3.37-cu130/llama_cpp_python-0.3.37-py3-none-win_amd64.whl
+# CUDA runtime DLLs, which that wheel does not bundle.
+nvidia-cuda-runtime==13.5.37
+nvidia-cublas==13.10.0.20
+nvidia-cuda-nvrtc==13.5.37
+# Hebrew sound tool on the CPU (same versions as spikes/phonology).
+renikud-onnx==0.1.1
+onnxruntime==1.32.0
+
+# Only to convert the 1.7B model to GGUF (see docs/research/models.md), installed separately:
+#   torch==2.15.0 transformers sentencepiece safetensors gguf

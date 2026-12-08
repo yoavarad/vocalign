@@ -201,3 +201,69 @@ Basis:
 Both tools are scored on the 50-line test.
 
 For the test: use lines not seen here, closer to real lyrics; score each tool without hand pronunciation overrides; have the user mark optional syllables; and hide tool output from the reviewer, or at least have the reviewer write the forms first.
+
+## Calling the tool: whole line or single word
+
+Measured 2026-12-08 on CPU (`renikud-onnx` 0.1.1, model `a59c632`, onnxruntime 1.32.0). **Verified** means measured here. `spikes/phonology/word_vs_line.py` reproduces the line-against-word table; the other counts came from throwaway scripts that were not kept.
+
+**A word's pronunciation depends on the text around it.** Raw outputs (**verified**):
+
+| Input | ReNikud output |
+|---|---|
+| `שלום` | `ʃalˈom` |
+| `שלום עולם` | `ʃlˈom ʔolˈam` |
+| `שלום, עולם` | `ʃalˈom, ʔolˈam` |
+| `עולם שלום` | `ʔolˈam ʃalˈom` |
+
+- The cause is not the spike's syllable splitter: the vowel is already missing from the tool's raw output (**verified**).
+- It is the model's prediction. It reads the whole input as characters; its probability of `a` after ש is 0.96 for the word alone and 0.35 before עולם (**verified**).
+- `ʃlom ʔolam` is also a real Hebrew reading ("peace of the world", construct form), as is `ʃlom` in שלום בית, where the model gives it too. The user decided on 2026-12-08: the correct form here is `ʃalom ʔolam`, maybe not the most correct Hebrew but how people say it. So for this project `ʃlˈom ʔolˈam` counts as an error: the checker should follow spoken usage, and such lines need a pronunciation override. Phonikud gives the same two forms (**verified**).
+
+### The 108 reviewed words
+
+**Verified.** Each word alone (punctuation removed) against the same word in its line. The line outputs match the review sheet exactly.
+
+- 9 words differ: syllable count 1, syllable count or vowels 5, stress 6, sounds 5 (one word can be in several).
+- 7 of the 9 give a form alone that the user never saw, so it is unjudged. On the other 101 words, line and word alone score the same: syllables 101, stress 99, fully right 97 (one word each way: 7.5 is right only alone, 9.2 only in the line).
+
+| Counted against the reviewed form, unjudged as wrong | Syllables | Stress | Fully right |
+|---|---|---|---|
+| Whole line | 107/108 | 106/108 | 103/108 |
+| Word alone | 102/108 | 102/108 | 97/108 |
+
+The "alone" row is a lower bound until the user judges these (**unverified** whether any is acceptable):
+
+| id | word | In the line (accepted unless noted) | Alone, unjudged |
+|---|---|---|---|
+| 1.4 | בבית | `ba.ˈba.jit` | `ba.ˈba.jet` |
+| 5.1 | את | `ˈʔat` | `ˈʔet` |
+| 6.3 | יאללה | `ˈjʔa.la.la` (rejected; accepted `ˈja.la`) | `jʔa.la.ˈla` |
+| 8.4 | חבל | `χa.ˈval` | `ˈχe.vel` |
+| 11.4 | מתל | `mi.ˈtel` | `ma.ˈtal` |
+| 12.1 | שמעי | `ʃim.ˈʔi` | `ʃimʔj` (as printed by the splitter: no stress, last vowel gone) |
+| 20.1 | ירח | `ja.ˈʁe.aχ` | `ja.ʁe.ˈaχ` |
+
+For comparison, Phonikud differs between line and word alone on 18 words (8 in syllable count), and matches the reviewed form on 97/108 in lines against 84/108 alone (**verified**). The context effect is not a reason to prefer Phonikud.
+
+### Stability
+
+**Verified.**
+
+- Deterministic: the 20 lines gave identical output over 20 reruns, with one thread, and in 3 separate processes (this machine only; other hardware **unverified**).
+- 94 distinct words, each in 8 frames (alone, first, middle, last, with and without commas and periods): 19 changed form, 8 of them in syllable count. A separate check of 13 words in 9 frames (adding a question mark): ספר gave four forms; מתל, חבל, שמעי and בבית three each; שלום, את, בוקר and ירח two each; אני, לך, שר and שרים one.
+- While a line is typed word by word (each prefix of the 20 lines), 2 words changed form at some point: את and ירח.
+- A newline is unknown to the model. All 20 lines sent as one text with newlines changed 27 of 108 words, many into non-words. Joined with spaces: 6; with `. `: 8.
+- Punctuation changes output. Removing it from the 20 lines changed 2 words and scored 102/108 fully right instead of 103.
+- Punctuation attached to a word can take its stress: `הבוקר!` gives `habokeʁ!`, with no stress mark. The package picks the stressed character from the whole space-separated token, punctuation included (read in its source). `…` did the same to one line-final word.
+- Vowelled input is not supported: `שָׁלוֹם` gives `ʃeָׁloֹm`.
+
+### Recommendation for the step 1 checker
+
+The assistant's proposal (**unverified** on real lyrics). It does not change the choice of ReNikud: the evidence here does not argue against it for whole lines, which is what the review measured. It does show that **checking a word on its own is not covered by the accuracy figures above**.
+
+1. Call `phonemize` once per lyric line, with that line only: no newlines, no neighboring lines.
+2. Never call it on a single word to check a word. Split the line's output on spaces and take the word's position, checking that the word counts match.
+3. After every edit, run the whole line again and update every word, not only the edited one. Treat results on an unfinished line as provisional.
+4. Send ordinary punctuation as written. Remove vowel marks before the call.
+5. If a word comes back with no stress mark or no vowel, show it as "could not read", not as pass or fail.
+6. Score the 50-line test through this same call.

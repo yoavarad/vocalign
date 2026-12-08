@@ -126,7 +126,7 @@ def run():
                                            dtype="float32", always_2d=True)
             soundfile.write(wav, samples, rate, subtype="FLOAT")
             out = root / mode / song
-            evaluate.out_dir = lambda _, out=out: out
+            vars(evaluate)["out_dir"] = lambda _, out=out: out
             started, error = time.time(), None
             try:
                 with contextlib.redirect_stdout(io.StringIO()):

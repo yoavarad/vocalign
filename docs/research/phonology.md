@@ -90,15 +90,15 @@ The table is kept as written before the review. It holds the assistant's suspici
 
 | Tool | Syllables right | Stress right | Fully right |
 |---|---|---|---|
-| Phonikud | 101/108 (93.5%) | 103/108 (95.4%) | 98/108 (90.7%) |
-| ReNikud | 107/108 (99.1%) | 106/108 (98.1%) | 104/108 (96.3%) |
+| Phonikud | 101/108 (93.5%) | 103/108 (95.4%) | 97/108 (89.8%) |
+| ReNikud | 107/108 (99.1%) | 106/108 (98.1%) | 103/108 (95.4%) |
 
 How it was counted:
 
-- A verdict of `+` makes both tools right. `P` or `R` makes the other tool wrong, with the winning tool's form as the reference. The user used only these three verdicts.
+- A verdict of `+` makes both tools right. `P` or `R` makes the other tool wrong, with the winning tool's form as the reference. The user used only these three verdicts. One exception: row 2.7 is marked `+`, but the user confirmed on 2026-12-08 that it reads `ˈʃaʁ`, so it counts as wrong for both tools.
 - **Syllables** are right when the number of syllables and their vowels match the reference (the hard rules use the count). Boundary placement is the spike's and is not charged.
 - **Stress** is right when the same syllable is stressed, counted from the start or from the end of the word, so that an extra or missing syllable elsewhere is not charged twice.
-- **Fully right** is the verdict itself, so it also catches consonant errors. One ReNikud error (14.3) is a consonant only. Counting it as a syllable error would give ReNikud 106/108 for syllables.
+- **Fully right** is the verdict itself (except row 2.7), so it also catches consonant errors. Two ReNikud errors (2.7, 14.3) are a consonant only. Counting them as syllable errors would give ReNikud 105/108 for syllables.
 
 On the 14 words where the tools differ (**verified**):
 
@@ -107,13 +107,13 @@ On the 14 words where the tools differ (**verified**):
 | Phonikud | 7/14 | 9/14 | 4/14 |
 | ReNikud | 13/14 | 12/14 | 10/14 |
 
-On the other 94 words both tools were marked right.
+On the other 94 words both tools were marked right in the sheet; one of them, 2.7, is wrong for both (consonant only).
 
 By line category (**verified**; each category is only 3 or 5 lines):
 
 | Category | Words | Phonikud syll. / stress / full | ReNikud syll. / stress / full |
 |---|---|---|---|
-| Everyday lyric | 30 | 28 / 28 / 26 | 30 / 30 / 30 |
+| Everyday lyric | 30 | 28 / 28 / 25 | 30 / 30 / 29 |
 | Slang | 16 | 13 / 14 / 13 | 15 / 15 / 14 |
 | Names | 15 | 14 / 14 / 13 | 15 / 14 / 14 |
 | Vocal shva | 16 | 15 / 16 / 15 | 16 / 16 / 15 |
@@ -124,9 +124,9 @@ The perfect scores on hataf and furtive patah words are for the single spoken fo
 
 ## Failures by category
 
-Every word the user's verdicts count against a tool. The verdicts are **verified** from the sheet; the grouping by type of error is the assistant's.
+Every word the user's verdicts count against a tool. The verdicts are **verified** from the sheet (row 2.7 from the user's confirmation); the grouping by type of error is the assistant's.
 
-Phonikud, 10 words:
+Phonikud, 11 words:
 
 | Type | Word (review id, line category) | Phonikud | Accepted | Wrong in |
 |---|---|---|---|---|
@@ -140,8 +140,9 @@ Phonikud, 10 words:
 | Stress put on the last syllable | ביחד (3.3, everyday) | `be.ja.ˈχad` | `be.ˈja.χad` | stress |
 | Stress put on the last syllable | הבוקר (3.6, everyday) | `ha.bo.ˈkeʁ` | `ha.ˈbo.keʁ` | stress |
 | Stress put on the last syllable (name) | ואיתמר (9.2, names) | `ve.ʔi.ta.ˈmaʁ` | `ve.ˈʔi.ta.maʁ` | stress |
+| Homograph | שר (2.7, everyday) | `ˈsaʁ` | `ˈʃaʁ` | consonant only |
 
-ReNikud, 4 words:
+ReNikud, 5 words:
 
 | Type | Word (review id, line category) | ReNikud | Accepted | Wrong in |
 |---|---|---|---|---|
@@ -149,15 +150,16 @@ ReNikud, 4 words:
 | Stress (loanword) | אטומי (7.5, slang) | `ʔa.to.ˈmi` | `ʔa.ˈto.mi` | stress |
 | Stress (name) | נועה (9.1, names) | `no.ˈʔa` | `ˈno.ʔa` | stress |
 | Homograph | שרים (14.3, vocal shva) | `sa.ˈʁim` | `ʃa.ˈʁim` | consonant only |
+| Homograph | שר (2.7, everyday) | `ˈsaʁ` | `ˈʃaʁ` | consonant only |
 
-No word was marked wrong for both tools.
+One word, שר (2.7), is wrong for both tools; the sheet marks it `+`.
 
 ## Limits of these results
 
 - **Not blind:** the user saw both outputs side by side, with the tool names (**verified**). This may favor accepting a shown form, above all where the tools agree (**unverified**).
 - **One reviewer**, no second opinion (**verified**).
 - **Small and invented:** 20 lines, 108 words, written by the assistant for this test, not real lyrics. The tools differ in only 14 words (ReNikud alone right on 10, Phonikud alone on 4). An exact two-sided sign test on these gives p = 0.18 (all **verified**). The test treats words as independent (**unverified**), so the ranking is not settled.
-- **Row 2.7 (שר)** is marked `+` although both tools give `ˈsaʁ` (**verified**). The intended reading in that line looks like `ˈʃaʁ` ("sings"), pending the user's check (**unverified**). The counts here keep the `+`.
+- **Row 2.7 (שר)** is marked `+` although both tools give `ˈsaʁ` (**verified**). The user confirmed on 2026-12-08 that it reads `ˈʃaʁ` ("sings"). The counts here include it as wrong for both tools.
 - **Optional syllables are unvalidated:** the user typed no parentheses. The sheet's optional column is Phonikud-derived and was not checked (one `+` typed there, row 2.3, was not counted) (**verified**).
 - **Vowelled text was never reviewed:** the verdicts were on phoneme forms only. Phonikud's vowelled output for סבבה (6.1) is nearly unvowelled (**verified**).
 

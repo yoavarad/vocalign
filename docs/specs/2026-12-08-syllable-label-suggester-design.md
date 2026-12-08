@@ -1,6 +1,6 @@
 # Syllable label suggester (design)
 
-Status: awaiting approval. Small change to step 0.5 (issue #7).
+Status: approved 2026-12-08. Small change to step 0.5 (issue #7).
 Items marked **(proposed)** were filled in by the assistant and can be overruled.
 
 ## Intent

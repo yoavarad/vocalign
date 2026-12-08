@@ -62,7 +62,9 @@ def emissions(audio: np.ndarray) -> tuple[np.ndarray, dict[str, int]]:
     vocab_file = Path(hf_hub_download(MODEL, "vocab.json"))
     vocab = json.loads(vocab_file.read_text(encoding="utf-8"))
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    model = Wav2Vec2ForCTC.from_pretrained(MODEL).to(device).eval()
+    model = Wav2Vec2ForCTC.from_pretrained(MODEL)
+    # Moved through the base class: transformers' own `to` is mistyped.
+    torch.nn.Module.to(model, device).eval()
 
     def window_fn(chunk: np.ndarray) -> np.ndarray:
         x = torch.from_numpy(chunk).to(device)

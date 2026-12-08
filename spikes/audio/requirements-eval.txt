@@ -1,0 +1,8 @@
+# THROWAWAY SPIKE (step 0, task 5). About 3.1 GB of packages; see docs/research/audio.md.
+--extra-index-url https://download.pytorch.org/whl/cu126
+torch==2.8.0+cu126
+torchaudio==2.8.0+cu126
+demucs==4.1.0
+torchcrepe==0.0.24
+cmudict==1.1.3
+soundfile==0.14.0

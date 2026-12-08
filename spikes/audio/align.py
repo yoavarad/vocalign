@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 from ctc import forced_align, label_rows, stitch, write_labels
-from syllables import Syllable, syllables
+from syllables import Syllable, syllables, words
 
 MODEL = "facebook/wav2vec2-lv-60-espeak-cv-ft"
 
@@ -84,6 +84,9 @@ def main(argv: list[str] | None = None) -> int:
     missing = [n for n in ("song.wav", "lyrics.txt") if not (folder / n).is_file()]
     if missing:
         print(f"missing in {folder}: {', '.join(missing)}", file=sys.stderr)
+        return 1
+    if not words((folder / "lyrics.txt").read_text(encoding="utf-8-sig")):
+        print(f"no words to align in {folder / 'lyrics.txt'}", file=sys.stderr)
         return 1
 
     syls = read_syllables(folder / "lyrics.txt")

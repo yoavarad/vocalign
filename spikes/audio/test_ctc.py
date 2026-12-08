@@ -63,3 +63,8 @@ def test_label_file_format(tmp_path):
     assert path.read_text(encoding="utf-8") == (
         "0.200000\t0.200000\tsettled 1/2\n1.500000\t1.500000\tdown 1/1 ?\n"
     )
+
+
+def test_no_tokens_is_refused():
+    with pytest.raises(ValueError, match="no words to align"):
+        forced_align(emissions([0, 0]), [], blank=0)

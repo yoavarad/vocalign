@@ -14,6 +14,8 @@ def forced_align(
     log_probs: np.ndarray, tokens: list[int], blank: int
 ) -> list[tuple[int, float]]:
     """Viterbi over the states blank, t1, blank, t2, ..., blank."""
+    if not tokens:
+        raise ValueError("no words to align")
     states = np.full(2 * len(tokens) + 1, blank)
     states[1::2] = tokens
     # Tokens may follow each other without a blank only when they differ.

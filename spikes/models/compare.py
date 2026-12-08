@@ -7,6 +7,7 @@ Run with the venv under data/spikes/models/venv:
     python -I compare.py sheet         # blind rating sheet; never overwrites one
 All inputs and outputs stay under data/spikes/models/. Nothing is sent anywhere.
 """
+import atexit
 import ctypes
 import importlib
 import json
@@ -77,6 +78,7 @@ class GpuMemory:
         self.proc = subprocess.Popen(
             ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits", "-lms", "100"],
             stdout=subprocess.PIPE, text=True)
+        atexit.register(self.proc.terminate)
         assert self.proc.stdout is not None
         self.last = self.peak = int(self.proc.stdout.readline())
         threading.Thread(target=self._read, daemon=True).start()

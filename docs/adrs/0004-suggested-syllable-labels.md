@@ -1,0 +1,3 @@
+# Syllable labels are suggested by sound-level alignment and fixed by hand
+
+Marking every syllable by hand does not scale across songs, so the user corrects suggestions instead. Suggestions come from separating the vocals and force-aligning each word's sounds to them. Rejected: word-level alignment with splitting afterwards (times inside words would be guesses), and a singing-trained aligner such as SOFA for now (more setup, no confirmed English model). SOFA is the next try if fixing takes too long. Accepted cost: labels made this way are biased towards the aligner, so accuracy measured against them is optimistic.

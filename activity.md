@@ -4,3 +4,4 @@
 - 2026-12-08: Step 0.3 sound tool results written and reviewed (#5). User decided: ReNikud for syllables and stress; 95% bar for each accepted (optional-syllable bar still a placeholder).
 - 2026-12-08: Step 0.4 karaoke format chosen (#6): ASS with `\k` and `Encoding: -1` in mpv; user accepted. foobar2000 and UltraStar Deluxe not tested.
 - 2026-12-08: Step 0.5 test tooling (evaluate.py) written and reviewed; part of #7. No measurement on a real song yet.
+- 2026-12-08: Syllable label suggester built and reviewed (#11). Practice song: 417 labels, 140 marked "?". Labels not yet checked by ear or imported into Audacity.

@@ -1,15 +1,17 @@
 # Karaoke format choice (step 0, task 4)
 
-Date: 2026-12-05. Status: **display results pending**. Nothing below has been seen on screen yet.
-"Verified" means checked in a cited spec, source file or script run. It never means seen in a player.
+Date: 2026-12-05, updated 2026-12-08. Status: **choice accepted** (ASS in mpv). The other two
+players were not tested.
+"Verified" means checked in a cited spec, source file or script run. It does not mean seen in a
+player; display results are marked separately.
 
-## Recommendation (provisional)
+## Recommendation (accepted 2026-12-08)
 
-**ASS with `\k` tags and `Encoding: -1`, played in mpv.** It is the only candidate whose renderer
-source shows a path to correct right-to-left order. Confirm with the screenshot before accepting.
+**ASS with `\k` tags and `Encoding: -1`, played in mpv.** Frames rendered by mpv showed correct
+right-to-left order, nikud and highlight (see results), and the user accepted it ("looks great").
 
-- UltraStar `.txt` is likely unusable for Hebrew in UltraStar Deluxe (see risks).
-- Enhanced LRC stays open only if the foobar2000 screenshot is correct.
+- UltraStar `.txt` is likely unusable for Hebrew in UltraStar Deluxe (source reading, untested).
+- Enhanced LRC was not tested (unknown).
 
 ## Samples
 
@@ -29,20 +31,33 @@ syllable begins with a detached vowel mark. The audio is silent.
 |---|---|---|---|
 | `sample.txt` | [UltraStar format 1.1.0](https://usdx.eu/format/): headers, note lines `type start length pitch text`, `E`, no BOM; `#BPM` is four times the nominal tempo, `#GAP` in ms | passes | The page states no rule for spaces between words; a trailing space is our convention (unverified) |
 | `sample.lrc` | [LRC, enhanced (A2) form](https://en.wikipedia.org/wiki/LRC_(file_format)): `[mm:ss.xx]` line tag, `<mm:ss.xx>` word tags | passes | No formal spec exists. Tags between syllables inside a word, and the closing tag after the last syllable, are unverified in any player |
-| `sample.ass` | [Aegisub tags](https://aegisub.org/docs/latest/ass_tags/): `\k` per syllable in centiseconds; section and field counts | passes | Not run through a renderer. `Encoding: -1` is a libass extension, not part of that page |
+| `sample.ass` | [Aegisub tags](https://aegisub.org/docs/latest/ass_tags/): `\k` per syllable in centiseconds; section and field counts | passes | Rendered in mpv on 2026-12-08 (see results). `Encoding: -1` is a libass extension, not part of that page |
 
-## Results per format (user test)
+## Results per format
+
+ASS: seen 2026-12-08 by the assistant in PNG frames at 2.2 s, 4 s and 6.1 s, rendered by mpv
+v0.42.0-269-gafd386480 (Windows, shinchiro build linked from mpv.io) over a gray 1280x720
+background with `--vo=image`, not in the live player window. The user then accepted the result; their
+reply did not say whether they viewed the 4 s image or ran live playback. The other two columns are
+expectations, not display results.
 
 | Question | UltraStar Deluxe | LRC (foobar2000 + ESLyric) | ASS (mpv) |
 |---|---|---|---|
-| Right-to-left word and syllable order | pending (expected wrong) | pending (unknown) | pending (expected right) |
-| Nikud attached to the right letter | pending (doubtful) | pending (unknown) | pending (expected right) |
-| Highlight moves syllable by syllable, right to left | pending (expected left to right) | pending (unknown) | pending (expected right) |
-| Ease of setup for family | pending | pending | pending |
+| Right-to-left word and syllable order | not tested (expected wrong, from source) | not tested (unknown) | right (rendered frames) |
+| Nikud attached to the right letter | not tested (doubtful) | not tested (unknown) | right (rendered frames) |
+| Highlight moves syllable by syllable, right to left | not tested (expected left to right, from source) | not tested (unknown) | right, also inside words; no letters shift between the frames |
+| Ease of setup for family | not tested (unverified) | not tested (unverified) | unpacked folder plus a command line; family hand-off untried |
 
-Setup effort, before testing (unverified): UltraStar Deluxe is a game with an installer or portable
-zip and a song folder. The LRC route needs a player plus a separately installed component. mpv is one
-unpacked folder, but our test needs a command line; a shortcut or script would be needed for family.
+To repeat a frame (PowerShell, in `data\spikes\karaoke`; change `--start` for other times). This
+command shape was rerun for the 4 s frame on 2026-12-08:
+
+    & "C:\path\to\mpv.com" --no-config "av://lavfi:color=c=gray:s=1280x720:d=10" --sub-file=sample.ass --start=4 --frames=1 --vo=image --vo-image-format=png --vo-image-outdir=frames
+
+The frame is saved as `frames\00000001.png`; a later run into the same folder overwrites it.
+
+Setup effort for the untested players (unverified): UltraStar Deluxe is a game with an installer or
+portable zip and a song folder. The LRC route needs a player plus a separately installed component.
+For family, mpv would need a shortcut, a script or a burned-in video (none tried).
 
 ## Right-to-left risks, from source reading
 
@@ -94,12 +109,12 @@ unpacked folder, but our test needs a command line; a shortcut or script would b
 Per song: title, artist, audio file name. The song model should keep start, duration, word end,
 line end and pitch, which covers all three.
 
-## Instructions for the user
+## Instructions for viewing
 
-Run the script first if `data/spikes/karaoke/` is empty. Download only from the pages below; I did
-not download or run any player.
+Run the script first if `data/spikes/karaoke/` is empty. Download only from the pages below. mpv is
+installed locally; foobar2000 and UltraStar Deluxe were not downloaded or run.
 
-**1. mpv (most important).** Get a Windows build from <https://mpv.io/installation/> (the page links
+**1. mpv (the chosen player; live playback).** Get a Windows build from <https://mpv.io/installation/> (the page links
 third-party builds, for example shinchiro's) and unpack it. In PowerShell, in
 `data\spikes\karaoke`, with the path to your `mpv.exe`:
 
@@ -108,7 +123,7 @@ third-party builds, for example shinchiro's) and unpack it. In PowerShell, in
 Take a screenshot (Win+Shift+S), then press Space to watch it play; restart without `--start` and
 `--pause` to see it from the beginning.
 
-**2. LRC.** All steps here are unverified; I have not run foobar2000 or ESLyric.
+**2. LRC (optional, not tested).** All steps here are unverified; I have not run foobar2000 or ESLyric.
 
 1. Install foobar2000 from <https://www.foobar2000.org/download>.
 2. Download the ESLyric component from <https://github.com/ESLyric/release/releases>. Take the build
@@ -122,7 +137,7 @@ Take a screenshot (Win+Shift+S), then press Space to watch it play; restart with
    panel's right-click menu for loading or searching a local lyric file.
 7. Pause at about 4 s and take a screenshot.
 
-**3. UltraStar Deluxe.** Get it from <https://usdx.eu/> (the portable zip should be enough). The
+**3. UltraStar Deluxe (optional, not tested).** Get it from <https://usdx.eu/> (the portable zip should be enough). The
 folder and menu steps below are unverified.
 
 1. Unpack it, and copy `sample.txt` and `sample.wav` into a new folder `sample` inside its `songs`
@@ -149,7 +164,8 @@ folder and menu steps below are unverified.
 
 ## Open
 
-- Screenshots and the final choice.
-- If mpv passes: how to hand it to family (a launch script, or a video with the subtitles burned in;
+- Live playback in the mpv window is not confirmed.
+- foobar2000/ESLyric and UltraStar Deluxe are untested (the user accepted skipping them).
+- How to hand it to family (a launch script, or a video with the subtitles burned in;
   neither tried).
 - How to write a split held note (a bend) in each format.

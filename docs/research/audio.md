@@ -1,6 +1,6 @@
 # Audio alignment test on one song (step 0, task 5)
 
-Status: installed and smoke-tested, **not measured on the song**. The packages and weights below are downloaded (verified).
+Status: **measured on the song (2026-12-11): every section passes the 150 ms limit, with an optimistic caveat** (see Results). The packages and weights below are downloaded (verified).
 **Verified** = read on the publisher's page, read in the code, or measured here (2026-12-08). **Unverified** = not checked.
 
 **Deliberate deviation from the step 0 plan:** the script is `evaluate.py`, not `align.py` (that name is the suggester's), and the true onsets are read from `labels.txt`, not `truth.txt`.
@@ -37,7 +37,7 @@ All files are in `data\songs\someone_like_you_adele\`.
 
 Audacity is **not installed** on this machine (checked 2026-12-08: no install folder, registry entry or Store package). Install it first from <https://www.audacityteam.org/download/>.
 
-1. **Prepare `lyrics.txt`.** Put a header line such as `[verse]` or `[chorus]` above each section (it has none now, so results cannot be split by section). Check that every sung repeat is written out. Spell out numbers.
+1. **Prepare `lyrics.txt`.** Put a header line such as `[verse]` or `[chorus]` above each section (without them results cannot be split by section; done for the practice song). Check that every sung repeat is written out. Spell out numbers.
 2. **Make the WAV.** Open the mp3 in Audacity, File > Export > Export as WAV, name it `song.wav`.
 3. **Run the suggester** (task 11). It has its own environment, `data\spikes\audio\venv` (exists, Python 3.12.10, verified), not the one used here.
    Its code is not merged yet: run from its checkout, `C:\Users\yoava\Projects\vocalign\.ydk\worktrees\11`:
@@ -46,8 +46,8 @@ Audacity is **not installed** on this machine (checked 2026-12-08: no install fo
        & $d\spikes\audio\venv\Scripts\python.exe spikes\audio\align.py $d\songs\someone_like_you_adele
 
    It writes `suggested.txt` into the song folder, replacing an earlier one; do not edit that file. Its first run downloads its models.
-   Setup and details are in its `spikes\audio\README.md`. Command and behaviour are from that README, work in progress; not run here (unverified).
-4. **Correct one verse and one chorus** (about 40 labels or more): open `song.wav`, File > Import > Labels > `suggested.txt`; drag, add or delete labels. A label marks where the syllable's first sound begins.
+   Setup and details are in its `spikes\audio\README.md`. Command and behaviour are from that README, it produced the practice song's `suggested.txt` (417 labels, verified by count).
+4. **Correct one verse and one chorus** (about 40 labels or more; for the practice song the user corrected the whole song): open `song.wav`, File > Import > Labels > `suggested.txt`; drag, add or delete labels. A label marks where the syllable's first sound begins.
    Keep the label text form `word 2/2`; an added label needs it too. A trailing `?` (the suggester was unsure) may stay or go.
 5. **Export:** File > Export > Export Labels, name it `labels.txt`, same folder.
    Before exporting for this test, delete the labels you did not check: an unchecked suggestion counts as truth otherwise.
@@ -114,7 +114,7 @@ If it reports an extra repeat, fix `lyrics.txt`, run the suggester and `run` aga
 ## Tested so far
 
 - `evaluate.py selftest` passes (verified): label parsing and matching (added, deleted, repeated and differently split labels), the distance limit, refusing changed inputs and a missing `suggested.txt`, counting changed labels, section splitting, error numbers, repeat detection including the printed-once, sung-three-times case, uncovered vocal spans. Invented text only.
-- `run`, `check` and `compare` on an invented song folder (8 s of noise, made-up labels), CPU, connections blocked; missing weights give the message (verified). Not yet run on labels from the real suggester.
+- `run`, `check` and `compare` on an invented song folder (8 s of noise, made-up labels), CPU, connections blocked; missing weights give the message (verified). Run on the real song with the user's corrected labels on 2026-12-11: see Results.
 - End to end on CPU (verified): 15 s of invented text spoken by the local Windows voice, mixed with a synthetic chord and clicks, with one line printed once and spoken three times.
   - `run` and `compare` completed (separation, alignment, pitch); this was before the label format changed and hyphens began to split words.
   - Against the voice engine's word times (16 word starts): median error 53 ms, 90th percentile 100 ms, median signed +53 ms (late).
@@ -126,18 +126,46 @@ If it reports an extra repeat, fix `lyrics.txt`, run the suggester and `run` aga
 
 ## Results
 
-Not measured yet.
+Measured 2026-12-11, GPU, one run (verified). The user corrected the whole song, not one verse and one chorus: 417 labels in about 50 minutes.
 
 Optimistic: the labels are corrected suggestions (see "How far to trust the numbers").
 
 | section | n | changed by user | median ms | p90 ms | median signed ms (+ = late) | over limit | result |
 |---|---|---|---|---|---|---|---|
+| 1:verse | 100 | 7 | 20 | 120 | +0 | 8 | pass |
+| 2:chorus | 57 | 2 | 20 | 228 | +20 | 8 | pass |
+| 3:verse | 86 | 3 | 40 | 152 | +10 | 9 | pass |
+| 4:chorus | 44 | 12 | 30 | 280 | +20 | 8 | pass |
+| 5:verse | 30 | 2 | 20 | 102 | +0 | 0 | pass |
+| 6:chorus | 43 | 4 | 20 | 136 | +0 | 4 | pass |
+| 7:chorus | 57 | 4 | 40 | 280 | +20 | 13 | pass |
+| ALL | 417 | 34 | 20 | 185 | +11 | 50 | pass |
 
-- Labels changed by the user, and labels unmatched or rejected:
-- Listening notes, separation (`vocals.wav`, `backing.wav` in the song's output folder: backing vocals or reverb left):
-- Listening notes, pitch:
-- Repeat mismatches:
-- What would need hand-fixing, and estimated minutes:
+"Over limit" counts syllables more than 150 ms off (50 of 417, 12 %). The 90th percentile goes over 150 ms in four of seven sections. Choruses together are worse than verses together (over limit 33 of 201, 16 %, against 17 of 216, 8 %; verified), but not every chorus is worse than every verse.
+
+- **Labels changed by the user:** 34 of 417 (8 %); all 417 matched; none unreadable, unmatched or rejected as more than 2 s away; none split differently from ours. 140 labels still carry the suggester's `?` (verified); the user reports checking the whole song by ear, so these were checked too (user report). Error on `?` labels separately: not measured.
+  So the table mostly measures agreement with the suggester, which the user accepted unchanged 383 times.
+- **Split by changed and unchanged labels** (verified, extra script, numbers only):
+
+  | labels | n | median ms | p90 ms | within 150 ms |
+  |---|---|---|---|---|
+  | unchanged suggestions | 383 | 20 | 160 | 90 % |
+  | changed by the user | 34 | 43 | 868 | 71 % |
+  | how far the user moved those 34 from the suggestion | 34 | 173 | 956 | 44 % |
+
+  On the 34 labels the user moved, `evaluate.py` is closer to the truth (median 43 ms) than the suggester was (173 ms). These are the least circular numbers here, but only 34, and chosen because the suggester was wrong there.
+- **Repeat mismatches:** the repeat check flagged 14 line groups: 13 "heard fewer" or "not recognised" and one line "sung more often than printed" (3 times instead of 1). The user listened to and labelled the whole song, all labels matched within 2 s, and that line's section has 4 over-limit syllables, so an unprinted repeat would most likely have shown up as audio with no label (judgment). Not checked: an extra sung repeat, if real, is simply not scored. **Open:** the user should listen around 3:31 to 3:36 (where that line is aligned) and the stretch after it for a repeat missing from `lyrics.txt`.
+  The repeat check is weak evidence on this song: 13 of 14 flags are lines heard fewer times than printed or not at all (verified), and the user's labels cover all printed lines, so those flags are most likely decoding misses (judgment).
+  Lowest alignment scores: 5 lines, all in choruses (mean score 0.10 to 0.28; verified, `run` output).
+- **Pitch:** a value for 416 of 417 syllables, MIDI 51.9 to 75.6 (about E3 to E5), median 62.0; median voiced share of a syllable 0.89, 13 syllables under 0.5 (verified). Accuracy not checked.
+- **Listening notes, separation** (`vocals.wav`, `backing.wav` in `data\spikes\audio\someone_like_you_adele\`): the user found both split well ("split great", 2026-12-11; one listener, no detail on reverb or backing voices).
+- **Listening notes, pitch:** the user listened to the first verse and chorus as tones (`spikes/audio/pitch_check.py` writes `pitch_only.wav`, tones alone, and `pitch_primary.wav`, tones loud with vocals quiet; that file clipped slightly where both were loud, fixed after listening). Mostly follows the melody, some off notes; about 90 % right by feel, not counted (user, 2026-12-11). Octave errors not reported separately.
+  For step 1 this means about one syllable in ten may get a wrong target note; worth a check by ear per song (judgment).
+- **What would need hand-fixing:** about 12 % of syllables are more than 150 ms off, worst in choruses. Reviewing and correcting a whole song of about 4:35 took the user about 50 minutes, starting from the suggester's labels (verified, user's report).
+  If `evaluate.py`'s alignment were the starting point instead, fewer moves would likely be needed (judgment from the 34 changed labels).
+
+**Verdict:** pass against the limit set before measuring (median at most 150 ms per section; all medians 20 to 40 ms).
+Weaker than it looks: the truth is mostly accepted suggestions, and the tail is not small (p90 185 ms overall, up to 280 ms in choruses). JamendoLyrics (median 40 ms on word onsets of 20 other songs, not syllables) agrees on the typical word. The aligner places most syllables of this song within the limit; some hand-fixing per song remains, more in choruses (judgment).
 
 ## Independent check: JamendoLyrics, word onsets (2026-12-08)
 

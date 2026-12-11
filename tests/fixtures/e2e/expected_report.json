@@ -1,0 +1,233 @@
+{
+  "format_version": 1,
+  "song_title": "Generic Fixture Song",
+  "preset": "song-feel",
+  "tool": "renikud",
+  "lines": [
+    {
+      "line_id": "v-l1",
+      "section_id": "verse",
+      "hebrew": "בית גדול",
+      "source": "draft",
+      "status": "pass",
+      "syllable_count": "pass",
+      "count_delta": 0,
+      "phrase_boundary": "pass",
+      "crossing_words": [],
+      "stress": "pass",
+      "clashes": [],
+      "alignment": [
+        {
+          "slot_index": 0,
+          "kind": "normal",
+          "word_index": 0,
+          "syllable": "ˈba",
+          "strength": "strong"
+        },
+        {
+          "slot_index": 1,
+          "kind": "normal",
+          "word_index": 0,
+          "syllable": "jit",
+          "strength": "weak"
+        },
+        {
+          "slot_index": 2,
+          "kind": "normal",
+          "word_index": 1,
+          "syllable": "ga",
+          "strength": "weak"
+        },
+        {
+          "slot_index": 3,
+          "kind": "normal",
+          "word_index": 1,
+          "syllable": "ˈdol",
+          "strength": "strong"
+        }
+      ],
+      "bends": [],
+      "forms_used": [
+        0,
+        0
+      ],
+      "soft": {
+        "bends": 0.0,
+        "stress": 0.0,
+        "story": "not_scored",
+        "naturalness": "not_scored",
+        "mood": "not_scored",
+        "voice": "not_scored",
+        "register": "not_scored"
+      },
+      "soft_penalty": 0.0,
+      "rank_key": [
+        0,
+        0,
+        0,
+        0.0
+      ],
+      "warnings": []
+    },
+    {
+      "line_id": "v-l2",
+      "section_id": "verse",
+      "hebrew": "יום טוב",
+      "source": "draft",
+      "status": "pass",
+      "syllable_count": "pass",
+      "count_delta": 0,
+      "phrase_boundary": "pass",
+      "crossing_words": [],
+      "stress": "pass",
+      "clashes": [],
+      "alignment": [
+        {
+          "slot_index": 0,
+          "kind": "normal",
+          "word_index": 0,
+          "syllable": "ˈjom",
+          "strength": "normal"
+        },
+        {
+          "slot_index": 1,
+          "kind": "normal",
+          "word_index": 1,
+          "syllable": "ˈtov",
+          "strength": "strong"
+        }
+      ],
+      "bends": [],
+      "forms_used": [
+        0,
+        0
+      ],
+      "soft": {
+        "bends": 0.0,
+        "stress": 0.0,
+        "story": "not_scored",
+        "naturalness": "not_scored",
+        "mood": "not_scored",
+        "voice": "not_scored",
+        "register": "not_scored"
+      },
+      "soft_penalty": 0.0,
+      "rank_key": [
+        0,
+        0,
+        0,
+        0.0
+      ],
+      "warnings": []
+    },
+    {
+      "line_id": "v-l3",
+      "section_id": "verse",
+      "hebrew": "ים חם",
+      "source": "draft",
+      "status": "fail",
+      "syllable_count": "fail",
+      "count_delta": -1,
+      "phrase_boundary": "not_evaluated",
+      "crossing_words": [],
+      "stress": "not_evaluated",
+      "clashes": [],
+      "alignment": [],
+      "bends": [],
+      "forms_used": [
+        0,
+        0
+      ],
+      "soft": {
+        "bends": 0.0,
+        "stress": 0.0,
+        "story": "not_scored",
+        "naturalness": "not_scored",
+        "mood": "not_scored",
+        "voice": "not_scored",
+        "register": "not_scored"
+      },
+      "soft_penalty": 0.0,
+      "rank_key": [
+        1,
+        0,
+        0,
+        0.0
+      ],
+      "warnings": []
+    },
+    {
+      "line_id": "c-l1",
+      "section_id": "chorus",
+      "hebrew": "אור",
+      "source": "locked_hand_written",
+      "status": "pass",
+      "syllable_count": "pass",
+      "count_delta": 0,
+      "phrase_boundary": "pass",
+      "crossing_words": [],
+      "stress": "pass",
+      "clashes": [],
+      "alignment": [
+        {
+          "slot_index": 0,
+          "kind": "normal",
+          "word_index": 0,
+          "syllable": "ˈor",
+          "strength": "strong"
+        }
+      ],
+      "bends": [],
+      "forms_used": [
+        0
+      ],
+      "soft": {
+        "bends": 0.0,
+        "stress": 0.0,
+        "story": "not_scored",
+        "naturalness": "not_scored",
+        "mood": "not_scored",
+        "voice": "not_scored",
+        "register": "not_scored"
+      },
+      "soft_penalty": 0.0,
+      "rank_key": [
+        0,
+        0,
+        0,
+        0.0
+      ],
+      "warnings": []
+    }
+  ],
+  "rhyme_groups": [
+    {
+      "section_id": "verse",
+      "group": "A",
+      "line_ids": [
+        "v-l1",
+        "v-l2"
+      ],
+      "pair_grades": [
+        "none"
+      ],
+      "grade": "none",
+      "dropped": true,
+      "penalty": 6.0
+    }
+  ],
+  "soft_penalty_total": 6.0,
+  "counts": {
+    "pass": 3,
+    "fail": 1,
+    "unreadable": 0,
+    "accepted_locked": 0
+  },
+  "warnings": [
+    {
+      "code": "dropped_rhyme",
+      "line_id": null,
+      "message": "Rhyme group A in section verse is graded none, below plain, so the rhyme is dropped."
+    }
+  ]
+}

@@ -476,6 +476,35 @@ def test_cli_missing_file_exits_2(
     assert stub_tool == []
 
 
+def test_cli_invalid_set_with_hebrew_name_hides_path(
+    tmp_path: Path, stub_tool: list[str], capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = tmp_path / "שירים.json"
+    data = json.dumps(make_set(lines=49), ensure_ascii=False)
+    path.write_text(data, encoding="utf-8")
+    assert main(["phonology-test", str(path)]) == 2
+    err = capsys.readouterr().err
+    assert "<test set file>" in err
+    assert not HEBREW.search(err)
+
+
+def test_cli_missing_file_with_hebrew_name_hides_path(
+    tmp_path: Path, stub_tool: list[str], capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["phonology-test", str(tmp_path / "חסר.json")]) == 2
+    err = capsys.readouterr().err
+    assert "<test set file>" in err
+    assert not HEBREW.search(err)
+
+
+def test_cli_invalid_set_with_plain_name_shows_path(
+    tmp_path: Path, stub_tool: list[str], capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = write_set(tmp_path, make_set(lines=49))
+    assert main(["phonology-test", str(path)]) == 2
+    assert str(path) in capsys.readouterr().err
+
+
 def test_cli_unwritable_out_exits_2(
     tmp_path: Path, stub_tool: list[str], capsys: pytest.CaptureFixture[str]
 ) -> None:

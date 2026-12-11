@@ -19,7 +19,12 @@ from typing import Annotated, Literal, NamedTuple
 import pydantic
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 
-from vocalign.errors import EXIT_INVALID_INPUT, VocalignError, read_text
+from vocalign.errors import (
+    EXIT_INVALID_INPUT,
+    InputFileUnreadable,
+    VocalignError,
+    read_text,
+)
 from vocalign.phonology.analysis import Phonology
 from vocalign.phonology.entities import LineSounds, ToolName, WordForm, WordSounds
 from vocalign.phonology.normalize import normalize_line, strip_punctuation
@@ -40,6 +45,8 @@ MIN_CATEGORIES = {
 }
 SIGNIFICANCE = Fraction(5, 100)
 _HEBREW_LETTER = re.compile("[א-ת]")
+_HEBREW_BLOCK = re.compile("[\\u0590-\\u05ff]")
+HIDDEN_PATH = "<test set file>"
 
 Category = Literal["everyday", "slang", "names", "vocal_shva", "hataf", "furtive_patah"]
 Failure = Literal["syllables", "stress", "optional_set", "sound", "unreadable"]
@@ -283,9 +290,22 @@ def _size_problems(data: list[object]) -> list[Problem]:
     return [Problem("", message) for message in messages]
 
 
+def shown_path(path: str | Path) -> str:
+    """The path for error messages, or HIDDEN_PATH if it has Hebrew characters."""
+    return HIDDEN_PATH if _HEBREW_BLOCK.search(str(path)) else str(path)
+
+
 def load_test_set(path: str | Path) -> list[HandCheckedLine]:
-    """Read and check a test set file (InputFileUnreadable, TestSetInvalid)."""
-    return parse_test_set(read_text(path), str(path))
+    """Read and check a test set file (InputFileUnreadable, TestSetInvalid).
+
+    Errors show the path only when it has no Hebrew characters.
+    """
+    shown = shown_path(path)
+    try:
+        text = read_text(path)
+    except InputFileUnreadable as exc:
+        raise InputFileUnreadable(shown, exc.reason) from None
+    return parse_test_set(text, shown)
 
 
 # --- counting ---

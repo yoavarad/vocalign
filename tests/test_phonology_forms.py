@@ -316,3 +316,128 @@ def test_rhyme_sound_uses_override_spoken_form() -> None:
 
 def test_unreadable_word_has_no_rhyme_sound() -> None:
     assert word("שלום", "ʃalom").rhyme_sound is None
+
+
+# --- optional-form rules v2 (ADR 0010): shva restore, guards, drop count ---
+
+
+def test_vocal_shva_restore_adds_the_full_form() -> None:
+    sounds = word("זמן", "zm'an")
+    assert shapes(sounds) == ["'zman", "ze.'man"]
+    assert [f.optional_dropped for f in sounds.forms] == [1, 0]
+
+
+def test_restore_keeps_the_rest_of_the_word() -> None:
+    sounds = word("ספרים", "sfaʁ'im")
+    assert shapes(sounds) == ["sfa.'ʁim", "se.fa.'ʁim"]
+    assert [f.optional_dropped for f in sounds.forms] == [1, 0]
+
+
+def test_restore_treats_an_affricate_as_one_consonant() -> None:
+    assert shapes(word("צפר", "tsf'aʁ")) == ["'tsfaʁ", "tse.'faʁ"]
+    assert shapes(word("צא", "ts'a")) == ["'tsa"]
+
+
+@pytest.mark.parametrize(
+    ("hebrew", "full", "contracted"),
+    [
+        ("זמן", "ze'man", "zm'an"),
+        ("נשמה", "neʃam'a", "nʃam'a"),
+        ("ספרים", "sefaʁ'im", "sfaʁ'im"),
+        ("מנצח", "menats'eaχ", "mnats'eaχ"),
+        ("לבד", "lev'ad", "lv'ad"),
+    ],
+)
+def test_both_tool_answers_give_the_same_forms_and_drop_counts(
+    hebrew: str, full: str, contracted: str
+) -> None:
+    def cost(sounds: WordSounds) -> list[tuple[str, int, list[bool]]]:
+        return sorted(
+            (shape(f), f.optional_dropped, [s.prefix for s in f.syllables])
+            for f in sounds.forms
+        )
+
+    from_full, from_contracted = word(hebrew, full), word(hebrew, contracted)
+    assert cost(from_full) == cost(from_contracted)
+    assert min(f.optional_dropped for f in from_contracted.forms) == 0
+
+
+def test_contracted_answer_with_furtive_patah_orders_forms() -> None:
+    sounds = word("מנצח", "mnats'eaχ")
+    # spoken first, then by syllable-count difference, then V3 before V1
+    assert shapes(sounds) == [
+        "mna.'tse.aχ",
+        "me.na.'tseaχ",
+        "mna.'tseaχ",
+        "me.na.'tse.aχ",
+    ]
+    assert [f.optional_dropped for f in sounds.forms] == [1, 1, 2, 0]
+
+
+def test_restored_syllable_takes_the_prefix_spelling_rule() -> None:
+    sounds = word("לבד", "lv'ad")
+    assert shapes(sounds) == ["'lvad", "le.'vad"]
+    assert prefixes(sounds) == [[False], [True, False]]
+
+
+def test_merged_prefix_is_never_marked_whichever_form_was_spoken() -> None:
+    sounds = word("מנצח", "mnats'eaχ")
+    assert prefixes(sounds) == [
+        [False, False, False],
+        [True, False, False],
+        [False, False],
+        [True, False, False, False],
+    ]
+
+
+@pytest.mark.parametrize(
+    ("hebrew", "token", "expected"),
+    [
+        ("דדה", "dd'a", "'dda"),  # same consonant
+        ("מאד", "m?'od", "'m?od"),  # second consonant glottal stop
+        ("נהר", "nh'aʁ", "'nhaʁ"),  # second consonant h
+        ("הלך", "hl'eχ", "'hleχ"),  # first consonant h
+        ("דירה", "dʁ'a", "'dʁa"),  # second letter yod
+        ("סוכה", "sχ'a", "'sχa"),  # second letter a single vav
+        ("סטריפ", "stʁ'ip", "'stʁip"),  # three consonants
+        ("דרג\u05f3", "dʁ'ag", "'dʁag"),  # geresh marks a loanword
+        ("ד'רג", "dʁ'ag", "'dʁag"),  # apostrophe typed for a geresh
+        ("ד\u2019רג", "dʁ'ag", "'dʁag"),  # right single quote typed for a geresh
+    ],
+)
+def test_no_restore_under_a_guard(hebrew: str, token: str, expected: str) -> None:
+    assert shapes(word(hebrew, token)) == [expected]
+
+
+def test_doubled_vav_is_a_consonant_and_allows_restore() -> None:
+    assert shapes(word("סווג", "sv'eg")) == ["'sveg", "se.'veg"]
+
+
+@pytest.mark.parametrize(
+    ("hebrew", "token", "expected"),
+    [
+        ("מאוד", "me?'od", "me.'?od"),  # second consonant glottal stop
+        ("נהר", "neh'aʁ", "ne.'haʁ"),  # second consonant h
+        ("שירות", "ʃeʁ'ut", "ʃe.'ʁut"),  # second letter yod
+        ("סוכה", "seχ'a", "se.'χa"),  # second letter a single vav
+        ("תסה", "tes'a", "te.'sa"),  # dropping would make an affricate
+    ],
+)
+def test_no_drop_under_a_guard(hebrew: str, token: str, expected: str) -> None:
+    assert shapes(word(hebrew, token)) == [expected]
+
+
+def test_closing_quote_after_a_word_is_not_a_geresh() -> None:
+    assert shapes(word("זמן'", "zm'an")) == ["'zman", "ze.'man"]
+    assert shapes(word("זמן\u2019", "zm'an")) == ["'zman", "ze.'man"]
+
+
+def test_geresh_does_not_block_the_drop() -> None:
+    assert shapes(word("דרג\u05f3", "deʁ'ag")) == ["de.'ʁag", "'dʁag"]
+
+
+def test_override_drop_count_is_from_its_fullest_form() -> None:
+    by_override = [override("בריאות", ["bʁi.'?ut", "be.ʁi.'?ut"])]
+    sounds = Phonology(fixed("x")).analyze_line("בריאות", by_override).words[0]
+    assert [f.optional_dropped for f in sounds.forms] == [1, 0]
+    assert prefixes(sounds) == [[False, False], [True, False, False]]

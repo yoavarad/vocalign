@@ -11,7 +11,7 @@ fields:
     type: integer
     required: true
     constraints: ">= 0"
-    description: "How many optional syllables this form leaves out compared with the spoken form; 0 for the spoken form"
+    description: "How many optional syllables this form leaves out compared with the word's fullest form (most syllables); 0 for the fullest form, so a word costs the same whichever form the tool returned (ADR 0010)"
 relationships:
   - entity: ydk:entity:phonology/Syllable
     type: one-to-many

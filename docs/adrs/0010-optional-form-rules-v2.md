@@ -1,7 +1,7 @@
 # ADR 0010: Optional-form rules v2: word-initial shva both ways, tighter guards
 
 ## Status
-Accepted 2026-12-11 (user decisions on task #78, epic #76). Not yet implemented (task #79). It replaces rule 2 of ydk:req:phonology/optional-syllables. Bars (ADR 0007) and the hand-check protocol (ADR 0009) stay unchanged.
+Accepted 2026-12-11 (user decisions on task #78, epic #76). Implemented in task #79; not yet measured (task #80). It replaces rule 2 of ydk:req:phonology/optional-syllables. Bars (ADR 0007) and the hand-check protocol (ADR 0009) stay unchanged.
 
 ## Context
 On 2026-12-11 ReNikud passed syllables (95.2%) and stress (96.6%) on the 50-line set but failed the optional-set bar: of 115 words, 84 missed (docs/research/phonology.md). By kind:

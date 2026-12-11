@@ -1,3 +1,9 @@
 # Spikes are throwaway; .claude holds generated hooks. Neither is product code.
 extend-exclude = ["spikes", ".claude"]
 force-exclude = true
+
+[lint.per-file-ignores]
+# The command entry point maps every unexpected error to exit 1 (ydk:crosscut:cli/conventions).
+"src/vocalign/cli.py" = ["BLE001"]
+# Test names say what they check.
+"tests/**" = ["D103"]

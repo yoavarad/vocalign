@@ -1,0 +1,461 @@
+# Stage 02 batch for build step 1 (song model, Hebrew phonology, rules-only scorer).
+# Specs: docs/specs/step1-overview.md, song-model.md, hebrew-phonology.md, scorer.md; ADRs 0005-0008.
+# Ignition skipped (no fitting catalog pack): T-scaffold builds the package by hand. No TODO registry.
+# Privacy: nothing in these tasks reads, prints or commits files under data/; fixtures are invented generic lines.
+epics:
+  - id: E-step1
+    title: "Step 1: song model, Hebrew phonology, scorer"
+    description: "Build step 1 of the approved design: hand-written song model and draft in, per-line fit report out, with the Hebrew reading trusted at the 95% bars (ADR 0007). Rules-only scorer (ADR 0005), ReNikud on CPU behind a seam (ADR 0006), stack per ADR 0008."
+    spec_refs:
+      - step1-overview.md
+      - song-model.md
+      - hebrew-phonology.md
+      - scorer.md
+      - 2026-12-05-song-translation-design.md
+
+stories:
+  - id: S-foundation
+    title: "Installable vocalign package checked in CI"
+    epic: E-step1
+    spec_refs: [step1-overview.md]
+    component_refs:
+      - ydk:crosscut:cli/conventions
+      - ydk:nfr:system/offline
+    acceptance:
+      - "AC1: from a clean checkout, `uv sync` then `uv run vocalign --help` works on Python 3.12; pyproject.toml and uv.lock are committed (ADR 0008, step1-overview.md#stack)"
+      - "AC2: ruff check, ruff format --check, ty check and pytest pass locally and in a CI workflow on every pull request (step1-overview.md success criterion 7)"
+      - "AC3: errors follow ydk:crosscut:cli/conventions (code and message on stderr, one line per problem, exit codes 0/1/2/3) and the test suite runs with network use blocked (ydk:nfr:system/offline)"
+
+  - id: S-song
+    title: "Load and validate hand-written song models and drafts"
+    epic: E-step1
+    spec_refs: [song-model.md, step1-overview.md]
+    component_refs:
+      - ydk:contract:song/SongModelStore
+      - ydk:entity:song/Song
+      - ydk:entity:scorer/Draft
+      - ydk:req:song/model-validity
+      - ydk:req:song/bend-kinds
+      - ydk:req:song/override-scope
+      - ydk:test:song/loader.unit
+    acceptance:
+      - "AC1: a valid invented fixture song and draft load into validated read-only objects (Song, Section, Line, Slot, Note, Voice, KeptText, PronunciationOverride, Draft) (song-model.md#what-a-song-holds)"
+      - "AC2: a song file breaking any rule of ydk:req:song/model-validity or ydk:req:song/bend-kinds, including unknown fields, fails with SongModelInvalid listing every problem with its location (song-model.md#loading-and-validation)"
+      - "AC3: two overrides for the same word and scope stop loading; line scope beats song scope (ydk:req:song/override-scope)"
+      - "AC4: a draft with an unknown or locked line id, empty text, a newline or non-Hebrew letters fails with DraftInvalid; a draft with no lines is valid (song-model.md#drafts)"
+      - "AC5: a missing, unreadable or non-UTF-8 file fails with InputFileUnreadable"
+      - "AC6: ydk:test:song/loader.unit passes"
+
+  - id: S-phonology
+    title: "Read an unvowelled Hebrew line into syllables, stress, prefixes and rhyme sound"
+    epic: E-step1
+    spec_refs: [hebrew-phonology.md]
+    component_refs:
+      - ydk:contract:phonology/Phonology
+      - ydk:contract:phonology/SoundTool
+      - ydk:lib:phonology/renikud
+      - ydk:test:phonology/analysis.unit
+      - ydk:test:phonology/renikud.integration
+    acceptance:
+      - "AC1: each normalized line goes to the sound tool once; a word-count mismatch makes every word of the line unreadable; punctuation that swallowed a stress mark triggers one retry used only for that word (ydk:req:phonology/line-call)"
+      - "AC2: syllables, stress, optional furtive-patah and vocal-shva forms (at most four per word) and the neutral-prefix rule follow hebrew-phonology.md#analysing-a-line steps 4-6"
+      - "AC3: a matching pronunciation override replaces tool output and rules for its word, line scope over song scope (ydk:req:song/override-scope)"
+      - "AC4: a word with no vowel or no stress mark after the retry is could-not-read, never guessed (ydk:req:phonology/unreadable-word)"
+      - "AC5: each word carries a RhymeSound built from its spoken form (hebrew-phonology.md step 7)"
+      - "AC6: ydk:test:phonology/analysis.unit passes with only the SoundTool seam stubbed"
+      - "AC7: the ReNikud adapter runs on the CPU; a missing package or model or a crash raises PhonologyUnavailable (exit 3) with the setup step; ydk:test:phonology/renikud.integration passes on the project laptop with mean <= 0.15 s and P95 <= 0.3 s per line (ydk:nfr:phonology/cpu-latency)"
+
+  - id: S-tool-trust
+    title: "Trust the Hebrew reading at the 95% bars on a 50-line hand-checked set"
+    epic: E-step1
+    spec_refs: [hebrew-phonology.md, step1-overview.md]
+    component_refs:
+      - ydk:contract:phonology/AccuracyTest
+      - ydk:cli:vocalign/phonology-test
+      - ydk:req:phonology/hand-check-protocol
+      - ydk:req:phonology/tool-fallback
+      - ydk:test:phonology/accuracy.unit
+    acceptance:
+      - "AC1: `vocalign phonology-test` refuses a set below ydk:nfr:phonology/test-set-size or the protocol category counts with TestSetInvalid, and otherwise writes an AccuracyReport with counts, percentages, pass flags and missed-word positions and no Hebrew text; ydk:test:phonology/accuracy.unit passes"
+      - "AC2: a new 50-line set (>= 250 words, >= 30 words with an optional syllable, protocol category counts) is drafted by the assistant, approved by the user, and hand-checked by the user before any tool output is seen; it stays under data/ and is never committed (ydk:req:phonology/hand-check-protocol)"
+      - "AC3: ReNikud passes all three bars (ydk:nfr:phonology/syllable-accuracy, stress-accuracy, optional-accuracy), or the Phonikud fallback of ydk:req:phonology/tool-fallback has run to its end; the kept tool and its miss rate per measure are logged in docs/research/phonology.md with counts only (step1-overview.md success criterion 1)"
+
+  - id: S-scorer
+    title: "Score Hebrew lines against a song model with rules only"
+    epic: E-step1
+    spec_refs: [scorer.md]
+    component_refs:
+      - ydk:contract:scorer/Scorer
+      - ydk:entity:scorer/ScoreReport
+      - ydk:entity:scorer/Preset
+      - ydk:test:scorer/hard-rules.unit
+      - ydk:test:scorer/rhyme.unit
+    acceptance:
+      - "AC1: syllable count passes when some form combination and alignment fills every slot exactly, using only granted bends; spoken forms first, limit 256 with a search-truncated warning; a miss reports the signed difference to the nearest allowed count (ydk:req:scorer/syllable-count)"
+      - "AC2: the chosen alignment follows the tie-break order; a word across a phrase boundary fails the line; an unstressed syllable on a stronger slot than the stressed one fails on a strong slot and costs a penalty on a normal slot (ydk:req:scorer/phrase-boundary, ydk:req:scorer/stress-clash)"
+      - "AC3: every used bend costs its preset penalty and is listed; the 'song-feel' preset ships with the scorer.md numbers; an unknown preset fails with PresetInvalid naming the shipped presets (ydk:req:scorer/bend-penalty)"
+      - "AC4: rhymes are graded rich/plain/weak/none by sound; a group's grade is its lowest pair; groups below the preset minimum are dropped with penalty and warning; groups with fewer than two scored lines get no result (ydk:req:scorer/rhyme-grade, ydk:req:scorer/dropped-rhyme)"
+      - "AC5: locked lines, kept text, unreadable lines, the least-bad rank key and the not-scored soft-score places behave as scorer.md specifies (ydk:req:scorer/locked-lines, kept-text, failure-order, deferred-soft-scores)"
+      - "AC6: the ScoreReport lists lines in song order, rhyme groups, total soft penalty, counts per status, exactly the three report-level and three line-level warning kinds, and no timestamps, so identical inputs give identical bytes"
+      - "AC7: ydk:test:scorer/hard-rules.unit and ydk:test:scorer/rhyme.unit pass, including ydk:nfr:scorer/line-latency (P95 <= 100 ms for 20 slots and 16 combinations, <= 2 s at 256)"
+
+  - id: S-score-cmd
+    title: "Score a draft from the command line"
+    epic: E-step1
+    spec_refs: [step1-overview.md]
+    component_refs:
+      - ydk:cli:vocalign/score
+      - ydk:test:cli/score.e2e
+      - ydk:crosscut:cli/conventions
+    acceptance:
+      - "AC1: `vocalign score SONG DRAFT [--preset] [--out]` writes the report to stdout or --out (overwriting), one summary line to stderr, and exits 0 whatever the line results (step1-overview.md#flow-hand-written-song-to-score-report)"
+      - "AC2: every row of step1-overview.md#errors maps to its error code and exit code 2 or 3"
+      - "AC3: ydk:test:cli/score.e2e passes: the invented two-section fixture gives a report identical byte for byte to the committed expected report, with no network use (ydk:nfr:system/offline)"
+
+tasks:
+  # ---------------- foundation ----------------
+  - id: T-scaffold
+    title: "Scaffold the vocalign uv package, error conventions and Python CI"
+    story: S-foundation
+    spec_refs: [step1-overview.md]
+    component_refs:
+      - ydk:crosscut:cli/conventions
+      - ydk:exception:cli/InputFileUnreadable
+      - ydk:exception:cli/OutputFileUnwritable
+      - ydk:nfr:system/offline
+    description: |
+      Ignition is skipped, so build the package by hand per ADR 0008 and docs/project-rules.md (Step 1 conventions).
+      - `uv init`-style project at repo root: pyproject.toml (requires-python ">=3.12,<3.13", package `vocalign`, src layout `src/vocalign/`, console script `vocalign = vocalign.cli:main`), runtime dep pydantic>=2 only; dev group pytest, ruff, ty. Commit uv.lock. Keep existing ruff.toml / ty.toml (they exclude spikes/.claude); extend ty config so src/ and tests/ are checked.
+      - Module skeleton: `vocalign/{song,phonology,scorer}/__init__.py`, `vocalign/cli.py` with an argparse parser exposing `score` and `phonology-test` subcommands that are not yet wired (print usage, exit 2) and `--debug`.
+      - `vocalign/errors.py`: base `VocalignError(code, problems: list[str], exit_code)`; the crosscut's stderr format (`error: CODE` then one line per problem) and exit-code mapping 0/1/2/3; unexpected exceptions -> exit 1 (traceback only with --debug). Define InputFileUnreadable and OutputFileUnwritable per their manifests (UTF-8 read helper and output write helper live here too).
+      - tests/conftest.py: autouse fixture that makes socket creation raise (ydk:nfr:system/offline); register a `renikud` pytest marker that is deselected by default.
+      - .github/workflows/ci.yml (no product-code CI exists today; only ydk-* workflows): on pull_request and push to main, windows-latest and ubuntu-latest, astral-sh/setup-uv, `uv sync --locked`, `uv run ruff check`, `uv run ruff format --check`, `uv run ty check`, `uv run pytest -m "not renikud"`.
+      Write the error-format and exit-code tests first (TDD).
+    acceptance:
+      - "S-foundation AC1: `uv sync` + `uv run vocalign --help` succeed on Python 3.12; pyproject.toml and uv.lock committed"
+      - "S-foundation AC2: ruff check, ruff format --check, ty check and pytest pass locally; ci.yml runs them on the PR and is green"
+      - "S-foundation AC3: InputFileUnreadable/OutputFileUnwritable render as `error: CODE` plus one line per problem and map to exit 2; an unexpected exception maps to exit 1; a test opening a socket fails"
+    test_strategy: "Unit tests for the error renderer and exit-code mapping, the UTF-8 read helper (missing file, non-UTF-8 bytes) and the output write helper (missing folder, overwrite); a test asserting the offline fixture blocks sockets; CI run on the PR is the integration check."
+    depends_on: []
+
+  # ---------------- song model ----------------
+  - id: T-song-model
+    title: "Song model entities and validity rules with full problem list"
+    story: S-song
+    spec_refs: [song-model.md]
+    component_refs:
+      - ydk:entity:song/Song
+      - ydk:entity:song/Section
+      - ydk:entity:song/Line
+      - ydk:entity:song/Slot
+      - ydk:entity:song/Note
+      - ydk:entity:song/Voice
+      - ydk:entity:song/KeptText
+      - ydk:entity:song/PronunciationOverride
+      - ydk:req:song/model-validity
+      - ydk:req:song/bend-kinds
+      - ydk:req:song/override-scope
+      - ydk:exception:song/SongModelInvalid
+      - ydk:test:song/loader.unit
+    description: |
+      In `vocalign.song`, implement the song entities as frozen Pydantic 2 models matching their manifests exactly (extra="forbid" so unknown fields are problems). Add the cross-field checks of ydk:req:song/model-validity and ydk:req:song/bend-kinds: unique ids, first slot starts a phrase, each rhyme group label used by >= 2 lines of its section, lock state consistent with locked Hebrew, kept text inside its line's slots, bend permissions placed legally (split, merge only before a same-pitch slot, pickups only at phrase starts / weak slots), and override conflicts (same word and same scope) per ydk:req:song/override-scope. Collect EVERY problem with a JSON-pointer-style location and raise one SongModelInvalid (do not stop at the first). Provide a pure function `parse_song(data: dict) -> Song` (file reading is T-song-store). Also expose the override lookup with precedence (line beats song) for phonology to use. Fixtures: invented generic words only, under tests/fixtures/song/.
+    acceptance:
+      - "S-song AC1: a valid invented fixture parses into frozen Song/Section/Line/Slot/Note/Voice/KeptText/PronunciationOverride objects"
+      - "S-song AC2: each model-validity and bend-kinds rule has a failing fixture; a fixture with several problems reports all of them with locations; an unknown field is reported"
+      - "S-song AC3: same word + same scope override conflict is a SongModelInvalid problem; lookup returns the line-scoped override over the song-wide one"
+      - "S-song AC6: the song-model cases of ydk:test:song/loader.unit pass"
+    test_strategy: "TDD unit tests per validity rule with small invented fixtures; one multi-problem fixture asserting the complete list and locations; nothing mocked."
+    depends_on: ["T-scaffold:blocks"]
+
+  - id: T-song-store
+    title: "SongModelStore: read song and draft files, validate drafts"
+    story: S-song
+    spec_refs: [song-model.md, step1-overview.md]
+    component_refs:
+      - ydk:contract:song/SongModelStore
+      - ydk:entity:scorer/Draft
+      - ydk:exception:scorer/DraftInvalid
+      - ydk:exception:cli/InputFileUnreadable
+      - ydk:test:song/loader.unit
+    description: |
+      Implement ydk:contract:song/SongModelStore in `vocalign.song`: load a song file (UTF-8 JSON via the T-scaffold read helper -> InputFileUnreadable on missing/unreadable/non-UTF-8/invalid JSON as the manifest says, then parse_song) and load a draft against a loaded song. Draft entity per manifest. DraftInvalid collects every problem: unknown line id, locked line id, empty text, a newline, letters outside Hebrew (spaces, Hebrew punctuation and marks per the manifest are allowed). A draft with no lines is valid. Return read-only objects.
+    acceptance:
+      - "S-song AC1: loading valid fixture files returns read-only Song and Draft"
+      - "S-song AC4: each DraftInvalid case has a test; an empty draft loads"
+      - "S-song AC5: missing file, non-UTF-8 bytes and malformed JSON each raise InputFileUnreadable (or SongModelInvalid where the manifest assigns it)"
+      - "S-song AC6: ydk:test:song/loader.unit passes in full"
+    test_strategy: "TDD unit tests with tmp_path files written by the test (invented content); encoding test writes cp1255 bytes; nothing mocked."
+    depends_on: ["T-song-model:blocks"]
+
+  # ---------------- phonology ----------------
+  - id: T-phon-core
+    title: "Phonology core: SoundTool seam, line normalization, one call per line, syllable split"
+    story: S-phonology
+    spec_refs: [hebrew-phonology.md]
+    component_refs:
+      - ydk:contract:phonology/Phonology
+      - ydk:contract:phonology/SoundTool
+      - ydk:entity:phonology/LineSounds
+      - ydk:entity:phonology/WordSounds
+      - ydk:entity:phonology/WordForm
+      - ydk:entity:phonology/Syllable
+      - ydk:req:phonology/line-call
+      - ydk:req:phonology/syllable-split
+      - ydk:req:phonology/unreadable-word
+      - ydk:test:phonology/analysis.unit
+    description: |
+      In `vocalign.phonology`: the SoundTool protocol (one call: raw phoneme string for one line) and a test stub returning hand-written phoneme strings; entities per manifests. Phonology.analyse_line implements hebrew-phonology.md#analysing-a-line steps 1, 2, 4 and 8: normalize (strip niqqud and cantillation, maqaf -> space, collapse spaces, drop tokens with no Hebrew letter, keep attached punctuation); exactly one tool call per line, output split on spaces and matched by position (count mismatch -> all words could-not-read); retry once with offending punctuation removed when it swallowed a stress mark, using the second answer only for that word; syllable split (one per vowel, single consonant starts next syllable, of two or more the first closes the previous, ts/tʃ/dʒ are one consonant, stress from the mark); words with no vowel or no stress are could-not-read. Leave clear extension points for optional forms, prefixes, overrides and rhyme sound (T-phon-forms). No tool package imports here.
+    acceptance:
+      - "S-phonology AC1: stub records exactly one call per line (two only when the punctuation retry fires); count mismatch -> all words unreadable; retry answer applied to that word only"
+      - "S-phonology AC2: syllable-split cases (single/double consonants, affricates, stress position) pass"
+      - "S-phonology AC4: no-vowel and no-stress words are could-not-read"
+      - "S-phonology AC6: the core cases of ydk:test:phonology/analysis.unit pass with only SoundTool stubbed"
+    test_strategy: "TDD unit tests with a recording stub SoundTool and hand-written phoneme strings for invented generic words; normalization and split logic never mocked."
+    depends_on: ["T-scaffold:blocks"]
+
+  - id: T-phon-forms
+    title: "Phonology forms: optional syllables, prefix rule, overrides, rhyme sound"
+    story: S-phonology
+    spec_refs: [hebrew-phonology.md, song-model.md]
+    component_refs:
+      - ydk:req:phonology/optional-syllables
+      - ydk:req:phonology/prefix-syllable
+      - ydk:req:song/override-scope
+      - ydk:entity:song/PronunciationOverride
+      - ydk:entity:phonology/RhymeSound
+      - ydk:entity:phonology/WordForm
+      - ydk:test:phonology/analysis.unit
+    description: |
+      Extend Phonology with hebrew-phonology.md steps 3, 5, 6, 7: overrides first (line scope over song scope, forms taken as given, tool answer and rules skipped; record used overrides so the scorer can warn about unused ones); optional forms by rule only for final furtive patah (word spelled ending in ח or ע) and initial vocal shva (unstressed consonant + e before a single consonant), no hataf rule, at most four forms, spoken form first; neutral-prefix rule (first letter in ו ה ב כ ל מ ש, >= 2 syllables, first syllable unstressed; override can set it); RhymeSound from the spoken form (stressed vowel to end, consonants before it, previous syllable's vowel, open-ending flag, grammatical ending such as -im / -nu). Analysis can be run with overrides disabled (needed by the accuracy test).
+    acceptance:
+      - "S-phonology AC2: furtive-patah and vocal-shva forms appear only when the rule conditions hold; no hataf form is produced; max four forms; prefix rule positive and negative cases"
+      - "S-phonology AC3: an override replaces the tool's reading for its word; line scope wins; used overrides are reported"
+      - "S-phonology AC5: RhymeSound fields match hand-computed values for open and closed endings and grammatical endings"
+      - "S-phonology AC6: ydk:test:phonology/analysis.unit passes in full"
+    test_strategy: "TDD unit tests on the stub SoundTool with invented words; override cases use song fixtures from T-song-model; nothing inside vocalign mocked."
+    depends_on: ["T-phon-core:blocks", "T-song-model:blocks"]
+
+  - id: T-renikud
+    title: "ReNikud SoundTool adapter on CPU with integration test"
+    story: S-phonology
+    spec_refs: [hebrew-phonology.md, step1-overview.md]
+    component_refs:
+      - ydk:lib:phonology/renikud
+      - ydk:contract:phonology/SoundTool
+      - ydk:exception:phonology/PhonologyUnavailable
+      - ydk:nfr:phonology/cpu-latency
+      - ydk:nfr:system/offline
+      - ydk:test:phonology/renikud.integration
+    description: |
+      Add renikud-onnx 0.1.1 and onnxruntime (CPU build, pinned per the lib manifest) via uv; update uv.lock. Implement the adapter in `vocalign.phonology` (the only module importing the tool package / onnxruntime): model path from VOCALIGN_RENIKUD_MODEL, loaded once per process, CPU execution provider only. Package missing, model missing or a runtime error -> PhonologyUnavailable with the setup step from the manifest (exit 3), no retry. Provide the adapter factory used by commands (name -> SoundTool; only built adapters selectable) so tests can patch it. Integration test (marker `renikud`, skipped with a stated reason when the model is absent, not run in CI): invented generic lines reproduce the step 0 behaviour noted in the manifest, CPU only, and timing mean <= 0.15 s, P95 <= 0.3 s per line. Add a short setup note to the package README section or docs (install, download pinned revision once outside data/, set env var).
+    acceptance:
+      - "S-phonology AC7: missing package, missing model and a raising call each give PhonologyUnavailable with the setup step (unit tests with the import/model path forced missing)"
+      - "S-phonology AC7: ydk:test:phonology/renikud.integration passes on the project laptop and is skipped with a reason elsewhere; timing bar met"
+      - "S-foundation AC2: CI stays green without the model (marker deselected)"
+    test_strategy: "Unit tests for failure modes; opt-in integration test with the real model on CPU, run by hand on the laptop and its timing printed in the PR."
+    depends_on: ["T-phon-core:blocks", "T-scaffold:blocks"]
+
+  # ---------------- tool trust (accuracy) ----------------
+  - id: T-accuracy-tool
+    title: "Accuracy test: test-set validation, counting rules, phonology-test command"
+    story: S-tool-trust
+    spec_refs: [hebrew-phonology.md, step1-overview.md]
+    component_refs:
+      - ydk:contract:phonology/AccuracyTest
+      - ydk:entity:phonology/HandCheckedLine
+      - ydk:entity:phonology/AccuracyReport
+      - ydk:exception:phonology/TestSetInvalid
+      - ydk:nfr:phonology/test-set-size
+      - ydk:nfr:phonology/syllable-accuracy
+      - ydk:nfr:phonology/stress-accuracy
+      - ydk:nfr:phonology/optional-accuracy
+      - ydk:cli:vocalign/phonology-test
+      - ydk:crosscut:cli/conventions
+      - ydk:test:phonology/accuracy.unit
+    description: |
+      Implement ydk:contract:phonology/AccuracyTest: load and validate a test set of HandCheckedLine (50 lines, >= 250 words, >= 30 words with an optional syllable, category counts 10 everyday / 5 slang / 5 names-or-loanwords / 10 vocal shva / 5 hataf / 5 furtive patah); any shortfall -> TestSetInvalid listing every problem. Analyse each line through the same line call as scoring, with overrides disabled. Count per hebrew-phonology.md#the-50-line-accuracy-test: spoken-form syllables (count and vowels), stress (same syllable from start or end), optional set exact match counted only over words with > 1 form in either answer; consonant/vowel-sound differences counted without a bar; per-line timing. AccuracyReport: counts, percentages, pass flags vs 95%, missed-word positions (line index, word index), NO Hebrew text. Wire `vocalign phonology-test TEST_SET [--tool] [--out] [--debug]` per its CLI manifest (stderr: three measure lines then mean and P95 seconds; exit codes 0/1/2/3). The sign-test helper for the tool comparison (ydk:req:phonology/tool-fallback) also lives here: exact binomial sign test on words where two reports differ, or 'sample too small'.
+    acceptance:
+      - "S-tool-trust AC1: undersized or miscategorised invented test sets raise TestSetInvalid listing every shortfall; exit 2 from the command"
+      - "S-tool-trust AC1: counting rules match hand-computed results on tiny invented fixtures, including the >1-form rule for the optional measure; the report contains no Hebrew characters (asserted)"
+      - "S-tool-trust AC1: ydk:test:phonology/accuracy.unit passes; the command writes the report to stdout or --out and the stderr summary lines"
+    test_strategy: "TDD unit tests on tiny invented fixtures with the stub SoundTool; validation needs a generated 50-line synthetic set built in the test (generic placeholder words) to exercise size checks; command tested in-process with the adapter factory patched."
+    depends_on: ["T-phon-forms:blocks", "T-renikud:blocks"]
+
+  - id: T-testset-prep
+    title: "Draft the 50 new test lines and hand-check template (needs user approval)"
+    story: S-tool-trust
+    spec_refs: [hebrew-phonology.md]
+    component_refs:
+      - ydk:req:phonology/hand-check-protocol
+      - ydk:entity:phonology/HandCheckedLine
+      - ydk:nfr:phonology/test-set-size
+    description: |
+      USER GATE (approval). The assistant drafts 50 new lyric-style Hebrew lines with generic words, none from step 0 and none copied from any song, covering the protocol categories (10 everyday, 5 slang, 5 names or loanwords, 10 vocal shva, 5 hataf, 5 furtive patah), >= 250 words and >= 30 words likely to have an optional syllable. The user reviews and approves or edits them. The approved lines are written to a HandCheckedLine-shaped JSON template under data/ with each word's allowed-forms field left empty for the user. Nothing from this task is committed and no line text appears in issues, PRs, logs or activity.md; the PR (if any) only records counts. No tool output may be produced or shown before T-handcheck is done.
+    acceptance:
+      - "S-tool-trust AC2: user has approved 50 lines meeting the category and size counts (counts recorded in the issue, no text)"
+      - "S-tool-trust AC2: template file exists under data/, is git-ignored, and holds empty form fields; no tool has been run on the lines"
+    test_strategy: "Manual: user approval recorded on the issue; `git status` shows nothing under data/ staged."
+    depends_on: []
+
+  - id: T-handcheck
+    title: "USER: hand-check every word of the 50-line set before any tool output"
+    story: S-tool-trust
+    spec_refs: [hebrew-phonology.md]
+    component_refs:
+      - ydk:req:phonology/hand-check-protocol
+      - ydk:entity:phonology/HandCheckedLine
+    description: |
+      HUMAN GATE - only the user can do this; no agent may claim it. The user fills in every word's allowed forms in the data/ template, spoken form first, in the tool's phoneme notation with syllable dots and a stress mark, and marks neutral prefixes, before seeing any sound tool output (ydk:req:phonology/hand-check-protocol, ADR 0007: bars fixed before the run). Pronunciation follows common spoken usage, not strict normative grammar. The file stays under data/ and is never committed. Close the issue with counts only.
+    acceptance:
+      - "S-tool-trust AC2: every word of all 50 lines has at least one form; the user confirms no tool output was seen before finishing"
+    test_strategy: "Validated mechanically by T-accuracy-run (phonology-test refuses a malformed or undersized set)."
+    depends_on: ["T-testset-prep:blocks"]
+
+  - id: T-accuracy-run
+    title: "Run the 50-line accuracy test on ReNikud and record the result"
+    story: S-tool-trust
+    spec_refs: [hebrew-phonology.md, step1-overview.md]
+    component_refs:
+      - ydk:cli:vocalign/phonology-test
+      - ydk:nfr:phonology/syllable-accuracy
+      - ydk:nfr:phonology/stress-accuracy
+      - ydk:nfr:phonology/optional-accuracy
+      - ydk:nfr:phonology/cpu-latency
+      - ydk:req:phonology/tool-fallback
+    description: |
+      USER GATE (user runs the command on data/). Run `uv run vocalign phonology-test data/<set>.json --tool renikud --out data/<report>.json` on the project laptop. Copy only counts, percentages, pass flags and timing from the stderr summary into docs/research/phonology.md (new dated section: set sizes, per-measure right/total and percent vs 95%, mean and P95 seconds per line); never Hebrew text, never missed words. If all three bars pass, record ReNikud as kept and close T-phonikud-fallback as not needed. If any bar fails, record which and unblock T-phonikud-fallback. Bars are not changed after the run.
+    acceptance:
+      - "S-tool-trust AC3: docs/research/phonology.md has the ReNikud result per measure with counts only, and states pass or which bar failed"
+      - "S-phonology AC7: mean and P95 seconds per line on the 50-line set are recorded"
+    test_strategy: "Measurement, not a unit test: the command's own validation guards the set; reviewer checks the doc diff contains no Hebrew characters."
+    depends_on: ["T-accuracy-tool:blocks", "T-handcheck:blocks"]
+
+  - id: T-phonikud-fallback
+    title: "Phonikud fallback adapter and tool decision (only if ReNikud fails a bar)"
+    story: S-tool-trust
+    spec_refs: [hebrew-phonology.md, step1-overview.md]
+    component_refs:
+      - ydk:lib:phonology/phonikud
+      - ydk:req:phonology/tool-fallback
+      - ydk:exception:phonology/PhonologyUnavailable
+      - ydk:contract:phonology/SoundTool
+    description: |
+      CONDITIONAL: runs only if T-accuracy-run reports a failed bar; otherwise close as not needed. Add phonikud 0.4.1 + phonikud-onnx 1.0.6 as an optional uv dependency group, implement the Phonikud SoundTool adapter (env var VOCALIGN_PHONIKUD_MODEL, failure modes per manifest -> PhonologyUnavailable), make it selectable via `--tool phonikud`. The user reruns phonology-test with --tool phonikud on the same set. Decide per ydk:req:phonology/tool-fallback: keep the tool with more bars passed (tie: higher mean percentage); report the sign test on differing words or 'sample too small'; if both fail, step 1 relies on overrides. Log decision and miss rates in docs/research/phonology.md (counts only) and add an ADR note if the default tool changes.
+    acceptance:
+      - "S-tool-trust AC3: fallback ran to its end; kept tool, both tools' per-measure miss rates and the sign-test result are in docs/research/phonology.md with counts only"
+      - "S-tool-trust AC3: adapter failure modes unit-tested; CI green without the Phonikud model"
+    test_strategy: "Unit tests for adapter failure modes; opt-in integration marker like renikud; the measurement itself is run by the user."
+    depends_on: ["T-accuracy-run:conditional-blocks"]
+
+  # ---------------- scorer ----------------
+  - id: T-preset-align
+    title: "Scorer presets and syllable-count alignment search with bends"
+    story: S-scorer
+    spec_refs: [scorer.md]
+    component_refs:
+      - ydk:entity:scorer/Preset
+      - ydk:exception:scorer/PresetInvalid
+      - ydk:req:scorer/syllable-count
+      - ydk:req:scorer/bend-penalty
+      - ydk:entity:scorer/SlotAssignment
+      - ydk:entity:scorer/AppliedBend
+      - ydk:test:scorer/hard-rules.unit
+      - ydk:nfr:scorer/line-latency
+    description: |
+      In `vocalign.scorer`: Preset entity and the shipped 'song-feel' preset as package data with the scorer.md numbers (rhyme 0/0.5/3/6, minimum plain, bends 1/1/1.5/1.5, normal-slot clash 2, 256 combinations); loading an unknown name raises PresetInvalid naming the shipped presets. Alignment search for ydk:req:scorer/syllable-count: enumerate form combinations spoken-first then fewest dropped optional syllables, up to the preset limit (search-truncated flag when reached); for each, place syllables on slots in order using only granted bends (split: two syllables, second weak; merge: one syllable on a same-pitch pair; added pickup: one extra weak syllable before a phrase's first slot; dropped pickup: empty weak phrase-start slot). Return all exact fits as SlotAssignment lists plus AppliedBend lists with preset penalties; when none fits, the signed difference to the nearest count the bends allow. Works against the Phonology contract via a stub phonology returning fixed WordSounds.
+    acceptance:
+      - "S-scorer AC1: fit/no-fit cases for every bend kind, spoken-first ordering, truncation at the limit with flag, signed difference on a miss"
+      - "S-scorer AC3: bend penalties come from the preset; song-feel numbers match scorer.md; unknown preset -> PresetInvalid listing song-feel"
+      - "S-scorer AC7: typical line (20 slots, 16 combinations) P95 <= 100 ms and 256 combinations <= 2 s in a timing test"
+    test_strategy: "TDD unit tests on invented song fixtures with a stub phonology returning fixed word forms; alignment never mocked; timing test with a generated 20-slot fixture."
+    depends_on: ["T-song-model:blocks", "T-phon-core:blocks"]
+
+  - id: T-hard-rules
+    title: "Phrase-boundary and stress-clash rules and best-alignment choice"
+    story: S-scorer
+    spec_refs: [scorer.md]
+    component_refs:
+      - ydk:req:scorer/phrase-boundary
+      - ydk:req:scorer/stress-clash
+      - ydk:entity:scorer/StressClash
+      - ydk:entity:scorer/SlotAssignment
+      - ydk:test:scorer/hard-rules.unit
+      - ydk:nfr:scorer/line-latency
+    description: |
+      On the fitting alignments from T-preset-align: phrase boundaries before every in-line phrase-start slot (added pickup belongs to the phrase it leads into; a word with syllables on both sides fails the line); stress clashes per word (unstressed syllable on a stronger slot than the word's stressed syllable; one-syllable words and neutral prefix syllables ignored; split's second syllable weak, merged pair takes the stronger strength, added pickup weak) - fail on a strong slot, preset penalty on a normal slot. Choose the alignment by: fewest boundary-crossing words, fewest strong-slot clashes, lowest soft penalty, fewest dropped optional syllables, earliest bends. When count fails, phrase and stress are not evaluated. Return a per-line rule result usable by T-score-report.
+    acceptance:
+      - "S-scorer AC2: boundary crossing fails; pickup assignment; clash on strong fails, on normal costs 2; prefixes and one-syllable words ignored; strength rules for split/merge/pickup"
+      - "S-scorer AC2: tie-break order proven with fixtures where each criterion decides"
+      - "S-scorer AC7: timing test still within ydk:nfr:scorer/line-latency including rule evaluation"
+    test_strategy: "TDD unit tests on invented fixtures with stub phonology; one fixture per tie-break criterion."
+    depends_on: ["T-preset-align:blocks"]
+
+  - id: T-rhyme
+    title: "Rhyme grading and rhyme group scoring with dropped rhyme"
+    story: S-scorer
+    spec_refs: [scorer.md]
+    component_refs:
+      - ydk:req:scorer/rhyme-grade
+      - ydk:req:scorer/dropped-rhyme
+      - ydk:entity:scorer/RhymeGroupScore
+      - ydk:entity:phonology/RhymeSound
+      - ydk:entity:scorer/Preset
+      - ydk:test:scorer/rhyme.unit
+    description: |
+      Grade two line endings from the RhymeSound of each line's last word, by sound only: plain (match from last stressed vowel to end; if only an open vowel, the consonant before must match too), rich (plain plus one step further back), weak (only a shared grammatical ending such as -im or -nu), none. Group scoring per ydk:req:scorer/dropped-rhyme: only the song's English rhyme groups; grade every pair of scored lines and take the lowest; fewer than two scored lines (after leaving out lines absent from the draft and unreadable lines) -> no result; below the preset minimum -> dropped with the preset penalty and a warning, never failing a line; unreadable lines left out with a rhyme-line-unreadable warning. No part-of-speech logic (step 2).
+    acceptance:
+      - "S-scorer AC4: at least one invented example per grade, including the open-vowel consonant rule and the rich step-back"
+      - "S-scorer AC4: group cases: lowest pair wins, < 2 scored lines gives no result, below-minimum dropped with penalty and warning, unreadable line left out with warning"
+      - "S-scorer AC7: ydk:test:scorer/rhyme.unit passes"
+    test_strategy: "TDD unit tests with hand-built RhymeSound values (no tool) and small song fixtures for group cases."
+    depends_on: ["T-phon-forms:blocks", "T-preset-align:blocks"]
+
+  - id: T-score-report
+    title: "Scorer contract: score a draft into the ScoreReport"
+    story: S-scorer
+    spec_refs: [scorer.md, step1-overview.md]
+    component_refs:
+      - ydk:contract:scorer/Scorer
+      - ydk:entity:scorer/ScoreReport
+      - ydk:entity:scorer/LineScore
+      - ydk:entity:scorer/Warning
+      - ydk:req:scorer/locked-lines
+      - ydk:req:scorer/kept-text
+      - ydk:req:scorer/failure-order
+      - ydk:req:scorer/deferred-soft-scores
+      - ydk:req:phonology/unreadable-word
+      - ydk:req:song/override-scope
+      - ydk:test:scorer/hard-rules.unit
+    description: |
+      Implement ydk:contract:scorer/Scorer: given a Song, a Draft, a Preset and a Phonology object, analyse each draft line and each locked line once, run T-preset-align/T-hard-rules per line and T-rhyme per group, and build the ScoreReport. LineScore status pass / fail / unreadable / accepted-locked (hand-written locked lines breaking a rule are accepted with failures shown; locked candidates that break one fail); kept-text containment check with a missing-kept-text warning; unreadable lines get no rule verdict and a could-not-read warning naming the word position; rank key (count miss size, boundary words, strong clashes, soft penalty; unreadable last); voice, register, story, naturalness and mood present and marked not scored. Report: song title, preset, tool, lines in song order, rhyme groups, total soft penalty, counts per status, report-level warnings exactly {unused override, dropped rhyme, rhyme line unreadable}, line-level exactly {could-not-read word, missing kept text, search truncated}; no timestamps; deterministic JSON serialization (2-space indent, Hebrew unescaped, stable key order). The scorer never imports a tool adapter.
+    acceptance:
+      - "S-scorer AC5: locked hand-written vs locked candidate, kept-text warning, unreadable line, rank-key ordering and not-scored places each have a test"
+      - "S-scorer AC6: report structure, counts, the six warning kinds (and no others), unused-override warning, and two runs serialize to identical bytes"
+      - "S-scorer AC7: ydk:test:scorer/hard-rules.unit passes in full"
+    test_strategy: "TDD unit tests on invented two-section fixtures with a stub phonology; serialization determinism test; import-linter-style test that vocalign.scorer does not import tool adapters."
+    depends_on: ["T-hard-rules:blocks", "T-rhyme:blocks", "T-song-store:blocks", "T-phon-forms:blocks"]
+
+  # ---------------- command ----------------
+  - id: T-score-cmd
+    title: "score command wiring and end-to-end test"
+    story: S-score-cmd
+    spec_refs: [step1-overview.md, scorer.md]
+    component_refs:
+      - ydk:cli:vocalign/score
+      - ydk:crosscut:cli/conventions
+      - ydk:exception:cli/InputFileUnreadable
+      - ydk:exception:cli/OutputFileUnwritable
+      - ydk:exception:song/SongModelInvalid
+      - ydk:exception:scorer/DraftInvalid
+      - ydk:exception:scorer/PresetInvalid
+      - ydk:exception:phonology/PhonologyUnavailable
+      - ydk:nfr:system/offline
+      - ydk:test:cli/score.e2e
+    description: |
+      Wire `vocalign score SONG DRAFT [--preset song-feel] [--out PATH] [--debug]` per its CLI manifest: SongModelStore -> preset -> adapter factory (renikud) -> Phonology -> Scorer -> report to stdout or --out (overwrite; missing folder -> OutputFileUnwritable), one stderr summary line (counts per status, rhyme groups dropped, total soft penalty), exit 0 whatever the results; every error of step1-overview.md#errors mapped to its code and exit 2/3. Add the invented two-section fixture song, draft and committed expected report under tests/fixtures/e2e/ (generic words only) and ydk:test:cli/score.e2e cases happy_path, invalid_song, unknown_preset, tool_missing, offline, calling main in-process with the adapter factory patched to the stub (real adapter with the renikud marker).
+    acceptance:
+      - "S-score-cmd AC1: happy path writes the report to stdout and to --out (overwrite), stderr summary line, exit 0"
+      - "S-score-cmd AC2: each errors-table row has a test asserting code and exit code"
+      - "S-score-cmd AC3: ydk:test:cli/score.e2e passes byte for byte, including the offline case"
+    test_strategy: "E2E test in-process through real loader, phonology rules and scorer with stub SoundTool; opt-in renikud-marker run with the real tool; byte comparison against committed expected report."
+    depends_on: ["T-score-report:blocks", "T-renikud:blocks"]

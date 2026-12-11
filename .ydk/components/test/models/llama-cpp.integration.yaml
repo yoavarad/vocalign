@@ -1,0 +1,12 @@
+$schema: ydk:schema:test
+id: ydk:test:models/llama-cpp.integration
+description: "The real 7B on the GPU on invented generic prompts. Opt-in via the pytest marker llm; skipped with a stated reason when the model or library path is absent; never run in CI."
+level: integration
+target: ydk:lib:models/llama-cpp
+cases:
+  - {name: loads, description: "All layers on the GPU", given: "Settings from the environment", when: "load", then: "33 of 33 layers offloaded"}
+  - {name: repeatable, description: "Same seed, same text", given: "One invented prompt", when: "generate twice with seed 7", then: "Identical text"}
+  - {name: logprobs, description: "Naturalness input", given: "An invented Hebrew line", when: "token_logprobs twice", then: "Same values to 4 places; all negative or zero"}
+  - {name: gpu_memory, description: "ydk:nfr:models/gpu-memory", given: "nvidia-smi sampling", when: "5 drafts and 5 back-translations", then: "Peak at most 5300 MiB"}
+stubs: []
+never_mock: ["ydk:lib:models/llama-cpp"]

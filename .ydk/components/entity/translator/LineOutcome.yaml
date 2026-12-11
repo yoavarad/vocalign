@@ -1,0 +1,42 @@
+$schema: ydk:schema:entity
+id: ydk:entity:translator/LineOutcome
+description: "What happened to one line in a run, for the run log."
+fields:
+  line_id:
+    type: string
+    required: true
+    description: "Line"
+  locked:
+    type: boolean
+    required: true
+    description: "True when the line was locked and not translated"
+  candidates:
+    type: integer
+    required: true
+    description: "Draft lines written for this line, duplicates included"
+  passing:
+    type: integer
+    required: true
+    description: "Of those, lines that pass all hard rules"
+  repaired:
+    type: enum
+    values: [not_needed, rescued, not_rescued]
+    required: true
+    description: "not_needed when a draft line passed or the line is locked; rescued when a repair attempt passed"
+  repair_attempts:
+    type: integer
+    required: true
+    description: "Repair attempts made, 0-10"
+  picked:
+    type: object
+    required: false
+    nullable: true
+    description: "The picked ydk:entity:translator/Candidate; null for a locked line or when no candidate exists"
+  flagged:
+    type: boolean
+    required: true
+    description: "True when the delivered line breaks a hard rule or no candidate exists"
+  flag_reasons:
+    type: list
+    required: true
+    description: "The repair note reasons of the delivered line, or no_candidate; empty when not flagged"

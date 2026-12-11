@@ -1,0 +1,18 @@
+$schema: ydk:schema:req
+id: ydk:req:picker/top-candidates
+description: "Which candidates of a line take part in picking (ADR 0011 decision 6)."
+type: business-rule
+priority: high
+rule: |
+  1. A line's candidates are its draft lines and repair lines. Exact duplicates of text keep only the one with the lowest rank key.
+  2. Candidates are ordered by rank key (ydk:req:scorer/failure-order), then by draft index, then by repair attempt; the first 5 are kept.
+  3. When at least one kept candidate passes, only the passing ones take part (proposed).
+  4. When none passes, only the least-bad one takes part (ydk:req:translator/flagged-delivery).
+  5. A locked line takes part with its locked Hebrew as its only option.
+failure_behavior: "No failure path; a line with no candidate takes part with no option and is skipped."
+related_components:
+  - ydk:contract:picker/Picker
+  - ydk:entity:translator/Candidate
+acceptance_criteria:
+  - "Seven candidates with two identical texts keep 5 distinct ones in rank order."
+  - "Kept candidates with 2 passing offer only those 2 to picking."

@@ -1,0 +1,54 @@
+$schema: ydk:schema:entity
+id: ydk:entity:translator/RunLog
+description: "Everything needed to reproduce and judge one translate run (design research track). Contains Hebrew and back-translations, so it lives under data/ and is never committed; findings docs copy only its numbers."
+fields:
+  format_version:
+    type: integer
+    required: true
+    constraints: "equals 1"
+    description: "Log format version"
+  run_id:
+    type: string
+    required: true
+    description: "UTC start time as YYYYMMDDTHHMMSSZ"
+  vocalign_version:
+    type: string
+    required: true
+    description: "Package version"
+  song_sha256:
+    type: string
+    required: true
+    description: "SHA-256 of the song model file, so a run is tied to its input without copying lyrics"
+  translator:
+    type: string
+    required: true
+    description: "Registry name"
+  model:
+    type: map
+    required: true
+    description: "ydk:contract:models/LocalModel describe output, plus the two story model ids and revisions"
+  preset:
+    type: object
+    required: true
+    description: "The full ydk:entity:scorer/Preset used"
+  effort:
+    type: object
+    required: true
+    description: "ydk:entity:translator/Effort used"
+  sections:
+    type: list
+    required: true
+    description: "One SectionLog per translated section, in song order"
+  pass_share:
+    type: number
+    required: true
+    description: "All sections' passing_lines over candidate_lines"
+  seconds:
+    type: number
+    required: true
+    description: "Wall time of the whole run, model loading included"
+relationships:
+  - entity: ydk:entity:translator/SectionLog
+    type: one-to-many
+    fk: sections
+    description: "Per-section records"

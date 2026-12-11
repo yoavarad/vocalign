@@ -1,7 +1,7 @@
 $schema: ydk:schema:nfr
 id: ydk:nfr:system/offline
 description: >-
-  Song text never leaves the machine in step 1: no network use at run time. Limit: zero network connections during score and phonology-test runs.
+  Song text never leaves the machine in step 1: no network use at run time. Limit: zero network connections during score and phonology-test runs. Step 2 addition: the same limit holds for translate runs, with all three models local; model downloads happen only in setup.
 category: security
 target: 0
 unit: connections
@@ -11,3 +11,7 @@ applies_to:
   - ydk:cli:vocalign/score
   - ydk:cli:vocalign/phonology-test
   - ydk:lib:phonology/renikud
+  - ydk:cli:vocalign/translate
+  - ydk:lib:models/llama-cpp
+  - ydk:lib:softscore/nli-model
+  - ydk:lib:softscore/embedding-model

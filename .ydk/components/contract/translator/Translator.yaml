@@ -1,0 +1,29 @@
+$schema: ydk:schema:contract
+id: ydk:contract:translator/Translator
+description: >-
+  The pluggable translation method (design part 4, ADR 0001). A translator only writes Hebrew: it never scores, ranks or
+  picks, so a second translator (a dummy in tests, a cloud one later) replaces it without touching the scorer, the soft
+  scorer or the picker (ydk:req:translator/pluggable). It knows nothing about audio. Implementations are registered by
+  name; step 2 registers local-5a (ydk:entity:translator/SectionRequest in, drafts out). Module vocalign.translator (proposed).
+methods:
+  name:
+    description: "Registry name, such as local-5a"
+    params: {}
+    returns: {type: "string", description: "Name, pattern ^[a-z][a-z0-9-]{0,29}$"}
+  write_drafts:
+    description: "Write up to count whole-section drafts for the request, in order; draft i (0-based) uses seed base_seed + i. Unusable outputs are dropped and counted, never repaired by guessing (ydk:req:translator/draft-output)."
+    params:
+      request: {type: "ydk:entity:translator/SectionRequest", description: "Section to translate"}
+      count: {type: "integer", description: "Drafts to write, 1-400"}
+      base_seed: {type: "integer", description: "Seed of draft 0"}
+    returns: {type: "ydk:entity:translator/DraftBatch", description: "Usable drafts and counts of unusable ones"}
+    raises:
+      - ydk:exception:models/ModelUnavailable
+  repair_line:
+    description: "Write one new Hebrew line for one line only, given the best failing candidates and the scorer's reasons in the request's repair note. The pipeline calls it once per attempt, up to 10 times, and stops at the first line that passes (ydk:req:translator/repair-round)."
+    params:
+      request: {type: "ydk:entity:translator/SectionRequest", description: "Section, with repair set to a RepairNote for one line"}
+      seed: {type: "integer", description: "Seed of this attempt"}
+    returns: {type: "string or null", description: "One usable Hebrew line, or null when the output was unusable"}
+    raises:
+      - ydk:exception:models/ModelUnavailable

@@ -1,6 +1,6 @@
 $schema: ydk:schema:contract
 id: ydk:contract:scorer/Scorer
-description: "Rules-only scorer for step 1 (ADR 0005). Depends on the song model and the Phonology contract only; knows no translator. Module vocalign.scorer (proposed)."
+description: "Rules-only scorer for step 1 (ADR 0005). Depends on the song model and the Phonology contract only; knows no translator. Module vocalign.scorer (proposed). Step 2 addition (ADR 0011): score_line and score_draft take an optional soft scorer that fills story and naturalness without changing the report layout (ydk:req:softscore/report-fill)."
 methods:
   load_preset:
     description: "Load a named preset shipped with the package"
@@ -17,6 +17,7 @@ methods:
       hebrew: {type: "string", description: "Hebrew text"}
       preset: {type: "ydk:entity:scorer/Preset", description: "Weights"}
       phonology: {type: "ydk:contract:phonology/Phonology", description: "Line analyser (analyze_line), injected so tests can stub it"}
+      soft: {type: "ydk:contract:softscore/SoftScorer or null", description: "Step 2 addition: when given, fills naturalness; default null keeps step 1 output"}
     returns: {type: "ydk:entity:scorer/LineScore", description: "Line result"}
     raises:
       - ydk:exception:phonology/PhonologyUnavailable
@@ -33,7 +34,10 @@ methods:
       draft: {type: "ydk:entity:scorer/Draft", description: "Hebrew per line"}
       preset: {type: "ydk:entity:scorer/Preset", description: "Weights"}
       phonology: {type: "ydk:contract:phonology/Phonology", description: "Line analyser (analyze_line), injected so tests can stub it"}
+      soft: {type: "ydk:contract:softscore/SoftScorer or null", description: "Step 2 addition: when given, fills naturalness on every scored line and story on every section with a draft line; default null keeps step 1 output"}
     returns: {type: "ydk:entity:scorer/ScoreReport", description: "Full report"}
     raises:
       - ydk:exception:phonology/PhonologyUnavailable
       - ydk:exception:scorer/DraftInvalid
+      - ydk:exception:models/ModelUnavailable
+      - ydk:exception:softscore/StoryModelUnavailable

@@ -1,0 +1,21 @@
+$schema: ydk:schema:req
+id: ydk:req:translator/section-request
+description: "How a song model section becomes a translator request (design part 4)."
+type: business-rule
+priority: high
+rule: |
+  1. A request covers exactly one section and lists every line of it in order, locked lines included with their Hebrew.
+  2. syllables is the line's slot count; syllables_min and syllables_max are the fewest and most Hebrew syllables the line's bend permissions allow, each permission used at most once.
+  3. kept_text lists the Hebrew-letter spelling of each kept text entry of the line.
+  4. voice is the section's override when present, else the song's; register is the song's.
+  5. context holds the English lines of the previous and next section, or nothing at the song's edges.
+  6. repair is null when asking for drafts.
+failure_behavior: "An unknown section id raises (ydk:exception:translator/SectionInvalid)."
+related_components:
+  - ydk:entity:translator/SectionRequest
+  - ydk:entity:translator/LineTarget
+  - ydk:contract:translator/SectionPipeline
+acceptance_criteria:
+  - "A fixture line of 8 slots with one split and one dropped pickup permission gives syllables 8, min 7, max 9."
+  - "A locked line appears with locked_hebrew set."
+  - "A section with a voice override carries the override."

@@ -1,0 +1,11 @@
+$schema: ydk:schema:test
+id: ydk:test:translator/pluggable.unit
+description: "ydk:req:translator/pluggable: a dummy translator defined only in the test replaces local-5a with no change to shared modules."
+level: unit
+target: ydk:contract:translator/Translator
+cases:
+  - {name: dummy_swap, description: "Dummy runs through the shared pipeline", given: "Dummy translator registered by the test", when: "run_section", then: "A SectionLog with translator name dummy"}
+  - {name: import_rule, description: "Forbidden imports", given: "The package source", when: "scan imports of vocalign.scorer, vocalign.softscore, vocalign.picker", then: "None imports vocalign.translator"}
+  - {name: unknown_name, description: "Usage error", given: "--translator nope", when: "vocalign translate", then: "Exit 2 listing local-5a"}
+stubs: ["ydk:contract:models/LocalModel", "ydk:contract:phonology/Phonology", "ydk:contract:softscore/SoftScorer"]
+never_mock: ["ydk:contract:translator/SectionPipeline", "ydk:contract:scorer/Scorer", "ydk:contract:picker/Picker"]

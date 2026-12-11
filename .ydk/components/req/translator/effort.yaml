@@ -1,0 +1,16 @@
+$schema: ydk:schema:req
+id: ydk:req:translator/effort
+description: "Work per section (ADR 0011 decision 4)."
+type: business-rule
+priority: high
+rule: |
+  1. Each section gets 40 whole-section drafts by default; the translate command's --drafts flag sets 1-400.
+  2. Drafts are written in index order with seeds from ydk:entity:translator/Effort, so a run is repeatable on the same machine.
+  3. The drafts count is never raised or lowered automatically.
+failure_behavior: "--drafts outside 1-400 is a usage error, exit 2."
+related_components:
+  - ydk:entity:translator/Effort
+  - ydk:cli:vocalign/translate
+acceptance_criteria:
+  - "Without --drafts, the run log shows 40 requested drafts per section."
+  - "--drafts 0 exits 2."

@@ -1,0 +1,19 @@
+$schema: ydk:schema:req
+id: ydk:req:ratings/ratings-file
+description: "The ratings file (design part 9): template, hand-editing and validation."
+type: validation
+priority: high
+rule: |
+  1. Every translate run writes a ratings template next to its outputs: every translated section with all its lines, delivered Hebrew copied to hebrew_sung, flags copied, nothing rated, rater from --rater or empty.
+  2. The file is UTF-8 JSON, edited by hand in a text editor, kept under data/ratings/ and never committed or sent anywhere.
+  3. Loading rejects unknown fields and reports every problem with its location: singability or fun outside 1-5; bad true with no reason, or reasons with bad false; an unknown or repeated reason; empty or non-Hebrew hebrew_sung; an empty or malformed rater in a file with any rating set.
+  4. A line is sung without edits when hebrew_sung equals hebrew_delivered after removing vowel marks and collapsing spaces.
+failure_behavior: "Problems raise ydk:exception:ratings/RatingsInvalid listing each."
+related_components:
+  - ydk:entity:ratings/Ratings
+  - ydk:contract:ratings/RatingsStore
+  - ydk:exception:ratings/RatingsInvalid
+acceptance_criteria:
+  - "A fresh template loads without problems."
+  - "A file with singability 6 and a bad line without reason lists both problems."
+  - "Hebrew sung with added vowel marks counts as unedited."

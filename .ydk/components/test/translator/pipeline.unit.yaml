@@ -1,0 +1,15 @@
+$schema: ydk:schema:test
+id: ydk:test:translator/pipeline.unit
+description: "SectionPipeline end to end in memory with a test translator returning fixed drafts, a stub phonology and a stub soft scorer; the real scorer and picker."
+level: unit
+target: ydk:contract:translator/SectionPipeline
+cases:
+  - {name: request, description: "ydk:req:translator/section-request acceptance criteria", given: "Fixture sections", when: "build_request", then: "As listed in the requirement"}
+  - {name: unknown_section, description: "SectionInvalid", given: "Section id not in the song", when: "build_request", then: "ydk:exception:translator/SectionInvalid"}
+  - {name: pass_share, description: "ydk:req:translator/pass-share-log acceptance criteria", given: "Drafts with 3 of 40 lines passing", when: "run_section", then: "pass_share 0.075, unique counts logged"}
+  - {name: repair, description: "ydk:req:translator/repair-round acceptance criteria", given: "Lines without passing draft lines; repairs passing at attempt 4 or never", when: "run_section", then: "Attempts, rescued and not_rescued as listed"}
+  - {name: flagged, description: "ydk:req:translator/flagged-delivery acceptance criteria", given: "Lines with only failing or no candidates", when: "run_section", then: "Least-bad delivered and flagged; no_candidate line absent"}
+  - {name: final_story, description: "ydk:req:softscore/story-floor rule 8", given: "Stub soft scorer counting calls", when: "run_section with 5 usable drafts", then: "6 story checks; the logged one is the picked section's"}
+  - {name: locked_only, description: "A section whose lines are all locked", given: "Fixture", when: "run_section", then: "No drafts asked, no candidates, story checked on the locked Hebrew"}
+stubs: ["ydk:contract:translator/Translator (test translator)", "ydk:contract:phonology/Phonology (fixed LineSounds per text)", "ydk:contract:softscore/SoftScorer (fixed values)"]
+never_mock: ["ydk:contract:scorer/Scorer", "ydk:contract:picker/Picker", "ranking", "repair loop"]

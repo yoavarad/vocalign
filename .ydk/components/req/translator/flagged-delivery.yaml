@@ -1,0 +1,18 @@
+$schema: ydk:schema:req
+id: ydk:req:translator/flagged-delivery
+description: "Lines with no passing candidate are delivered as least-bad and flagged, never relaxed silently (design, CONTEXT flagged line)."
+type: business-rule
+priority: critical
+rule: |
+  1. After the repair round, a line with no passing candidate takes its least-bad candidate (lowest rank key over draft and repair lines) as its only option for picking.
+  2. The delivered line is flagged with its scorer reasons, as sentences in the same form as a repair note.
+  3. A line with no candidate at all is left out of the delivered draft and flagged no_candidate.
+  4. Flags appear in the run log, in the stderr summary and in the ratings template.
+failure_behavior: "No error; exit 0."
+related_components:
+  - ydk:entity:translator/LineOutcome
+  - ydk:req:scorer/failure-order
+  - ydk:cli:vocalign/translate
+acceptance_criteria:
+  - "A line whose candidates all miss the count by 1 or 2 delivers one missing by 1, flagged."
+  - "A line with only unusable drafts and unusable repairs is absent from draft.json and flagged no_candidate."

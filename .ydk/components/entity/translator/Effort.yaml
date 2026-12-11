@@ -1,0 +1,32 @@
+$schema: ydk:schema:entity
+id: ydk:entity:translator/Effort
+description: "How much work a run spends per section (ydk:req:translator/effort). Only drafts and seed have a command flag."
+fields:
+  drafts:
+    type: integer
+    required: true
+    default: 40
+    constraints: "1-400"
+    description: "Whole-section drafts per section"
+  repair_attempts:
+    type: integer
+    required: true
+    default: 10
+    constraints: "fixed at 10 in step 2"
+    description: "Most repair attempts per line with no passing candidate"
+  repair_examples:
+    type: integer
+    required: true
+    default: 3
+    description: "Failing candidates shown in a repair note (proposed)"
+  keep:
+    type: integer
+    required: true
+    default: 5
+    description: "Candidates kept per line for picking"
+  seed:
+    type: integer
+    required: true
+    default: 0
+    constraints: ">= 0"
+    description: "Base seed; with k the 0-based position of the section in the run, p the 0-based position of the line in its section, i the 0-based draft index and j the 1-based repair attempt: draft i uses seed + 10000 * k + i, repair attempt j uses seed + 10000 * k + 1000 + 20 * p + j (proposed; no collisions for up to 400 drafts and 449 lines per section)"

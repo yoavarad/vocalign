@@ -1,0 +1,14 @@
+$schema: ydk:schema:test
+id: ydk:test:softscore/soft-scores.unit
+description: "Naturalness and story from stubbed model outputs, and how they fill the score report."
+level: unit
+target: ydk:contract:softscore/SoftScorer
+cases:
+  - {name: naturalness, description: "ydk:req:softscore/naturalness acceptance criteria", given: "Stub log-probabilities", when: "naturalness", then: "As listed"}
+  - {name: story, description: "ydk:req:softscore/story-floor acceptance criteria", given: "Stub NLI and embedding outputs", when: "story", then: "Suspect kinds and penalties as listed"}
+  - {name: both_directions, description: "Larger contradiction kept", given: "NLI stub 0.2 one way, 0.6 the other", when: "story", then: "contradiction 0.6"}
+  - {name: report_layout, description: "ydk:req:softscore/report-fill acceptance criteria", given: "Fixture song and draft, stub soft scorer", when: "score_draft with and without it", then: "Same keys at every level; story and naturalness numeric only with it"}
+  - {name: story_share, description: "Story split across a section's lines", given: "4-line section, penalty 2.0", when: "score_draft", then: "Each line's story value 0.5; total counts 2.0 once"}
+  - {name: preset_fields, description: "Amended preset loads", given: "The shipped song-feel preset", when: "load_preset", then: "story and naturalness fields present with the proposed values"}
+stubs: ["ydk:contract:models/LocalModel (fixed log-probabilities and back-translations)", "ydk:lib:softscore/nli-model and ydk:lib:softscore/embedding-model behind their adapters (fixed outputs)", "ydk:contract:phonology/Phonology"]
+never_mock: ["ydk:contract:scorer/Scorer", "penalty arithmetic"]

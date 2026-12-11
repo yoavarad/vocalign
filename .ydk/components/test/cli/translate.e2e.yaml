@@ -1,0 +1,13 @@
+$schema: ydk:schema:test
+id: ydk:test:cli/translate.e2e
+description: "The translate command end to end on an invented fixture song (generic words), with the local-5a translator on a stub LocalModel, stub story models and the stub sound tool; everything else real."
+level: e2e
+target: ydk:cli:vocalign/translate
+cases:
+  - {name: happy_path, description: "Four outputs", given: "Fixture song, --section v1 --drafts 4, canned model outputs", when: "vocalign translate", then: "Exit 0; draft.json, report.json, run-log.json, ratings.json written; report.json equals the committed expected report byte for byte; vocalign score on draft.json gives the same hard-rule results"}
+  - {name: dir_not_empty, description: "Never overwrites", given: "--out-dir with a file in it", when: "vocalign translate", then: "Exit 2; OUTPUT_DIR_NOT_EMPTY; folder unchanged"}
+  - {name: unknown_section, description: "Section error", given: "--section nope", when: "vocalign translate", then: "Exit 2; SECTION_INVALID"}
+  - {name: model_missing, description: "Language model unavailable", given: "VOCALIGN_LLM_MODEL unset, real adapter selected", when: "vocalign translate", then: "Exit 4; MODEL_UNAVAILABLE with setup hint; no files written"}
+  - {name: offline, description: "ydk:nfr:system/offline", given: "Socket creation patched to raise", when: "vocalign translate", then: "Exit 0"}
+stubs: ["ydk:contract:models/LocalModel, the story model adapters and ydk:contract:phonology/SoundTool, patched through the command's adapter factories"]
+never_mock: ["ydk:contract:translator/SectionPipeline", "ydk:contract:scorer/Scorer", "ydk:contract:picker/Picker", "ydk:contract:ratings/RatingsStore", "ydk:contract:song/SongModelStore"]

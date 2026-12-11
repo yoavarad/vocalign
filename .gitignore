@@ -1,6 +1,6 @@
 # Copyrighted song material and local ratings: never committed
 data/
-ratings/
+/ratings/
 *.mp3
 *.wav
 *.flac

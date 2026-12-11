@@ -1,0 +1,31 @@
+$schema: ydk:schema:entity
+id: ydk:entity:ratings/Ratings
+description: "The ratings file (design part 9): a person's judgment after singing a delivered translation. Hand-edited JSON under data/ratings/, never committed; layout (proposed)."
+fields:
+  format_version:
+    type: integer
+    required: true
+    constraints: "equals 1"
+    description: "Ratings format version"
+  run_id:
+    type: string
+    required: true
+    description: "The ydk:entity:translator/RunLog this rates"
+  song_title:
+    type: string
+    required: true
+    description: "Song title"
+  rater:
+    type: string
+    required: true
+    constraints: "pattern ^[A-Za-z0-9_-]{1,20}$ once filled; empty in a fresh template"
+    description: "Rater nickname, never a full name"
+  sections:
+    type: list
+    required: true
+    description: "One SectionRating per delivered section"
+relationships:
+  - entity: ydk:entity:ratings/SectionRating
+    type: one-to-many
+    fk: sections
+    description: "Section ratings"

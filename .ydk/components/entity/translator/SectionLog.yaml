@@ -1,0 +1,62 @@
+$schema: ydk:schema:entity
+id: ydk:entity:translator/SectionLog
+description: "One section's run record: counts, pass share (ydk:req:translator/pass-share-log), repair outcomes, the final story check and timings."
+fields:
+  section_id:
+    type: string
+    required: true
+    description: "Section"
+  drafts:
+    type: object
+    required: true
+    description: "requested, usable, and unusable count per reason (from ydk:entity:translator/DraftBatch)"
+  candidate_lines:
+    type: integer
+    required: true
+    description: "Draft lines written for non-locked lines, duplicates included"
+  passing_lines:
+    type: integer
+    required: true
+    description: "Of those, lines passing all hard rules"
+  pass_share:
+    type: number
+    required: true
+    constraints: "passing_lines / candidate_lines, rounded to 4 places; 0 when candidate_lines is 0"
+    description: "The share the decision point's 5% rule uses"
+  unique_candidate_lines:
+    type: integer
+    required: true
+    description: "Distinct texts among the draft lines"
+  unique_passing_lines:
+    type: integer
+    required: true
+    description: "Distinct passing texts"
+  lines:
+    type: list
+    required: true
+    description: "One LineOutcome per line of the section, in order"
+  repair_tried:
+    type: integer
+    required: true
+    description: "Lines that entered the repair round"
+  repair_rescued:
+    type: integer
+    required: true
+    description: "Of those, lines rescued"
+  story:
+    type: object
+    required: true
+    description: "ydk:entity:softscore/StoryCheck of the picked section"
+  seconds:
+    type: map
+    required: true
+    description: "Wall time per phase: drafts, scoring, repair, picking, final"
+relationships:
+  - entity: ydk:entity:translator/LineOutcome
+    type: one-to-many
+    fk: lines
+    description: "Per-line outcomes"
+  - entity: ydk:entity:softscore/StoryCheck
+    type: one-to-one
+    fk: story
+    description: "Final story check"

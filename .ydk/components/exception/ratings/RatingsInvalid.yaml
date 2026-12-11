@@ -1,0 +1,15 @@
+$schema: ydk:schema:exception
+id: ydk:exception:ratings/RatingsInvalid
+description: "A ratings file breaks (ydk:req:ratings/ratings-file)."
+exception: "RatingsInvalid(VocalignError)"
+code: RATINGS_INVALID
+exit_code: 2
+detail_template: "${path}: ${count} problem(s) in the ratings file"
+payload:
+  path: "file path"
+  problems: "list of {pointer, message}"
+triggers:
+  - "Not valid JSON, unknown field, or format_version not 1"
+  - "Any rule of ydk:req:ratings/ratings-file broken"
+related:
+  - ydk:contract:ratings/RatingsStore

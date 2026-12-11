@@ -33,3 +33,14 @@ From the step 1 Stage 01 spec (`docs/specs/step1-overview.md`), 2026-12-11.
 - Score reports and phonology test sets for real material go under `data/`; committed fixtures use invented lines with generic words only.
 - Product code is managed with uv (`uv sync`, `uv run`, `uv.lock` committed) and linted and formatted with ruff (ADR 0008). Step 0 spikes keep their own venvs.
 - CI: the `AUTOMERGE_TOKEN` repo secret (fine-grained PAT, contents read/write on this repo) is optional; with it, the sync-activity push makes PR CI rerun.
+
+## Step 2 conventions
+From the step 2 Stage 01 spec (`docs/specs/step2-overview.md`, ADR 0011), 2026-12-11.
+- Translators only write Hebrew; scoring, ranking, repair and picking live in the shared pipeline. Shared modules never import a translator.
+- One language model is resident on the GPU per run; the sound tool and the story models run on the CPU.
+- Model-based scores only penalise and flag; they never decide pass or fail and never reject a section.
+- Filling a reserved soft-score place changes its value only, never the report layout; the score command stays rules-only.
+- The pass share is counted one fixed way (`ydk:req:translator/pass-share-log`); never change the counting after seeing results.
+- Run logs and ratings files hold Hebrew and back-translations: they stay under `data/`; findings docs copy numbers only.
+- Commands never overwrite a non-empty output folder, so a filled ratings file cannot be lost.
+- Story models stay "(proposed)" until the research task has read their licenses and measured them.

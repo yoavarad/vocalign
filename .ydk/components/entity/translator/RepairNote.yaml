@@ -1,0 +1,13 @@
+$schema: ydk:schema:entity
+id: ydk:entity:translator/RepairNote
+description: "Why one line's best candidates failed, for the repair round (ydk:req:translator/repair-round)."
+fields:
+  line_id:
+    type: string
+    required: true
+    description: "The one line to rewrite"
+  failing:
+    type: list
+    required: true
+    constraints: "1-3 entries, best rank first (proposed: 3)"
+    description: "Each entry: hebrew (the candidate) and reasons, a list of short English sentences generated from its LineScore: the syllable difference and its sign, words crossing a phrase boundary, words with a strong stress clash, missing kept text"

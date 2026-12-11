@@ -1,0 +1,52 @@
+$schema: ydk:schema:entity
+id: ydk:entity:translator/SectionRequest
+description: "Everything a translator gets for one section (design part 4). Built from the song model by ydk:contract:translator/SectionPipeline; holds no audio and no scorer."
+fields:
+  song_title:
+    type: string
+    required: true
+    description: "Song title, as context"
+  section_id:
+    type: string
+    required: true
+    description: "Section to translate"
+  section_name:
+    type: string
+    required: true
+    description: "Display name, such as verse 1"
+  lines:
+    type: list
+    required: true
+    constraints: "at least 1; in song order"
+    description: "One LineTarget per line of the section, locked lines included"
+  voice:
+    type: object
+    required: true
+    description: "ydk:entity:song/Voice in force for the section (section override, else the song's)"
+  register:
+    type: enum
+    values: [everyday, spoken, poetic]
+    required: true
+    description: "Song register; step 2 tests only everyday"
+  context:
+    type: list
+    required: true
+    description: "English lines of the section before and of the section after, for meaning only; empty at the song's edges (proposed)"
+  preset:
+    type: string
+    required: true
+    description: "Preset name, so a translator may adapt its prompt; 5a ignores it"
+  repair:
+    type: object
+    required: false
+    nullable: true
+    description: "ydk:entity:translator/RepairNote when asking for one line's repair; null for drafts"
+relationships:
+  - entity: ydk:entity:translator/LineTarget
+    type: one-to-many
+    fk: lines
+    description: "Target lines"
+  - entity: ydk:entity:translator/RepairNote
+    type: one-to-one
+    fk: repair
+    description: "Repair note"

@@ -1,0 +1,15 @@
+$schema: ydk:schema:exception
+id: ydk:exception:translator/SectionInvalid
+description: "A requested section cannot be translated."
+exception: "SectionInvalid(VocalignError)"
+code: SECTION_INVALID
+exit_code: 2
+detail_template: "${count} section problem(s)"
+payload:
+  problems: "list of {pointer: the --section value, message}"
+triggers:
+  - "A --section id is not a section id of the song"
+  - "The same --section id is given twice"
+related:
+  - ydk:contract:translator/SectionPipeline
+  - ydk:cli:vocalign/translate

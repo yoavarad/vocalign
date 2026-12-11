@@ -1,0 +1,12 @@
+$schema: ydk:schema:test
+id: ydk:test:ratings/ratings.unit
+description: "Ratings template, validation and decision-point summary."
+level: unit
+target: ydk:contract:ratings/RatingsStore
+cases:
+  - {name: template, description: "ydk:req:ratings/ratings-file rule 1", given: "Fixture song and picked draft with one flagged line", when: "write_template then load", then: "Loads; hebrew_sung equals delivered; flagged copied; nothing rated"}
+  - {name: problems, description: "ydk:req:ratings/ratings-file acceptance criteria", given: "Edited files with errors", when: "load", then: "ydk:exception:ratings/RatingsInvalid listing every problem"}
+  - {name: unedited, description: "Vowel marks do not count as edits", given: "hebrew_sung with vowel marks", when: "summarize", then: "Counted unedited"}
+  - {name: decision, description: "ydk:req:translator/decision-point acceptance criteria", given: "8-line fixtures with 6 and 5 good lines", when: "summarize", then: "passes true, then false"}
+stubs: []
+never_mock: ["validation", "summary"]

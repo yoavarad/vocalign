@@ -1,0 +1,13 @@
+$schema: ydk:schema:nfr
+id: ydk:nfr:softscore/story-cpu-time
+description: >-
+  CPU time of the two story models for one 8-line section (back-translation excluded), measured beside the 7B loaded on the
+  GPU. Limit (proposed): at most 2 s per section, so 41 checks per verse add at most about 80 s.
+category: performance
+target: 2
+unit: s
+measurement: "Wall time of the contradiction calls in both directions plus the two embeddings, mean of 10 runs after one warm-up."
+test_method: "ydk:test:softscore/story-models.integration; also part of (ydk:req:softscore/story-model-selection)."
+applies_to:
+  - ydk:lib:softscore/nli-model
+  - ydk:lib:softscore/embedding-model

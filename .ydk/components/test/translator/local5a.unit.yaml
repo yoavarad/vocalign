@@ -1,0 +1,13 @@
+$schema: ydk:schema:test
+id: ydk:test:translator/local5a.unit
+description: "The local translator 5a with a stub LocalModel that returns hand-written outputs: prompt contents, output parsing, unusable outputs, seeds."
+level: unit
+target: ydk:contract:translator/Translator
+cases:
+  - {name: prompt_contents, description: "ydk:req:translator/draft-output rule 1", given: "Fixture section with a locked line, kept text and a rhyme group", when: "write_drafts count 1", then: "The prompt holds each non-locked line's English, syllable target and group letter, the kept text, the locked line as fixed, voice and register"}
+  - {name: parse_ok, description: "Numbered lines become a draft", given: "Stub output with the right numbered lines and vowel marks", when: "write_drafts", then: "One draft, numbers and vowel marks stripped"}
+  - {name: unusable, description: "ydk:req:translator/draft-output acceptance criteria", given: "Stub outputs with too few lines, Latin letters, an empty line, a cut-off", when: "write_drafts count 4", then: "No drafts; one count per reason"}
+  - {name: seeds, description: "Draft i uses base_seed + i", given: "Recording stub", when: "write_drafts count 3 base_seed 1000", then: "Seeds 1000, 1001, 1002"}
+  - {name: repair_prompt, description: "ydk:req:translator/repair-round rule 2", given: "Request with a RepairNote of 3 failing candidates", when: "repair_line", then: "Prompt holds the 3 candidates, their reasons and asks for that line only"}
+stubs: ["ydk:contract:models/LocalModel (canned outputs, records prompts and seeds)"]
+never_mock: ["prompt building", "output parsing"]

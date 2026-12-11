@@ -1,0 +1,12 @@
+$schema: ydk:schema:test
+id: ydk:test:softscore/story-models.integration
+description: "The chosen NLI and embedding models on the CPU, on the invented pairs of (ydk:req:softscore/story-model-selection). Opt-in via the pytest marker story; skipped when the models are absent."
+level: integration
+target: ydk:contract:softscore/SoftScorer
+cases:
+  - {name: reversal, description: "A meaning-reversing edit is caught", given: "An invented sentence and its negation", when: "story with a stub back-translation equal to the negation", then: "suspect reversed"}
+  - {name: paraphrase, description: "A paraphrase is not flagged", given: "An invented sentence and a paraphrase", when: "story", then: "suspect none"}
+  - {name: cpu_time, description: "ydk:nfr:softscore/story-cpu-time", given: "An 8-line invented section", when: "10 runs after a warm-up", then: "Mean at most 2 s"}
+  - {name: cpu_only, description: "No GPU use", given: "Sessions created", when: "inspect execution providers", then: "Only the CPU provider"}
+stubs: ["ydk:contract:models/LocalModel (back-translation fixed, so only the story models are real)"]
+never_mock: ["ydk:lib:softscore/nli-model", "ydk:lib:softscore/embedding-model"]

@@ -1,0 +1,20 @@
+$schema: ydk:schema:req
+id: ydk:req:picker/rhyme-combination
+description: "Choose one candidate per line so each rhyme group gets its best total (ADR 0011 decision 6)."
+type: business-rule
+priority: high
+rule: |
+  1. Lines not in a rhyme group take their first option.
+  2. For each rhyme group of the section, every combination of its lines' options is tried (at most 5 to the power of the group size).
+  3. A combination's group grade is the lowest pairwise grade by the scorer's grade_rhyme, as in (ydk:req:scorer/dropped-rhyme). Combinations compare first by group grade (rich over plain over weak over none), then by the sum of their lines' rank keys element by element, compared in order, then by the earliest option indexes.
+  4. Lines without an option are left out of the group; a group left with fewer than two lines takes first options.
+  5. Story is not rechecked between combinations; the picked section gets one story check after picking.
+failure_behavior: "No failure path."
+related_components:
+  - ydk:contract:picker/Picker
+  - ydk:contract:scorer/Scorer
+  - ydk:req:scorer/rhyme-grade
+acceptance_criteria:
+  - "Two lines with options whose first choices rhyme weak and whose second choices rhyme rich pick the second choices."
+  - "Equal grades pick the combination with the lower summed rank keys."
+  - "A 4-line group with 5 options each tries 625 combinations and picks deterministically."

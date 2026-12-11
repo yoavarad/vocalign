@@ -1,0 +1,39 @@
+$schema: ydk:schema:entity
+id: ydk:entity:ratings/SectionRating
+description: "One section's scores and its line marks."
+fields:
+  section_id:
+    type: string
+    required: true
+    description: "Section"
+  singability:
+    type: integer
+    required: false
+    nullable: true
+    constraints: "1-5; null until rated"
+    description: "How comfortably the section sings, 5 best"
+  fun:
+    type: integer
+    required: false
+    nullable: true
+    constraints: "1-5; null until rated"
+    description: "How much fun it is to sing, 5 best"
+  would_play_to_friends:
+    type: boolean
+    required: false
+    nullable: true
+    description: "The decision point's second condition; null until rated"
+  note:
+    type: string
+    required: false
+    default: ""
+    description: "Free text"
+  lines:
+    type: list
+    required: true
+    description: "One LineRating per line of the section, in order"
+relationships:
+  - entity: ydk:entity:ratings/LineRating
+    type: one-to-many
+    fk: lines
+    description: "Line marks"

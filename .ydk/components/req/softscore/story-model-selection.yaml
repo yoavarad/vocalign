@@ -1,0 +1,18 @@
+$schema: ydk:schema:req
+id: ydk:req:softscore/story-model-selection
+description: "Research task, first in step 2: choose and verify the NLI and embedding models, and fix the two story limits, before any practice-verse measurement."
+type: policy
+priority: critical
+rule: |
+  1. Compare at least two candidates for each model. Record for each: license text read, file size, CPU time for one 8-line section beside the 7B on the GPU, and a clean Windows install with uv and onnxruntime CPU, without torch at run time.
+  2. A model is eligible when its license allows personal and research use, its file is at most 500 MB (proposed), it installs as above, and it meets (ydk:nfr:softscore/story-cpu-time).
+  3. Bars set before measuring (proposed): on 10 invented English pairs (5 meaning-reversing edits, 5 paraphrases, generic words), the contradiction limit catches at least 4 of 5 reversals and flags at most 1 of 5 paraphrases; the similarity floor flags at most 1 of 5 paraphrases.
+  4. The chosen models, pinned revisions, measured numbers, significance remark and the values of story_contradiction_limit and story_similarity_floor go into docs/research/story-models.md, with every claim tagged verified, unverified, judgment or user report.
+  5. The lib manifests drop "(proposed)" only after this task.
+failure_behavior: "If no candidate is eligible, step 2 stops before the practice-verse run and the choice goes back to the user; no fallback is built in."
+related_components:
+  - ydk:lib:softscore/nli-model
+  - ydk:lib:softscore/embedding-model
+  - ydk:nfr:softscore/story-cpu-time
+acceptance_criteria:
+  - "docs/research/story-models.md exists with both choices, their measurements and the two limits, before the practice-verse run."

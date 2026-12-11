@@ -1,0 +1,36 @@
+$schema: ydk:schema:entity
+id: ydk:entity:translator/Candidate
+description: "One scored Hebrew line for one target line, tagged with where it came from."
+fields:
+  line_id:
+    type: string
+    required: true
+    description: "Target line"
+  hebrew:
+    type: string
+    required: true
+    description: "The candidate text"
+  source:
+    type: enum
+    values: [draft, repair]
+    required: true
+    description: "Written in a whole-section draft or in the repair round"
+  draft_index:
+    type: integer
+    required: false
+    nullable: true
+    description: "Index of its draft; null for a repair"
+  attempt:
+    type: integer
+    required: false
+    nullable: true
+    description: "Repair attempt number 1-10; null for a draft line"
+  score:
+    type: object
+    required: true
+    description: "Its ydk:entity:scorer/LineScore, with naturalness scored and story set to a draft's share: its own draft's for a draft line; for a repair line, the share of the draft of the best candidate in its repair note, or 0 when the note is empty. This keeps rank keys of draft and repair candidates comparable"
+relationships:
+  - entity: ydk:entity:scorer/LineScore
+    type: one-to-one
+    fk: score
+    description: "The shared scorer's verdict"

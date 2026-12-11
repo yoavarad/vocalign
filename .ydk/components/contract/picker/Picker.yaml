@@ -1,0 +1,23 @@
+$schema: ydk:schema:contract
+id: ydk:contract:picker/Picker
+description: >-
+  Basic rhyme-aware picking (design part 6, step 2 part only). Ranks candidates per line, keeps the top 5, and chooses one
+  per line so each rhyme group gets its best total (ydk:req:picker/top-candidates, ydk:req:picker/rhyme-combination).
+  Translator-independent; step 3's assembler reuses it. Depends on the scorer's grade_rhyme and the Phonology contract.
+  Module vocalign.picker (proposed).
+methods:
+  rank:
+    description: "Order one line's candidates by rank key, break ties by source order, drop exact text duplicates keeping the best, keep the top 5"
+    params:
+      candidates: {type: "list of ydk:entity:translator/Candidate", description: "All scored candidates of one line"}
+      keep: {type: "integer", description: "How many to keep, default 5"}
+    returns: {type: "list of ydk:entity:translator/Candidate", description: "Kept candidates, best first"}
+  pick:
+    description: "Choose one candidate per non-locked line of a section"
+    params:
+      song: {type: "ydk:entity:song/Song", description: "Song model, for rhyme groups and locked lines"}
+      section_id: {type: "string", description: "Section"}
+      ranked: {type: "map line_id -> list of ydk:entity:translator/Candidate", description: "Output of rank per line; a line may have an empty list"}
+      phonology: {type: "ydk:contract:phonology/Phonology", description: "Rhyme sounds of candidate endings"}
+      scorer: {type: "ydk:contract:scorer/Scorer", description: "grade_rhyme"}
+    returns: {type: "map line_id -> ydk:entity:translator/Candidate or null", description: "Chosen candidate per line; null when the line has none"}

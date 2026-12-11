@@ -9,7 +9,7 @@ from vocalign.cli import build_parser, main
         (["score"], False),
         (["--debug", "score"], True),
         (["score", "--debug"], True),
-        (["phonology-test", "--debug"], True),
+        (["phonology-test", "set.json", "--debug"], True),
     ],
 )
 def test_debug_is_accepted_before_and_after_the_subcommand(
@@ -28,14 +28,19 @@ def test_help_exits_0(capsys: pytest.CaptureFixture[str]) -> None:
     assert "--debug" in out
 
 
-@pytest.mark.parametrize("command", ["score", "phonology-test"])
-def test_unwired_subcommands_print_usage_and_exit_2(
-    command: str, capsys: pytest.CaptureFixture[str]
+def test_unwired_score_prints_usage_and_exits_2(
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
-    assert main([command]) == 2
+    assert main(["score"]) == 2
     captured = capsys.readouterr()
     assert captured.out == ""
     assert "usage:" in captured.err
+
+
+def test_phonology_test_needs_a_test_set() -> None:
+    with pytest.raises(SystemExit) as info:
+        main(["phonology-test"])
+    assert info.value.code == 2
 
 
 def test_no_subcommand_prints_usage_and_exits_2(

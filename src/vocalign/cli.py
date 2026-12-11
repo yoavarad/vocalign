@@ -3,7 +3,17 @@
 import argparse
 import sys
 
-from vocalign.errors import EXIT_INVALID_INPUT, report_error
+from vocalign.errors import EXIT_INVALID_INPUT, EXIT_OK, report_error, write_text
+from vocalign.phonology import Phonology, make_sound_tool
+from vocalign.phonology.accuracy import (
+    Measure,
+    load_test_set,
+    mean,
+    p95,
+    run_lines,
+)
+
+BUILT_TOOLS = ["renikud"]  # phonikud joins once its adapter is built
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -29,12 +39,40 @@ def build_parser() -> argparse.ArgumentParser:
         parents=[common],
         help="score a Hebrew draft against a song model (not yet available)",
     )
-    commands.add_parser(
+    test = commands.add_parser(
         "phonology-test",
         parents=[common],
-        help="run the hand-checked phonology accuracy test (not yet available)",
+        help="run the hand-checked phonology accuracy test",
     )
+    test.add_argument("test_set", metavar="TEST_SET", help="test set JSON")
+    test.add_argument(
+        "--tool", choices=BUILT_TOOLS, default="renikud", help="sound tool to test"
+    )
+    test.add_argument("--out", help="write the report JSON here instead of stdout")
     return parser
+
+
+def _summary(name: str, measure: Measure) -> str:
+    verdict = "PASS" if measure.passed else "FAIL"
+    return f"{name}: {measure.right}/{measure.total} {measure.percent:.2f}% {verdict}\n"
+
+
+def _phonology_test(args: argparse.Namespace) -> int:
+    """ydk:cli:vocalign/phonology-test: check the set before loading the tool."""
+    lines = load_test_set(args.test_set)
+    report, seconds = run_lines(lines, Phonology(make_sound_tool(args.tool)))
+    text = report.model_dump_json(indent=2) + "\n"
+    if args.out is None:
+        sys.stdout.write(text)
+    else:
+        write_text(args.out, text)
+    sys.stderr.write(
+        _summary("syllables", report.syllables)
+        + _summary("stress", report.stress)
+        + _summary("optional sets", report.optional_sets)
+        + f"seconds per line: mean {mean(seconds):.3f}, P95 {p95(seconds):.3f}\n"
+    )
+    return EXIT_OK
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -42,7 +80,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
-        # score and phonology-test are not wired yet.
+        if args.command == "phonology-test":
+            return _phonology_test(args)
+        # score is not wired yet.
         parser.print_usage(sys.stderr)
         return EXIT_INVALID_INPUT
     except Exception as exc:

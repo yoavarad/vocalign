@@ -29,7 +29,7 @@ Each slot lists the bends allowed on it, chosen by whoever writes the file. The 
 - an added pickup lets one extra weak syllable come just before a phrase's first slot;
 - a dropped pickup lets a weak slot at a phrase start stay empty.
 
-The scorer uses only the permissions the file grants and charges a penalty for each one it uses.
+The scorer uses only the permissions the file grants and charges a penalty for each one it uses. One alignment uses each permission at most once, and never uses two of split, merge and dropped pickup on the same slot.
 
 ## Kept text
 

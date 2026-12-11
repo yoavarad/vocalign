@@ -20,3 +20,5 @@
 - 2026-12-11: CI sync-activity merges main into every open PR behind it (drops union-blind conflict check), checkout v6 (#61).
 - 2026-12-11: CI sync-activity keeps syncing other PRs when one push fails (warning per PR, job still fails at end) (#63).
 - 2026-12-11: Scorer syllable placement with granted bends: lazy exact fits (SlotAssignment/AppliedBend, preset penalties), count_range, signed count_delta on a miss, timing test (#49).
+- 2026-12-11: Rhyme grading (rich/plain/weak/none by sound) and rhyme group scoring with dropped-rhyme penalty and unreadable-line warnings (#45).
+- 2026-12-11: guard.py no longer blocks PR merge; only PR creation stays blocked outside stage 01 (#68).

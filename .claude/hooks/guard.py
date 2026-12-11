@@ -75,7 +75,7 @@ if _stage_file.exists():
     except Exception:
         pass
 
-if tool_name == "Bash" and ("gh pr create" in command or "gh pr merge" in command) and _stage != "01":
+if tool_name == "Bash" and "gh pr create" in command and _stage != "01":
     sys.stderr.write("BLOCKED: Use 'ydk task done' to create PRs — it captures verification proof.\n")
     sys.exit(2)
 # git push is allowed — ydk task done needs it internally

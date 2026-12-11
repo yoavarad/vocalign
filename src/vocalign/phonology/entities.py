@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 ToolName = Literal["renikud", "phonikud"]
 UnreadableReason = Literal["no_vowel", "no_stress", "word_count_mismatch"]
+Suffix = Literal["im", "ot", "ut", "ti", "nu", "tem", "ten", "it"]
 
 
 class _Entity(BaseModel):
@@ -33,11 +34,18 @@ class WordForm(_Entity):
         return self
 
 
-class WordSounds(_Entity):
-    """ydk:entity:phonology/WordSounds: everything the scorer needs about one word.
+class RhymeSound(_Entity):
+    """ydk:entity:phonology/RhymeSound: the sounds rhyme grading compares."""
 
-    rhyme_sound stays None until the rhyme-sound rules land (T-phon-forms).
-    """
+    tail: str
+    onset: str
+    previous_vowel: str
+    open: bool
+    suffix: Suffix | None = None
+
+
+class WordSounds(_Entity):
+    """ydk:entity:phonology/WordSounds: everything the scorer needs about one word."""
 
     written: str
     normalized: str
@@ -45,7 +53,7 @@ class WordSounds(_Entity):
     unreadable_reason: UnreadableReason | None = None
     forms: list[WordForm]
     source: Literal["tool", "override"]
-    rhyme_sound: None = None
+    rhyme_sound: RhymeSound | None = None
 
 
 class LineSounds(_Entity):

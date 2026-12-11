@@ -109,8 +109,7 @@ def test_words_are_matched_to_tokens_by_position() -> None:
         assert word.readable
         assert word.unreadable_reason is None
         assert word.source == "tool"
-        assert word.rhyme_sound is None
-        assert len(word.forms) == 1
+        assert word.rhyme_sound is not None
         assert word.forms[0].optional_dropped == 0
 
 

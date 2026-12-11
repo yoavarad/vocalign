@@ -10,4 +10,5 @@
 - 2026-12-11: Step 0.5 audio alignment measured on the practice song (#7). User corrected all 417 labels in about 50 minutes (34 changed). Median 20 ms, p90 185 ms; every section passes the 150 ms limit (optimistic: labels are corrected suggestions). Separation good and pitch about 90 % right, both by ear. Repeat flag at about 3:31 checked by the user: no missing line. Step 0 done (PR #18).
 - 2026-12-11: Stage 01 specs for step 1 (song model, Hebrew phonology, scorer) written; spec verify passes all 10 reviewers, 75 manifests (#23, PR #24).
 - 2026-12-11: Step 1 package scaffold (uv, ruff, ty, pytest, CI) (#32).
+- 2026-12-11: Phonology core: SoundTool seam, line normalization, one call per line with punctuation retry, syllable split, could-not-read words (#35).
 - 2026-12-11: Song model entities, validity and bend rules with full problem list, override lookup (#33).

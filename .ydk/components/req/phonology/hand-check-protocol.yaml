@@ -6,7 +6,7 @@ priority: critical
 rule: |
   1. Lines are new (none from the step 0 test), invented in the style of modern lyrics, never copied from a song. The assistant drafts them; the user approves them.
   2. Minimum mix: 10 everyday-lyric lines, 5 slang, 5 with names or loanwords, 10 with vocal shva candidates, 5 with hataf vowels, 5 with final furtive patah; at least 250 words; at least 30 words that have an optional syllable in the user's answer.
-  3. The user writes every word's allowed forms (spoken form first) before seeing any tool output for those lines.
+  3. Every word's allowed forms (spoken form first) are fixed before any tool output for those lines is seen. Claude suggests them from the lines and the phonology rules without running a sound tool, and the user reviews and corrects them (ADR 0009). The tool under test never suggests forms.
   4. Pronunciation follows spoken usage: the forms are how people commonly say the word, not strict normative grammar.
   5. The test runs without pronunciation overrides, through the same line call as scoring (ydk:req:phonology/line-call).
   6. Measures: syllables right when the spoken form has the same syllable count and vowels as the user's spoken form; stress right when the same syllable is stressed counted from the start or from the end; optional set right when the tool's set of forms equals the user's set, comparing forms by syllable count, vowels and stressed syllable; the optional measure counts only words with more than one form in either answer. Consonant or vowel differences are counted as sound errors without a bar.

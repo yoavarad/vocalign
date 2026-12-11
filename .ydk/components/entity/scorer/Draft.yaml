@@ -10,5 +10,5 @@ fields:
   lines:
     type: map
     required: true
-    constraints: "keys are line ids of the song model; values are non-empty Hebrew text; locked lines must not appear; lines left out are not scored"
+    constraints: "keys are line ids of the song model; values are non-empty Hebrew text; locked lines must not appear; lines left out are not scored; an empty map is valid and scores only locked lines"
     description: "Hebrew text per line id"

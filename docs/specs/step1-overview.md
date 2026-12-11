@@ -16,13 +16,13 @@ The user (WHO) wants to sing English songs in Hebrew with friends and family on 
 
 Step 1 is done when all of these hold:
 
-1. The sound tool passes all three bars on the 50-line hand-checked test, or the fallback in [ydk:req:phonology/tool-fallback] has run to its end and the miss rates are logged: syllables at least 95% [ydk:nfr:phonology/syllable-accuracy], stress at least 95% [ydk:nfr:phonology/stress-accuracy], optional-syllable sets at least 95% [ydk:nfr:phonology/optional-accuracy], on a set meeting [ydk:nfr:phonology/test-set-size].
+1. The sound tool passes all three bars on the 50-line hand-checked test, or, by the user's decision of 2026-12-11 (ADR 0006), the fallback in [ydk:req:phonology/tool-fallback] has run to its end and the kept tool and its miss rate per measure are recorded in docs/research/phonology.md. The bars: syllables at least 95% [ydk:nfr:phonology/syllable-accuracy], stress at least 95% [ydk:nfr:phonology/stress-accuracy], optional-syllable sets at least 95% [ydk:nfr:phonology/optional-accuracy], on a set meeting [ydk:nfr:phonology/test-set-size].
 2. Every acceptance criterion listed in the step 1 requirement manifests is covered by a passing unit test; the test manifests are [ydk:test:song/loader.unit], [ydk:test:phonology/analysis.unit], [ydk:test:phonology/accuracy.unit], [ydk:test:scorer/hard-rules.unit] and [ydk:test:scorer/rhyme.unit].
 3. The end-to-end test [ydk:test:cli/score.e2e] passes: one command turns an invented two-section fixture song and draft into a report identical to the committed expected report.
 4. The integration test [ydk:test:phonology/renikud.integration] passes on the project laptop with the real tool on the CPU.
-5. Timing: phonology mean at most 0.15 s per line [ydk:nfr:phonology/cpu-latency]; scoring P95 at most 100 ms per typical line [ydk:nfr:scorer/line-latency].
+5. Timing: phonology mean at most 0.15 s per line and P95 at most 0.3 s [ydk:nfr:phonology/cpu-latency]; scoring P95 at most 100 ms per line of up to 20 slots and 16 form combinations, and at most 2 s in the worst case of 256 combinations [ydk:nfr:scorer/line-latency].
 6. No network use at run time [ydk:nfr:system/offline].
-7. Lint (ruff), type check (ty) and the project's verification plugins pass.
+7. The verification plugins enabled in .ydk/config.yaml pass: lint-ruff, types-ty, tests-pytest, python-quality, cli-error-handling and cli-output-format.
 
 ## Scope
 
@@ -84,13 +84,13 @@ Forbidden dependencies:
 4. The scorer loads the preset; an unknown name stops the run with [ydk:exception:scorer/PresetInvalid].
 5. For each draft line and each locked line, phonology analyses the Hebrew line once through the sound tool and applies overrides and rules (see [hebrew-phonology.md](hebrew-phonology.md)). A missing tool stops the run with [ydk:exception:phonology/PhonologyUnavailable].
 6. The scorer searches for the best alignment of syllables to slots and judges the three hard rules, then grades each rhyme group (see [scorer.md](scorer.md)).
-7. The report [ydk:entity:scorer/ScoreReport] goes to the output path or to standard output; one summary line goes to standard error. Exit code 0 means the report was written, whatever the lines scored.
+7. The report [ydk:entity:scorer/ScoreReport] goes to the output path, overwriting any file there, or to standard output; one summary line goes to standard error. Exit code 0 means the report was written, whatever the lines scored.
 8. The user reads failing lines, edits the Hebrew or adds an override, and runs the command again.
 
 ## Flow: choosing the sound tool
 
 1. The assistant drafts 50 new lyric-style lines with generic words; the user approves them and writes every word's allowed forms before seeing any tool output [ydk:req:phonology/hand-check-protocol].
-2. The user runs [ydk:cli:vocalign/phonology-test] on the default tool. The command checks the set's size and mix, analyses every line without overrides and writes [ydk:entity:phonology/AccuracyReport].
+2. The user runs [ydk:cli:vocalign/phonology-test] on the default tool. The command checks that the set has 50 lines, at least 250 words, at least 30 words with an optional syllable, and the category counts of the protocol (10 everyday, 5 slang, 5 names or loanwords, 10 vocal shva, 5 hataf, 5 furtive patah), then analyses every line without overrides and writes [ydk:entity:phonology/AccuracyReport].
 3. If any bar fails, the Phonikud adapter [ydk:lib:phonology/phonikud] is built and the test repeated; the decision follows [ydk:req:phonology/tool-fallback] and is logged in docs/research/phonology.md with counts only.
 
 ## Cross-cutting rules
@@ -107,14 +107,16 @@ All commands follow [ydk:crosscut:cli/conventions]: UTF-8 files, results on stan
 | Unknown preset | [ydk:exception:scorer/PresetInvalid] naming the shipped presets, exit 2 |
 | Sound tool package or model missing, or crashing | [ydk:exception:phonology/PhonologyUnavailable] with the setup step, exit 3 |
 | Test set too small or malformed | [ydk:exception:phonology/TestSetInvalid], exit 2 |
+| Output path cannot be written (missing folder, permission denied) | [ydk:exception:cli/OutputFileUnwritable], exit 2; an existing file at the path is overwritten |
+| Draft with no lines | not an error: only locked lines are scored; with no locked lines the report holds zero lines |
 | A word the tool cannot read | not an error: the line is reported unreadable with a warning [ydk:req:phonology/unreadable-word] |
 | A line breaking a hard rule | not an error: the line is reported failing, with the reason |
 
 ## Testing strategy
 
 - **Unit tests** cover each module with hand-written inputs: small invented song files, drafts and phoneme strings. The phonology unit tests replace only the sound-tool seam with a stub that returns hand-written phoneme strings; scorer unit tests use a stub phonology that returns fixed word sounds. Everything inside vocalign runs for real: validation, syllable splitting, optional and prefix rules, override lookup, alignment search, rule checks, rhyme grading and preset loading are never mocked.
-- **Integration test** [ydk:test:phonology/renikud.integration] runs the real tool on the CPU on invented generic lines, carries the pytest marker renikud, is skipped with a stated reason when the model is absent, and is not run in CI.
-- **End-to-end test** [ydk:test:cli/score.e2e] runs the score command on an invented fixture song through the real loader, phonology rules and scorer, with the stub tool unless the renikud marker is selected, and compares the report byte for byte.
+- **Integration test** [ydk:test:phonology/renikud.integration] runs the real tool on the CPU on invented generic lines, is opt-in, is skipped with a stated reason when the model is absent, and is not run in CI.
+- **End-to-end test** [ydk:test:cli/score.e2e] runs the score command on an invented fixture song through the real loader, phonology rules and scorer, with the stub tool unless the opt-in real-tool run is selected, and compares the report byte for byte.
 - **Accuracy run**: the 50-line test is a measurement, not a unit test. It runs by hand once per tool; its test set stays under data/.
 - **Fixtures** contain no song lyrics: only invented lines with generic Hebrew and English words.
 

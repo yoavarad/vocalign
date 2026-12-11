@@ -33,7 +33,7 @@ The scorer uses only the permissions the file grants and charges a penalty for e
 
 ## Kept text
 
-Kept text [ydk:entity:song/KeptText] covers non-word singing, names and anything the user keeps as sung. Each entry has the English original, the Hebrew-letter spelling the Hebrew line must contain, and the slots it fills. In step 1 the scorer checks only that the Hebrew line contains it; it is read, counted and rhymed like any other Hebrew words.
+Kept text [ydk:entity:song/KeptText] covers exactly three kinds: non-word singing (such as "oh" or "na na"), names, and words the user marks to keep (such as a title hook). Each entry has the English original, the Hebrew-letter spelling the Hebrew line must contain, and the slots it fills. In step 1 the scorer checks only that the Hebrew line contains it; it is read, counted and rhymed like any other Hebrew words.
 
 ## Locked lines
 
@@ -47,7 +47,7 @@ Overrides are how the user fixes what the tool reads wrongly: slang, names, homo
 
 ## Drafts
 
-A draft [ydk:entity:scorer/Draft] is a separate small file that maps line ids to Hebrew text. In step 1 the user writes it; from step 2 translators write it. Lines left out are not scored, and locked lines may not appear in it.
+A draft [ydk:entity:scorer/Draft] is a separate small file that maps line ids to Hebrew text. In step 1 the user writes it; from step 2 translators write it. Lines left out are not scored, and locked lines may not appear in it. A draft with no lines is valid: only the song's locked lines are scored.
 
 ## Loading and validation
 

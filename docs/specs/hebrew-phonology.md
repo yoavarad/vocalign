@@ -23,8 +23,8 @@ The steps for one line, in order:
 5. **Optional syllables** [ydk:req:phonology/optional-syllables]. The tool gives one form per word, so rules add the forms a singer may also use:
    - a final furtive patah (a word spelled ending in ח or ע, sounding like *ya-re-ach*) may merge into the syllable before it;
    - a vocal shva at the start of a word (an unstressed consonant plus e before a single consonant, as in *ne-sha-ma*) may be dropped.
-   Hataf vowels get no rule in step 1: step 0 found dropping them doubtful for common words, and offering forms nobody sings would fail the exact-set bar. A word whose hataf may be dropped gets that form from an override.
-6. **Prefix syllables** [ydk:req:phonology/prefix-syllable]. Hebrew writes *ve-*, *ha-*, *be-* and similar prefixes joined to the word, and the tool does not mark them. A spelling rule treats an unstressed first syllable as a neutral prefix when the word starts with one of the prefix letters and has at least two syllables. When the rule is wrong it only misses a clash, never invents one; an override can set the answer.
+   Hataf vowels get no rule in step 1: step 0 could not confirm that singers drop them (it questioned the dropped form of the word for "I"), and every extra form the user does not accept counts as a miss on the exact-set bar. A word whose hataf may be dropped gets that form from an override.
+6. **Prefix syllables** [ydk:req:phonology/prefix-syllable]. Hebrew writes one-letter prefixes joined to the word, and the tool does not mark them. The prefix letters are exactly ו, ה, ב, כ, ל, מ and ש (as in *ve-*, *ha-*, *be-*, *ke-*, *le-*, *mi-*, *she-*). A spelling rule treats the first syllable as a neutral prefix when the word starts with one of these seven letters, the form has at least two syllables, and the first syllable is unstressed. When the rule is wrong it only misses a clash, never invents one; an override can set the answer.
 7. **Rhyme sound.** From the spoken form: the sounds from the stressed vowel to the end, the consonants before that vowel, the vowel of the syllable before, whether the ending is an open vowel, and any grammatical ending such as the plural *-im*. The scorer grades rhymes from these [ydk:entity:phonology/RhymeSound].
 8. **Unreadable words** [ydk:req:phonology/unreadable-word]. A word with no vowel or no stress mark after the retry is marked could-not-read. It is never guessed. An override makes it readable.
 
@@ -36,7 +36,7 @@ Forms describe how people commonly say a word, not strict normative grammar (use
 
 ## The 50-line accuracy test
 
-Before step 1 is done, the tool must pass three bars on about 270 words of new hand-checked lines (ADR 0007):
+Before step 1 is done, the tool must pass three bars on a new hand-checked set of 50 lines and at least 250 words (ADR 0007):
 
 | Measure | Bar |
 |---|---|

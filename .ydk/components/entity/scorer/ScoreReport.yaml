@@ -39,7 +39,7 @@ fields:
   warnings:
     type: list
     required: true
-    description: "Song-level warnings, e.g. unused overrides"
+    description: "Report-level warnings: override_unused, dropped_rhyme, rhyme_line_unreadable (line-level warnings live on LineScore: unreadable_word, kept_text_missing, search_truncated)"
 relationships:
   - entity: ydk:entity:scorer/LineScore
     type: one-to-many

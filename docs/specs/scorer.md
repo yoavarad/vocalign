@@ -12,7 +12,7 @@ In step 1 the scorer is rules-only (ADR 0005): the three hard rules, the rhyme g
 
 The scorer asks phonology for the line's word forms, then searches for the best way to sing the syllables on the slots.
 
-**Fit: syllable count** [ydk:req:scorer/syllable-count]. One form is chosen per word. Spoken forms are tried first, then combinations that drop the fewest optional syllables, up to the preset's limit; reaching the limit adds a warning. For each combination, an alignment places the syllables on the slots in order: one per slot, two on a split slot, one on a merged pair, none on a dropped pickup, and one extra weak syllable for an added pickup. The rule passes when some combination fills every slot exactly. Optional syllables cost nothing: any combination that fits passes. When none fits, the report gives the signed difference between the Hebrew syllable count and the nearest count the bends allow, and the next two rules are not evaluated.
+**Fit: syllable count** [ydk:req:scorer/syllable-count]. One form is chosen per word. Spoken forms are tried first, then combinations that drop the fewest optional syllables, up to the preset's limit of 256; reaching the limit adds a search-truncated warning, and if no tried combination fits, the line fails like any other count failure. The user then pins the word's forms with a pronunciation override, which removes combinations. For each combination, an alignment places the syllables on the slots in order: one per slot, two on a split slot, one on a merged pair, none on a dropped pickup, and one extra weak syllable for an added pickup. The rule passes when some combination fills every slot exactly. Optional syllables cost nothing: any combination that fits passes. When none fits, the report gives the signed difference between the Hebrew syllable count and the nearest count the bends allow, and the next two rules are not evaluated.
 
 **Choosing the alignment.** Among all fitting alignments the scorer keeps the one with, in order, the fewest words crossing a phrase boundary, the fewest stress clashes on strong slots, the lowest soft penalty, the fewest dropped optional syllables, and the earliest bends. Each placed syllable is a [ydk:entity:scorer/SlotAssignment] and each used bend an [ydk:entity:scorer/AppliedBend].
 
@@ -45,7 +45,7 @@ When no candidate passes, a later part delivers the least bad one and flags it. 
 
 Rich rhymes that pair different parts of speech need a tagger and are recognised from step 2.
 
-**Groups** [ydk:req:scorer/dropped-rhyme]. The scorer grades only the English rhyme groups of the song model and never invents a pattern. A group with at least two scored lines gets a grade for every pair of lines, and its grade is the lowest pair. Below the preset's minimum, the group is dropped: it costs the preset's penalty and gets a warning, but no line fails because of it. Unreadable lines are left out of their group with a warning. Each group's result is a [ydk:entity:scorer/RhymeGroupScore].
+**Groups** [ydk:req:scorer/dropped-rhyme]. The scorer grades only the English rhyme groups of the song model and never invents a pattern. A group with at least two scored lines gets a grade for every pair of lines, and its grade is the lowest pair. A group with fewer than two scored lines, after leaving out lines absent from the draft and unreadable lines, gets no grade, no penalty and no group result. Below the preset's minimum, the group is dropped: it costs the preset's penalty and gets a warning, but no line fails because of it. Unreadable lines are left out of their group with a warning. Each group's result is a [ydk:entity:scorer/RhymeGroupScore].
 
 ## Preset "song feel"
 
@@ -63,7 +63,7 @@ Lower total penalty is better. Step 2 adds weights for the model-based scores an
 
 ## The report
 
-Scoring a whole draft [ydk:entity:scorer/Draft] gives one [ydk:entity:scorer/ScoreReport]: the song title, preset and tool, one result per scored line in song order, one result per graded rhyme group, the total soft penalty, line counts per status, and song-level warnings such as unused overrides. The report has no timestamps, so the same inputs give the same file.
+Scoring a whole draft [ydk:entity:scorer/Draft] gives one [ydk:entity:scorer/ScoreReport]: the song title, preset and tool, one result per scored line in song order, one result per graded rhyme group, the total soft penalty, line counts per status, and the report-level warnings. Report-level warnings are exactly three kinds: unused override, dropped rhyme and rhyme line unreadable. Line-level warnings are exactly three kinds: could-not-read word, missing kept text and search truncated. The report has no timestamps, so the same inputs give the same file.
 
 ## Speed
 

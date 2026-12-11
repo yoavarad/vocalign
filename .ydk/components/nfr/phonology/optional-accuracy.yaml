@@ -4,9 +4,11 @@ description: >-
   Allowed syllabifications must match the hand check (user decision 2026-12-11, ADR 0007): same 95% bar, a word
   passes only if its set of allowed forms equals the user's. The population (words with more than one form in either
   answer) is (proposed).
+  Bar: at least 95% of words with more than one form in the tool's or the user's answer have exactly the user's set of forms.
 category: reliability
 tags: [phonology-test]
-target: ">= 95% of words with more than one form in the tool's or the user's answer have exactly the user's set of forms"
+target: 95
+unit: percent
 measurement: "Optional-sets percentage of ydk:entity:phonology/AccuracyReport; forms compared by syllable count, vowels and stressed syllable."
 test_method: "Same run as ydk:nfr:phonology/syllable-accuracy; the set must contain at least 30 such words in the user's answer."
 applies_to:

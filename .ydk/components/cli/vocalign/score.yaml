@@ -24,6 +24,7 @@ raises:
   - ydk:exception:scorer/DraftInvalid
   - ydk:exception:scorer/PresetInvalid
   - ydk:exception:phonology/PhonologyUnavailable
+  - ydk:exception:cli/OutputFileUnwritable
 calls:
   - ydk:contract:song/SongModelStore
   - ydk:contract:scorer/Scorer

@@ -1,0 +1,16 @@
+$schema: ydk:schema:exception
+id: ydk:exception:cli/OutputFileUnwritable
+description: "The --out path cannot be written. An existing file at the path is overwritten, not an error."
+exception: "OutputFileUnwritable(VocalignError)"
+code: OUTPUT_FILE_UNWRITABLE
+exit_code: 2
+detail_template: "cannot write ${path}: ${reason}"
+payload:
+  path: "file path"
+  reason: "parent folder missing, or permission denied"
+triggers:
+  - "Parent folder does not exist"
+  - "Permission denied"
+related:
+  - ydk:cli:vocalign/score
+  - ydk:cli:vocalign/phonology-test

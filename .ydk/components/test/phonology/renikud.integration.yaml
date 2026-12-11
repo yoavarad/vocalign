@@ -1,6 +1,6 @@
 $schema: ydk:schema:test
 id: ydk:test:phonology/renikud.integration
-description: "The real ReNikud adapter on invented generic lines. Marked with the pytest marker renikud; skipped with a stated reason when the model is not installed; never run in CI."
+description: "The real ReNikud adapter on invented generic lines. Opt-in via the pytest marker renikud; skipped with a stated reason when the model is not installed; never run in CI."
 level: integration
 target: ydk:lib:phonology/renikud
 cases:

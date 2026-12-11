@@ -1,8 +1,10 @@
 $schema: ydk:schema:nfr
 id: ydk:nfr:phonology/cpu-latency
-description: "Phonology runs on the CPU and is fast enough to sit beside a translator on the GPU later (design part 5b). Step 0 measured about 0.07 s per line."
+description: >-
+  Phonology runs on the CPU and is fast enough to sit beside a translator on the GPU later (design part 5b). Step 0 measured about 0.07 s per line. Limits: mean at most 0.15 s per line and P95 at most 0.3 s, over the 50-line test set, model already loaded, CPU only, on the project laptop.
 category: performance
-target: "Mean <= 0.15 s per line, P95 <= 0.3 s, over the 50-line test set, model already loaded, CPU only, on the project laptop"
+target: 0.15
+unit: s
 measurement: "Wall time per analyse call, logged by [ydk:cli:vocalign/phonology-test]."
 test_method: "Read from the accuracy run's timing summary; the integration test asserts mean <= 0.15 s on its lines."
 applies_to:

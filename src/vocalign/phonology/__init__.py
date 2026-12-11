@@ -3,6 +3,8 @@
 from vocalign.phonology.analysis import Phonology
 from vocalign.phonology.entities import (
     LineSounds,
+    RhymeSound,
+    Suffix,
     Syllable,
     ToolName,
     UnreadableReason,
@@ -16,7 +18,9 @@ from vocalign.phonology.syllables import split_syllables
 __all__ = [
     "LineSounds",
     "Phonology",
+    "RhymeSound",
     "SoundTool",
+    "Suffix",
     "Syllable",
     "ToolName",
     "UnreadableReason",

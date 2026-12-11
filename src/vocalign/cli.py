@@ -14,12 +14,24 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--debug", action="store_true", help="print the traceback of internal errors"
     )
+    # Also accept --debug after the subcommand; SUPPRESS keeps a --debug given
+    # before the subcommand from being reset to False.
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument(
+        "--debug",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="print the traceback of internal errors",
+    )
     commands = parser.add_subparsers(dest="command")
     commands.add_parser(
-        "score", help="score a Hebrew draft against a song model (not yet available)"
+        "score",
+        parents=[common],
+        help="score a Hebrew draft against a song model (not yet available)",
     )
     commands.add_parser(
         "phonology-test",
+        parents=[common],
         help="run the hand-checked phonology accuracy test (not yet available)",
     )
     return parser

@@ -1,6 +1,21 @@
 import pytest
 
-from vocalign.cli import main
+from vocalign.cli import build_parser, main
+
+
+@pytest.mark.parametrize(
+    ("argv", "debug"),
+    [
+        (["score"], False),
+        (["--debug", "score"], True),
+        (["score", "--debug"], True),
+        (["phonology-test", "--debug"], True),
+    ],
+)
+def test_debug_is_accepted_before_and_after_the_subcommand(
+    argv: list[str], debug: bool
+) -> None:
+    assert build_parser().parse_args(argv).debug is debug
 
 
 def test_help_exits_0(capsys: pytest.CaptureFixture[str]) -> None:

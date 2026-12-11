@@ -93,6 +93,39 @@ def test_report_error_prints_traceback_only_with_debug() -> None:
     assert stderr.getvalue().endswith("error: INTERNAL: boom\n")
 
 
+def test_report_error_names_the_exception_type_when_it_has_no_message() -> None:
+    stderr = io.StringIO()
+    code = report_error(RuntimeError(), debug=False, stderr=stderr)
+    assert code == 1
+    assert stderr.getvalue() == "error: INTERNAL: RuntimeError\n"
+
+
+def test_str_of_vocalign_error_is_its_message() -> None:
+    assert str(InputFileUnreadable("song.json", "not found")) == (
+        "cannot read song.json: not found"
+    )
+
+
+def test_read_text_directory(tmp_path: Path) -> None:
+    with pytest.raises(InputFileUnreadable) as info:
+        read_text(tmp_path)
+    assert info.value.reason
+
+
+def test_write_text_to_a_directory(tmp_path: Path) -> None:
+    with pytest.raises(OutputFileUnwritable) as info:
+        write_text(tmp_path, "x")
+    assert info.value.reason
+
+
+def test_write_text_parent_is_a_file(tmp_path: Path) -> None:
+    parent = tmp_path / "not-a-folder"
+    parent.write_text("x", encoding="utf-8")
+    with pytest.raises(OutputFileUnwritable) as info:
+        write_text(parent / "report.json", "x")
+    assert info.value.reason
+
+
 def test_read_text_returns_utf8_content(tmp_path: Path) -> None:
     path = tmp_path / "lines.txt"
     path.write_bytes("שלום עולם\n".encode())

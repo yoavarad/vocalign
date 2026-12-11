@@ -22,7 +22,7 @@ class VocalignError(Exception):
     def __init__(
         self, code: str, message: str, problems: list[str], exit_code: int
     ) -> None:
-        super().__init__(code, message, problems)
+        super().__init__(message)
         self.code = code
         self.message = message
         self.problems = problems
@@ -70,7 +70,11 @@ def report_error(exc: Exception, debug: bool, stderr: TextIO) -> int:
         return exc.exit_code
     if debug:
         stderr.write("".join(traceback.format_exception(exc)))
-    stderr.write(VocalignError("INTERNAL", str(exc), [], EXIT_INTERNAL).render())
+    stderr.write(
+        VocalignError(
+            "INTERNAL", str(exc) or type(exc).__name__, [], EXIT_INTERNAL
+        ).render()
+    )
     return EXIT_INTERNAL
 
 
@@ -84,6 +88,8 @@ def read_text(path: str | Path) -> str:
         raise InputFileUnreadable(path, "permission denied") from None
     except UnicodeDecodeError:
         raise InputFileUnreadable(path, "not UTF-8") from None
+    except OSError as exc:
+        raise InputFileUnreadable(path, _reason(exc)) from None
 
 
 def write_text(path: str | Path, text: str) -> None:
@@ -98,3 +104,9 @@ def write_text(path: str | Path, text: str) -> None:
         raise OutputFileUnwritable(path, "parent folder missing") from None
     except PermissionError:
         raise OutputFileUnwritable(path, "permission denied") from None
+    except OSError as exc:
+        raise OutputFileUnwritable(path, _reason(exc)) from None
+
+
+def _reason(exc: OSError) -> str:
+    return exc.strerror or type(exc).__name__

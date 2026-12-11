@@ -1,0 +1,58 @@
+name: Sync activity.md
+
+# Open PRs each append one line to activity.md, so they conflict with main
+# only there. Merge main into such PRs with a union merge of activity.md.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: sync-activity
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          # GITHUB_TOKEN pushes don't retrigger CI; the optional PAT does.
+          token: ${{ secrets.AUTOMERGE_TOKEN || github.token }}
+      - name: Merge main into open PRs that conflict only on activity.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          attrs="$(git rev-parse --git-path info/attributes)"
+          mkdir -p "$(dirname "$attrs")"
+          git fetch origin main
+          gh pr list --state open --limit 200 \
+            --json number,headRefName,isCrossRepository \
+            --jq '.[] | select(.isCrossRepository | not) | "\(.number) \(.headRefName)"' |
+          while read -r num branch; do
+            rm -f "$attrs"
+            git fetch origin "+refs/heads/$branch:refs/remotes/origin/$branch"
+            # Plain merge check (no union attributes in effect).
+            if git merge-tree --write-tree origin/main "origin/$branch" > /dev/null; then
+              echo "PR #$num: no conflict, skipping."
+              continue
+            fi
+            echo "activity.md merge=union" > "$attrs"
+            git checkout -q -B "$branch" "origin/$branch"
+            if git merge --no-edit -m "chore: merge main into $branch" origin/main; then
+              git push origin "HEAD:refs/heads/$branch"
+              echo "PR #$num: merged main (activity.md union)."
+            else
+              git merge --abort
+              echo "::warning::PR #$num has conflicts outside activity.md"
+            fi
+            rm -f "$attrs"
+          done

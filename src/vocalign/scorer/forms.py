@@ -19,8 +19,9 @@ class FormSearch(NamedTuple):
 def enumerate_form_combinations(words: Sequence[WordSounds], limit: int) -> FormSearch:
     """Return up to `limit` combinations, one form index per word, in try order.
 
-    Order: the all-spoken combination first; then fewest optional syllables
-    dropped in total; then drops on earlier words first; then form list order.
+    Order: fewest optional syllables dropped in total (so the all-fullest
+    combination first, since optional_dropped counts from each word's fullest
+    form); then drops on earlier words first; then form list order.
     `truncated` is True when combinations remain beyond the limit. Words must be
     readable (a word with no forms yields no combinations).
 

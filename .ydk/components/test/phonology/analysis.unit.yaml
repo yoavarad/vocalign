@@ -6,7 +6,9 @@ target: ydk:contract:phonology/Phonology
 cases:
   - {name: one_call_per_line, description: "Line call rule", given: "Stub recording calls; vowelled 5-word line with maqaf", when: "analyze_line", then: "One call, no vowel marks, maqaf became a space"}
   - {name: split_examples, description: "Syllable split", given: "Stub tokens from ydk:req:phonology/syllable-split examples", when: "analyze_line", then: "Syllables as listed in the requirement"}
-  - {name: optional_rules, description: "Furtive patah and vocal shva", given: "Stub tokens from ydk:req:phonology/optional-syllables examples", when: "analyze_line", then: "Forms exactly as listed"}
+  - {name: optional_rules, description: "Furtive patah and vocal shva drop and restore", given: "Stub tokens from ydk:req:phonology/optional-syllables examples", when: "analyze_line", then: "Forms exactly as listed"}
+  - {name: optional_guards, description: "V2 guards and the geresh guard", given: "Stub tokens with same, glottal or h consonants, a yod or single vav second letter, an affricate pair, a geresh", when: "analyze_line", then: "No drop or restore form"}
+  - {name: same_cost_either_answer, description: "Drop count from the fullest form", given: "The full and the contracted answer for one word", when: "analyze_line on each", then: "Same forms, optional_dropped and prefix marks; the fullest form has 0"}
   - {name: prefix, description: "Prefix syllable", given: "Word starting with ו, first syllable unstressed", when: "analyze_line", then: "First syllable prefix true in every form that keeps it"}
   - {name: override_wins, description: "Override precedence", given: "Song-wide and line-scoped overrides for one word", when: "analyze_line with and without the line id", then: "Line-scoped forms on that line, song-wide elsewhere, source override"}
   - {name: count_mismatch, description: "Token count check", given: "Stub returns one token fewer", when: "analyze_line", then: "All words unreadable, word_count_mismatch"}

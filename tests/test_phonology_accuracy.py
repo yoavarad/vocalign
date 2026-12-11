@@ -21,6 +21,7 @@ from vocalign.phonology import (
 from vocalign.phonology.accuracy import (
     AccuracyReport,
     CheckedWord,
+    FormCounts,
     HandCheckedLine,
     Measure,
     Miss,
@@ -127,6 +128,62 @@ def test_measures_match_a_hand_count() -> None:
         Miss(line_id="l3", word=0, failed=["optional_set"]),
     ]
     assert report.passed is False
+
+
+def test_missing_and_extra_forms_are_counted_per_rule_without_a_bar() -> None:
+    lines = [
+        line("l1", [("זמן", ["ze.'man"]), ("רוח", [f"'ru.a{CHI}"])]),
+        line(
+            "l2",
+            [("שלום", [f"{SH}a.'lom", f"'{SH}lom"]), ("ילד", ["'je.led", "je.'led"])],
+        ),
+        line("l3", [("בית", ["'ba.jit", "be.'ba.jit"]), ("שמש", [f"'{SH}e.me{SH}"])]),
+    ]
+    tool = words_tool(
+        {
+            "זמן": "ze'man",  # extra: the shva-drop form
+            "רוח": f"'rua{CHI}",  # extra: the furtive-patah form
+            "שלום": f"{SH}a'lom",  # missing: one syllable fewer
+            "ילד": "'jeled",  # missing: same count, other stress
+            "בית": "'bajit",  # missing: one syllable more
+            "שמש": f"'{SH}eme{SH}",
+        }
+    )
+    report = measure_lines(lines, tool)
+    assert report.optional_sets.passed is False
+    assert report.optional_form_counts == FormCounts(
+        words_missing=3,
+        missing_by_count={
+            "fewer_syllables": 1,
+            "same_syllables": 1,
+            "more_syllables": 1,
+        },
+        words_extra=2,
+        extra_by_rule={
+            "spoken": 0,
+            "furtive_patah": 1,
+            "shva_drop": 1,
+            "shva_restore": 0,
+            "furtive_patah_shva_drop": 0,
+            "furtive_patah_shva_restore": 0,
+        },
+    )
+
+
+def test_restored_form_is_attributed_to_restore() -> None:
+    lines = [line("l1", [("זמן", ["'zman"])])]
+    report = measure_lines(lines, words_tool({"זמן": "zm'an"}))
+    assert report.optional_form_counts.words_extra == 1
+    assert report.optional_form_counts.extra_by_rule["shva_restore"] == 1
+    assert report.optional_form_counts.words_missing == 0
+
+
+def test_unreadable_word_adds_no_form_counts() -> None:
+    lines = [line("l1", [("זמן", ["ze.'man", "'zman"])])]
+    report = measure_lines(lines, words_tool({"זמן": "zeman"}))
+    assert report.unreadable == 1
+    assert report.optional_form_counts.words_missing == 0
+    assert report.optional_form_counts.words_extra == 0
 
 
 def test_all_right_passes_every_bar() -> None:
@@ -558,6 +615,9 @@ def report_with_misses(*misses: Miss) -> AccuracyReport:
         optional_sets=measure,
         sound_errors=0,
         unreadable=0,
+        optional_form_counts=FormCounts(
+            words_missing=0, missing_by_count={}, words_extra=0, extra_by_rule={}
+        ),
         misses=list(misses),
         passed=False,
     )

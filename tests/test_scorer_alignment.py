@@ -10,7 +10,12 @@ import statistics
 import time
 
 from vocalign.phonology import Syllable, WordForm, WordSounds
-from vocalign.scorer import enumerate_form_combinations, load_preset
+from vocalign.scorer import (
+    LineRules,
+    check_line,
+    enumerate_form_combinations,
+    load_preset,
+)
 from vocalign.scorer.alignment import (
     AppliedBend,
     Fit,
@@ -298,14 +303,14 @@ def generated_line() -> Line:
     return song.sections[0].lines[0]
 
 
-def timed(song_line: Line, words: list[WordSounds]) -> tuple[float, int]:
+def timed(song_line: Line, words: list[WordSounds]) -> tuple[float, LineRules]:
+    """Form combinations, alignment search and rule evaluation (no phonology)."""
+    start = time.perf_counter()
     combinations = enumerate_form_combinations(
         words, PRESET.max_form_combinations
     ).combinations
-    start = time.perf_counter()
-    found = list(iter_fits(song_line, words, combinations, PRESET))
-    count_delta(song_line, words, combinations)
-    return time.perf_counter() - start, len(found)
+    rules = check_line(song_line, words, combinations, PRESET)
+    return time.perf_counter() - start, rules
 
 
 def test_line_latency_stays_within_budget() -> None:
@@ -313,9 +318,9 @@ def test_line_latency_stays_within_budget() -> None:
     song_line = generated_line()
     small = [word(5, 4) for _ in range(4)]
     runs = [timed(song_line, small) for _ in range(50)]
-    assert all(count > 0 for _, count in runs)
+    assert all(rules.syllable_count == "pass" for _, rules in runs)
     assert statistics.quantiles([t for t, _ in runs], n=20)[-1] <= 0.100
     large = [word(3, 2) for _ in range(8)]
-    runs = [timed(song_line, large) for _ in range(5)]
-    assert all(count > 0 for _, count in runs)
+    runs = [timed(song_line, large) for _ in range(50)]
+    assert all(rules.syllable_count == "pass" for _, rules in runs)
     assert max(t for t, _ in runs) <= 2.0

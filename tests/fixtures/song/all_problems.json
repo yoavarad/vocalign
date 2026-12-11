@@ -1,0 +1,38 @@
+{
+  "format_version": 1,
+  "title": "Three Problems",
+  "voice": {"singer": "male", "addressee": "male"},
+  "sections": [
+    {
+      "id": "verse-1",
+      "name": "Verse 1",
+      "lines": [
+        {
+          "id": "v1-l1",
+          "english": "go now",
+          "rhyme_group": "A",
+          "slots": [
+            {"english_syllable": "go", "notes": [{"pitch": 60, "onset": 0.0, "length": 0.5}], "strength": "normal", "phrase_start": true, "bends": ["merge_next"]},
+            {"english_syllable": "now", "notes": [{"pitch": 62, "onset": 0.5, "length": 0.5}], "strength": "strong"}
+          ]
+        },
+        {
+          "id": "v1-l1",
+          "english": "say",
+          "rhyme_group": "B",
+          "slots": [
+            {"english_syllable": "say", "notes": [{"pitch": 64, "onset": 1.0, "length": 0.5}], "strength": "strong"}
+          ]
+        },
+        {
+          "id": "v1-l3",
+          "english": "play",
+          "rhyme_group": "B",
+          "slots": [
+            {"english_syllable": "play", "notes": [{"pitch": 64, "onset": 1.5, "length": 0.5}], "strength": "strong"}
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "format_version": 1,
+  "title": "Minimal",
+  "voice": {"singer": "male", "addressee": "female"},
+  "sections": [
+    {
+      "id": "verse-1",
+      "name": "Verse 1",
+      "lines": [
+        {
+          "id": "v1-l1",
+          "english": "day",
+          "slots": [
+            {
+              "english_syllable": "day",
+              "notes": [{"pitch": 60, "onset": 0.0, "length": 0.5}],
+              "strength": "strong",
+              "phrase_start": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

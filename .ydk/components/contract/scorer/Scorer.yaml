@@ -10,12 +10,13 @@ methods:
     raises:
       - ydk:exception:scorer/PresetInvalid
   score_line:
-    description: "Hard rules, alignment and line soft penalty for one Hebrew line against one song model line"
+    description: "Hard rules, alignment and line soft penalty for one Hebrew line against one song model line. An unknown line_id raises ValueError (a programming error, not user input)."
     params:
       song: {type: "ydk:entity:song/Song", description: "Song model"}
       line_id: {type: "string", description: "Target line"}
       hebrew: {type: "string", description: "Hebrew text"}
       preset: {type: "ydk:entity:scorer/Preset", description: "Weights"}
+      phonology: {type: "ydk:contract:phonology/Phonology", description: "Line analyser (analyze_line), injected so tests can stub it"}
     returns: {type: "ydk:entity:scorer/LineScore", description: "Line result"}
     raises:
       - ydk:exception:phonology/PhonologyUnavailable
@@ -31,6 +32,8 @@ methods:
       song: {type: "ydk:entity:song/Song", description: "Song model"}
       draft: {type: "ydk:entity:scorer/Draft", description: "Hebrew per line"}
       preset: {type: "ydk:entity:scorer/Preset", description: "Weights"}
+      phonology: {type: "ydk:contract:phonology/Phonology", description: "Line analyser (analyze_line), injected so tests can stub it"}
     returns: {type: "ydk:entity:scorer/ScoreReport", description: "Full report"}
     raises:
       - ydk:exception:phonology/PhonologyUnavailable
+      - ydk:exception:scorer/DraftInvalid

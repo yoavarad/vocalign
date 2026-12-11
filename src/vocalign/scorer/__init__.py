@@ -9,6 +9,14 @@ from vocalign.scorer.alignment import (
     iter_fits,
 )
 from vocalign.scorer.forms import FormSearch, enumerate_form_combinations
+from vocalign.scorer.line import (
+    LineAnalysis,
+    LinePhonology,
+    LineScore,
+    analyse_draft,
+    analyse_line,
+    score_line,
+)
 from vocalign.scorer.preset import Preset, PresetInvalid, load_preset
 from vocalign.scorer.rhyme import RhymeGroupScore, grade_rhyme, score_rhyme_groups
 from vocalign.scorer.rules import LineRules, StressClash, check_line, evaluate
@@ -18,13 +26,18 @@ __all__ = [
     "AppliedBend",
     "Fit",
     "FormSearch",
+    "LineAnalysis",
+    "LinePhonology",
     "LineRules",
+    "LineScore",
     "Preset",
     "PresetInvalid",
     "RhymeGroupScore",
     "ScoreWarning",
     "SlotAssignment",
     "StressClash",
+    "analyse_draft",
+    "analyse_line",
     "check_line",
     "count_delta",
     "count_range",
@@ -33,5 +46,6 @@ __all__ = [
     "grade_rhyme",
     "iter_fits",
     "load_preset",
+    "score_line",
     "score_rhyme_groups",
 ]

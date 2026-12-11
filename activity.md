@@ -15,3 +15,4 @@
 - 2026-12-11: SongModelStore: load song and draft files, draft checks with full problem list (#34).
 - 2026-12-11: Scorer presets (song-feel shipped as package data, PresetInvalid) and form-combination search order with 256 limit and truncation flag (#48).
 - 2026-12-11: CI auto-merges main into open PRs that conflict only on activity.md (union merge) (#59).
+- 2026-12-11: CI sync-activity merges main into every open PR behind it (drops union-blind conflict check), checkout v6 (#61).

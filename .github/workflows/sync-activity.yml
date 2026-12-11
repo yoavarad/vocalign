@@ -1,7 +1,9 @@
 name: Sync activity.md
 
 # Open PRs each append one line to activity.md, so they conflict with main
-# only there. Merge main into such PRs with a union merge of activity.md.
+# there. Merge main into every open PR that is behind it, with a union merge
+# of activity.md. (No plain-merge pre-check: main's .gitattributes sets the
+# union driver, which git honors but GitHub's mergeability check ignores.)
 
 on:
   push:
@@ -20,12 +22,12 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
           # GITHUB_TOKEN pushes don't retrigger CI; the optional PAT does.
           token: ${{ secrets.AUTOMERGE_TOKEN || github.token }}
-      - name: Merge main into open PRs that conflict only on activity.md
+      - name: Merge main into open PRs that are behind it
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -38,11 +40,9 @@ jobs:
             --json number,headRefName,isCrossRepository \
             --jq '.[] | select(.isCrossRepository | not) | "\(.number) \(.headRefName)"' |
           while read -r num branch; do
-            rm -f "$attrs"
             git fetch origin "+refs/heads/$branch:refs/remotes/origin/$branch"
-            # Plain merge check (no union attributes in effect).
-            if git merge-tree --write-tree origin/main "origin/$branch" > /dev/null; then
-              echo "PR #$num: no conflict, skipping."
+            if git merge-base --is-ancestor origin/main "origin/$branch"; then
+              echo "PR #$num: up to date with main, skipping."
               continue
             fi
             echo "activity.md merge=union" > "$attrs"

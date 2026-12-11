@@ -1,0 +1,40 @@
+$schema: ydk:schema:entity
+id: ydk:entity:ratings/LineRating
+description: "One line as sung, and whether it is bad and why."
+fields:
+  line_id:
+    type: string
+    required: true
+    description: "Line"
+  english:
+    type: string
+    required: true
+    description: "English as printed, for the rater; not edited"
+  hebrew_delivered:
+    type: string
+    required: true
+    description: "Hebrew as delivered by the run; not edited"
+  hebrew_sung:
+    type: string
+    required: true
+    description: "Hebrew as actually sung; prefilled with the delivered text, edited by the rater if they sang something else"
+  flagged:
+    type: boolean
+    required: true
+    description: "Copied from the run log, so the rater sees it; not edited"
+  bad:
+    type: boolean
+    required: true
+    default: false
+    description: "The rater marks the line bad"
+  reasons:
+    type: list
+    required: true
+    default: []
+    constraints: "values from hard_to_sing, unnatural, story_lost, rhyme, other; at least one when bad, none when not bad; no repeats"
+    description: "Why the line is bad"
+  note:
+    type: string
+    required: false
+    default: ""
+    description: "Free text"

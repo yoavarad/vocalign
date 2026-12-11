@@ -1,0 +1,29 @@
+$schema: ydk:schema:contract
+id: ydk:contract:ratings/RatingsStore
+description: "Writes the ratings template and reads a filled ratings file (design part 9, ydk:req:ratings/ratings-file). Module vocalign.ratings (proposed)."
+methods:
+  write_template:
+    description: "A ratings file with the delivered Hebrew of every translated section prefilled as sung, and nothing rated yet"
+    params:
+      song: {type: "ydk:entity:song/Song", description: "Song model, for title and English"}
+      picked: {type: "ydk:entity:scorer/Draft", description: "Delivered Hebrew per line"}
+      run_id: {type: "string", description: "Run log id the ratings belong to"}
+      rater: {type: "string", description: "Rater nickname, or empty to be filled by hand"}
+      path: {type: "path", description: "Where to write"}
+    returns: {type: "ydk:entity:ratings/Ratings", description: "What was written"}
+    raises:
+      - ydk:exception:cli/OutputFileUnwritable
+  load:
+    description: "Read and validate a ratings file, listing every problem at once"
+    params:
+      path: {type: "path", description: "Ratings file"}
+    returns: {type: "ydk:entity:ratings/Ratings", description: "Validated, read-only"}
+    raises:
+      - ydk:exception:cli/InputFileUnreadable
+      - ydk:exception:ratings/RatingsInvalid
+  summarize:
+    description: "Decision-point numbers for one rated section: lines, lines comfortably singable without edits, and whether the rater would play it to friends (ydk:req:translator/decision-point)"
+    params:
+      ratings: {type: "ydk:entity:ratings/Ratings", description: "Loaded ratings"}
+      section_id: {type: "string", description: "Section"}
+    returns: {type: "map", description: "lines, singable_unedited, would_play, passes (bool)"}

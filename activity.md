@@ -19,3 +19,4 @@
 - 2026-12-11: CI auto-merges main into open PRs that conflict only on activity.md (union merge) (#59).
 - 2026-12-11: CI sync-activity merges main into every open PR behind it (drops union-blind conflict check), checkout v6 (#61).
 - 2026-12-11: CI sync-activity keeps syncing other PRs when one push fails (warning per PR, job still fails at end) (#63).
+- 2026-12-11: Rhyme grading (rich/plain/weak/none by sound) and rhyme group scoring with dropped-rhyme penalty and unreadable-line warnings (#45).

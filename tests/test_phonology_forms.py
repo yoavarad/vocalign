@@ -152,9 +152,15 @@ def test_prefix_letter_marks_only_first_unstressed_syllable() -> None:
     assert prefixes(sounds) == [[True, False, False, False]]
 
 
-def test_prefix_on_every_form_that_keeps_two_syllables() -> None:
+def test_prefix_only_on_forms_that_keep_the_prefix_vowel() -> None:
     sounds = word("מנצח", "menats'eaχ")
-    assert all(p[0] and not any(p[1:]) for p in prefixes(sounds))
+    # forms 3 and 4 dropped the vocal shva: the prefix merged into "mna"
+    assert prefixes(sounds) == [
+        [True, False, False, False],
+        [True, False, False],
+        [False, False, False],
+        [False, False],
+    ]
 
 
 def test_one_syllable_word_has_no_prefix() -> None:
@@ -239,6 +245,26 @@ def test_override_prefix_syllable_replaces_rule() -> None:
     assert prefixes(off) == [[False, False, False, False]]
     assert prefixes(rule) == [[True, False, False, False], [False, False]]
     assert [f.optional_dropped for f in rule.forms] == [0, 2]
+
+
+def test_forced_prefix_skips_one_syllable_and_merged_prefix_forms() -> None:
+    one = [override("עולם", ["?o.'lam", "'?lam"], prefix_syllable=True)]
+    merged = [override("להבין", ["le.ha.'vin", "lha.'vin"], prefix_syllable=True)]
+
+    on_one = Phonology(fixed("x")).analyze_line("עולם", one).words[0]
+    on_merged = Phonology(fixed("x")).analyze_line("להבין", merged).words[0]
+
+    assert prefixes(on_one) == [[True, False], [False]]
+    single = [override("בו", ["b'o"], prefix_syllable=True)]
+    on_single = Phonology(fixed("x")).analyze_line("בו", single).words[0]
+    assert prefixes(on_single) == [[False]]
+    assert prefixes(on_merged) == [[True, False, False], [False, False]]
+
+
+def test_prefix_rule_skips_override_form_with_merged_prefix() -> None:
+    by_rule = [override("להבין", ["le.ha.'vin", "lha.'vin"])]
+    sounds = Phonology(fixed("x")).analyze_line("להבין", by_rule).words[0]
+    assert prefixes(sounds) == [[True, False, False], [False, False]]
 
 
 # --- rhyme sound (S-phonology AC5) ---

@@ -106,17 +106,24 @@ def mark_prefix(
 ) -> list[WordForm]:
     """Set the first syllable's prefix flag (ydk:req:phonology/prefix-syllable).
 
-    prefix_syllable, when not None, comes from an override and replaces the rule.
+    forms[0] must be the spoken form. prefix_syllable, when not None, comes from
+    an override and replaces the rule.
+    Either way, no separate prefix syllable exists (so none is marked) in a
+    one-syllable form or in a form whose first syllable differs from the spoken
+    form's, i.e. the prefix vowel was dropped and merged into the next syllable.
     """
+    spoken_first = forms[0].syllables[0].phonemes
     marked = []
     for form in forms:
         first, *rest = form.syllables
         is_prefix = (
-            prefix_syllable
-            if prefix_syllable is not None
-            else normalized[:1] in PREFIX_LETTERS
-            and len(form.syllables) >= 2
-            and not first.stressed
+            len(form.syllables) >= 2
+            and first.phonemes == spoken_first
+            and (
+                prefix_syllable
+                if prefix_syllable is not None
+                else normalized[:1] in PREFIX_LETTERS and not first.stressed
+            )
         )
         marked.append(
             WordForm(

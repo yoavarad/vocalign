@@ -55,7 +55,7 @@ Step 1 is done when all of these hold:
 
 ## Stack (proposed, ADR 0008)
 
-Python 3.12 on Windows 11, one installable package with a pyproject file, installed with pip into a virtual environment. Pydantic 2 parses and validates the JSON files. The sound tool is [ydk:lib:phonology/renikud] on onnxruntime for the CPU. Tests use pytest; lint and types use ruff and ty, as already configured in the repository. The command line uses the standard library's argument parser. No other runtime dependencies.
+Python 3.12 on Windows 11, one installable package with a pyproject file, managed with uv. Pydantic 2 parses and validates the JSON files. The sound tool is [ydk:lib:phonology/renikud] on onnxruntime for the CPU. Tests use pytest; lint and formatting use ruff and types use ty, as already configured in the repository. The command line uses the standard library's argument parser. No other runtime dependencies.
 
 ## Architecture
 

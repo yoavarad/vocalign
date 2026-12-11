@@ -31,3 +31,4 @@ From the step 1 Stage 01 spec (`docs/specs/step1-overview.md`), 2026-12-11.
 - Hand-edited JSON files reject unknown fields and list every problem with its location, not only the first.
 - Errors from commands: a code and a message on stderr, exit 2 for invalid input, 3 for a missing sound tool, 1 for internal errors.
 - Score reports and phonology test sets for real material go under `data/`; committed fixtures use invented lines with generic words only.
+- Product code is managed with uv (`uv sync`, `uv run`, `uv.lock` committed) and linted and formatted with ruff (ADR 0008). Step 0 spikes keep their own venvs.

@@ -1,0 +1,12 @@
+$schema: ydk:schema:test
+id: ydk:test:phonology/accuracy.unit
+description: "Counting rules of the accuracy test on small invented fixtures with a stub tool."
+level: unit
+target: ydk:contract:phonology/AccuracyTest
+cases:
+  - {name: measures, description: "Three measures counted by hand", given: "3-line fixture with one syllable miss, one stress miss counted from the end, one optional-set miss", when: "the counting step called directly (the size check is a separate step, see undersized)", then: "Percentages equal a hand count; misses list the word positions"}
+  - {name: stress_from_end, description: "No double charge", given: "Tool adds a syllable before the stress", when: "run", then: "Syllables wrong, stress right"}
+  - {name: undersized, description: "ydk:nfr:phonology/test-set-size", given: "49-line set", when: "run", then: "TestSetInvalid"}
+  - {name: no_overrides, description: "Overrides never used", given: "Phonology built with overrides", when: "run", then: "Overrides ignored"}
+stubs: ["ydk:contract:phonology/SoundTool"]
+never_mock: ["ydk:contract:phonology/Phonology"]

@@ -1,0 +1,19 @@
+$schema: ydk:schema:entity
+id: ydk:entity:phonology/WordForm
+description: "One allowed syllabification of a word."
+fields:
+  syllables:
+    type: list
+    required: true
+    constraints: "at least 1 Syllable; exactly one stressed"
+    description: "Syllables in order"
+  optional_dropped:
+    type: integer
+    required: true
+    constraints: ">= 0"
+    description: "How many optional syllables this form leaves out compared with the spoken form; 0 for the spoken form"
+relationships:
+  - entity: ydk:entity:phonology/Syllable
+    type: one-to-many
+    fk: syllables
+    description: "Syllables of the form"

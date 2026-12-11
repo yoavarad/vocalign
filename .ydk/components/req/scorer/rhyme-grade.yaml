@@ -1,0 +1,27 @@
+$schema: ydk:schema:req
+id: ydk:req:scorer/rhyme-grade
+description: >-
+  How two line endings are graded, by sound. Implements the rhyme grade defined in CONTEXT.md. The sound classes,
+  the suffix list and the reading of "match reaching further back" are (proposed). Part-of-speech pairing for rich
+  rhymes needs a tagger and is deferred to step 2.
+type: business-rule
+priority: critical
+rule: |
+  Inputs: the rhyme sound (ydk:entity:phonology/RhymeSound) of each line's last word, spoken form. Sounds are compared after mapping x to χ, r to ʁ, g to ɡ.
+  Grammatical suffixes (spelling, sound): ים im; ות ot or ut; תי ti; נו nu; תם tem; תן ten; ית it.
+  1. Weak: both words carry the same suffix (same spelling and same sound) and the matching sounds lie inside that suffix. That is: either the tails differ but the suffixes match, or the tails match but the tail (plus the onset, when the tail is open) is contained in the suffix sound and the onsets differ.
+  2. Plain: the tails match, the result is not weak, and when the tail is open the onsets match too.
+  3. Rich: plain, and the match reaches one step further back: for a closed tail, the onsets match; for an open tail, the previous vowels match.
+  4. None: anything else.
+  Order: none < weak < plain < rich.
+failure_behavior: "No failure path; grades feed [ydk:req:scorer/dropped-rhyme]."
+related_components:
+  - ydk:entity:phonology/RhymeSound
+  - ydk:entity:scorer/RhymeGroupScore
+acceptance_criteria:
+  - "Generic plurals ye.la.ˈdim / ʃi.ˈʁim (same ים suffix, tail inside it, onsets d and ʁ differ): weak."
+  - "ʃa.ˈlom / χa.ˈlom: tails om match, closed, onsets l and l match: rich."
+  - "ʔo.ˈlam / ˈʃam: tails am match, closed, onsets l and ʃ differ: plain."
+  - "ˈli / ʔa.ˈni: open tail i, onsets l and n differ, no shared suffix: none."
+  - "ka.ˈtav.nu / ha.ˈlaχ.nu: tails differ, both end in נו nu: weak."
+  - "ʁa.ˈχa / ze.ˈχa (open tail a, onsets χ match, previous vowels a and e differ): plain."

@@ -1,0 +1,12 @@
+$schema: ydk:schema:req
+id: ydk:req:scorer/bend-penalty
+description: "Every applied bend costs its preset penalty and is listed in the report (ADR 0002)."
+type: business-rule
+priority: high
+rule: "Each bend the chosen alignment uses appears once in the line's bends with the preset's bend_penalty for its kind, and the sum is part of the line's soft penalty. Unused permissions cost nothing."
+failure_behavior: "No failure path."
+related_components:
+  - ydk:entity:scorer/AppliedBend
+  - ydk:entity:scorer/Preset
+acceptance_criteria:
+  - "An alignment with one split and one pickup_add has bend penalty 2.5 under song feel."

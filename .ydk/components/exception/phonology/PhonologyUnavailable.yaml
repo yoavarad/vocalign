@@ -1,0 +1,20 @@
+$schema: ydk:schema:exception
+id: ydk:exception:phonology/PhonologyUnavailable
+description: "The sound tool cannot be loaded or crashed. Never caused by a missing GPU: the tool runs on the CPU only."
+exception: "PhonologyUnavailable(VocalignError)"
+code: PHONOLOGY_UNAVAILABLE
+exit_code: 3
+detail_template: "sound tool ${tool} unavailable: ${reason}. ${hint}"
+payload:
+  tool: "renikud or phonikud"
+  reason: "package missing, model file missing, or runtime error"
+  hint: "the setup step to run, from the lib manifest"
+  line_id: "line being analysed, or null"
+triggers:
+  - "Package import fails"
+  - "Model file path unset or file absent"
+  - "onnxruntime raises during a call"
+related:
+  - ydk:lib:phonology/renikud
+  - ydk:lib:phonology/phonikud
+  - ydk:contract:phonology/SoundTool

@@ -1,0 +1,14 @@
+$schema: ydk:schema:contract
+id: ydk:contract:phonology/AccuracyTest
+description: "Scores a sound tool against the hand-checked test set per [ydk:req:phonology/hand-check-protocol]."
+methods:
+  run:
+    description: "Check the set's size and mix, analyse every line without overrides, count the three measures"
+    params:
+      test_set_path: {type: "filesystem path", description: "Test set JSON: a list of ydk:entity:phonology/HandCheckedLine"}
+      phonology: {type: "ydk:contract:phonology/Phonology", description: "Phonology built on the tool under test"}
+    returns: {type: "ydk:entity:phonology/AccuracyReport", description: "Counts, misses and pass flags"}
+    raises:
+      - ydk:exception:cli/InputFileUnreadable
+      - ydk:exception:phonology/TestSetInvalid
+      - ydk:exception:phonology/PhonologyUnavailable

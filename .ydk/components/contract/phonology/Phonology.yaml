@@ -1,0 +1,13 @@
+$schema: ydk:schema:contract
+id: ydk:contract:phonology/Phonology
+description: "Turns a Hebrew line into per-word forms, stress, prefix marks and rhyme sound. Implements ydk:req:phonology/line-call, ydk:req:phonology/syllable-split, ydk:req:phonology/optional-syllables, ydk:req:phonology/prefix-syllable, ydk:req:phonology/unreadable-word and [ydk:req:song/override-scope]. Module vocalign.phonology (proposed)."
+methods:
+  analyze_line:
+    description: "Analyse one line; overrides win over the tool"
+    params:
+      text: {type: "string", description: "Hebrew line"}
+      overrides: {type: "list of ydk:entity:song/PronunciationOverride", description: "Song overrides; may be empty"}
+      line_id: {type: "string or null", description: "Line id for line-scoped overrides; null in the accuracy test"}
+    returns: {type: "ydk:entity:phonology/LineSounds", description: "One WordSounds per word"}
+    raises:
+      - ydk:exception:phonology/PhonologyUnavailable

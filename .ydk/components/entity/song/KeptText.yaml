@@ -1,0 +1,24 @@
+$schema: ydk:schema:entity
+id: ydk:entity:song/KeptText
+description: "Words that stay as sung (non-word singing, names, user-marked text), written in Hebrew letters. Field layout is (proposed)."
+fields:
+  english:
+    type: string
+    required: true
+    constraints: "1-100 characters"
+    description: "The original as sung"
+  hebrew:
+    type: string
+    required: true
+    constraints: "Hebrew letters and spaces only, 1-100 characters"
+    description: "How it is written in the Hebrew line"
+  first_slot:
+    type: integer
+    required: true
+    constraints: "0-based index into the line's slots"
+    description: "First slot the kept text fills"
+  slot_count:
+    type: integer
+    required: true
+    constraints: ">= 1; first_slot + slot_count <= number of slots in the line"
+    description: "Number of slots it fills"

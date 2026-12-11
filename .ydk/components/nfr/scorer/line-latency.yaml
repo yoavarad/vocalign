@@ -1,0 +1,9 @@
+$schema: ydk:schema:nfr
+id: ydk:nfr:scorer/line-latency
+description: "Scoring time per line, excluding phonology, so step 2 can score many candidates."
+category: performance
+target: "P95 <= 100 ms per line for lines of up to 20 slots and up to 16 form combinations; <= 2 s for the worst case of 20 slots and 256 combinations"
+measurement: "Wall time of score_line with a stub phonology returning fixed word sounds."
+test_method: "Unit timing test on generated fixtures (20 slots, all bend permissions, 4 and 8 two-form words), 50 repetitions."
+applies_to:
+  - ydk:contract:scorer/Scorer

@@ -1,0 +1,56 @@
+name: lib
+description: "A local library or model the program calls in-process (no network API). Replaces ext for a Python CLI with no HTTP dependencies."
+version: 1
+fields:
+  id:
+    type: string
+    required: true
+    pattern: "^ydk:lib:.+"
+    description: "Unique component identifier in ydk:lib:namespace/name format"
+  description:
+    type: text
+    required: true
+    description: "What this library provides and why it is used"
+  package:
+    type: string
+    required: true
+    description: "Installable package name and pinned version"
+  model:
+    type: map
+    description: "Model files the package loads: name, pinned revision, size, license"
+  runtime:
+    type: string
+    required: true
+    description: "Where it runs (CPU, GPU) and threading notes"
+  calls:
+    type: map
+    required: true
+    description: "Library calls we use, keyed by logical name"
+    items:
+      call:
+        type: string
+        required: true
+        description: "The function or method called"
+      input:
+        type: string
+        required: true
+        description: "What is passed in"
+      output:
+        type: string
+        required: true
+        description: "What comes back"
+      description:
+        type: string
+        required: true
+        description: "What this call is used for"
+  known_behaviour:
+    type: list
+    description: "Measured quirks callers must handle"
+  failure_modes:
+    type: map
+    required: true
+    description: "How each failure shows up and how we handle it"
+  setup:
+    type: text
+    required: true
+    description: "One-time setup steps (install, model download)"

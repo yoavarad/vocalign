@@ -1,0 +1,17 @@
+$schema: ydk:schema:exception
+id: ydk:exception:cli/InputFileUnreadable
+description: "An input file is missing, unreadable, or not UTF-8."
+exception: "InputFileUnreadable(VocalignError)"
+code: INPUT_FILE_UNREADABLE
+exit_code: 2
+detail_template: "cannot read ${path}: ${reason}"
+payload:
+  path: "file path"
+  reason: "not found, permission denied, or not UTF-8"
+triggers:
+  - "File does not exist"
+  - "Permission denied"
+  - "Bytes are not valid UTF-8"
+related:
+  - ydk:contract:song/SongModelStore
+  - ydk:contract:phonology/AccuracyTest

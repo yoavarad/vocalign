@@ -1,0 +1,30 @@
+$schema: ydk:schema:entity
+id: ydk:entity:song/PronunciationOverride
+description: >-
+  A hand-written pronunciation that replaces the sound tool's answer for one written word, song-wide
+  or for one line. Form notation (proposed): the sound tool's phoneme symbols, '.' between syllables,
+  'ˈ' before the stressed syllable, e.g. "ʃa.ˈlom". Precedence rules in [ydk:req:song/override-scope].
+fields:
+  word:
+    type: string
+    required: true
+    constraints: "Hebrew letters only, no vowel marks, no punctuation, 1-30 characters"
+    description: "The word as written in the Hebrew line"
+  line_id:
+    type: string
+    required: false
+    nullable: true
+    default: null
+    constraints: "must name an existing line when set"
+    description: "Limits the override to one line; null applies it song-wide"
+  forms:
+    type: list
+    required: true
+    constraints: "1-4 distinct forms; each has at least one vowel per syllable and exactly one 'ˈ'"
+    description: "Allowed forms; the first is the spoken form shown to the singer"
+  prefix_syllable:
+    type: boolean
+    required: false
+    nullable: true
+    default: null
+    description: "Forces whether the first syllable is a neutral prefix syllable; null keeps the rule in ydk:req:phonology/prefix-syllable"

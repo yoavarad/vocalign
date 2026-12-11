@@ -1,0 +1,24 @@
+$schema: ydk:schema:req
+id: ydk:req:scorer/syllable-count
+description: "Hard rule 1 and the alignment search: the Hebrew syllables must fill the line's slots exactly, using only allowed bends and optional syllables. Search order and tie-breaks are (proposed)."
+type: business-rule
+priority: critical
+rule: |
+  1. Form combinations: one form per word. Try them in this order: all spoken forms first; then by fewest optional syllables dropped in total; then by word position, left to right. Stop after the preset's max_form_combinations and add a search_truncated warning if combinations remain.
+  2. For each combination, an alignment may use each bend permission or not, and places the syllables, in order, on the slots in order: a plain slot takes 1, a split slot 2, a merge_next pair 1, a pickup_drop slot 0, and a pickup_add adds 1 weak syllable before its slot (ydk:req:song/bend-kinds).
+  3. The rule passes when at least one combination has an alignment that uses every syllable and every slot. Any combination that fits passes without penalty for its optional syllables.
+  4. Among all fitting pairs of combination and alignment, the chosen one minimises, in order: words crossing a phrase boundary; stress clashes on strong slots; soft penalty (bends plus clashes on normal slots); total optional syllables dropped; then the earliest bend positions.
+  5. When no combination fits, the rule fails. count_delta is the Hebrew syllable count minus the nearest slot count reachable with allowed bends, taken from the combination with the smallest absolute difference (ties: the earlier combination in rule 1's order). Phrase and stress rules are then not evaluated.
+failure_behavior: "Line status fail; count_delta reported; never relaxed silently."
+related_components:
+  - ydk:entity:scorer/LineScore
+  - ydk:entity:scorer/SlotAssignment
+  - ydk:entity:scorer/AppliedBend
+  - ydk:req:song/bend-kinds
+  - ydk:req:phonology/optional-syllables
+acceptance_criteria:
+  - "4 plain slots and 4 Hebrew syllables: pass, no bends."
+  - "4 plain slots and 5 syllables, no bend permissions: fail with count_delta +1."
+  - "4 slots, one word with forms of 3 and 2 syllables plus a 2-syllable word: pass using the 2-syllable form of the first word, forms_used [1, 0]."
+  - "Slot 3 allows split and the line has 5 syllables: pass with one split bend and its preset penalty."
+  - "12 words each with 2 forms and max_form_combinations 256: at most 256 combinations tried and a search_truncated warning."

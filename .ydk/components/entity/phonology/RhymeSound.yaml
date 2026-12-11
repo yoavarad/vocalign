@@ -1,0 +1,29 @@
+$schema: ydk:schema:entity
+id: ydk:entity:phonology/RhymeSound
+description: "The sounds of a word that rhyme grading compares (ydk:req:scorer/rhyme-grade). Comparison uses the sound classes in that rule."
+fields:
+  tail:
+    type: string
+    required: true
+    description: "Phonemes from the stressed vowel to the end of the word"
+  onset:
+    type: string
+    required: true
+    constraints: "empty string when the stressed syllable starts with its vowel"
+    description: "Consonants of the stressed syllable before its vowel"
+  previous_vowel:
+    type: string
+    required: true
+    constraints: "empty string when the stressed syllable is the first"
+    description: "Vowel of the syllable before the stressed one"
+  open:
+    type: boolean
+    required: true
+    description: "True when the tail is only a vowel (stressed open final syllable)"
+  suffix:
+    type: enum
+    values: [im, ot, ut, ti, nu, tem, ten, it]
+    required: false
+    nullable: true
+    default: null
+    description: "Grammatical ending the word ends in, by spelling and sound; null when none (list in ydk:req:scorer/rhyme-grade)"

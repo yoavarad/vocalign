@@ -1,0 +1,22 @@
+$schema: ydk:schema:req
+id: ydk:req:song/bend-kinds
+description: "What each bend permission does to a slot, and where it may be placed. Effective strengths are (proposed)."
+type: business-rule
+priority: critical
+rule: |
+  Bend kinds, set per slot in the song model and used only where set:
+  - split: the slot takes two Hebrew syllables instead of one. Allowed only on a slot with exactly one note. The first syllable has the slot's strength; the second is weak.
+  - merge_next: this slot and the next slot together take one Hebrew syllable. Allowed only when the next slot is in the same line, does not have phrase_start, and the last note of this slot has the same pitch as the first note of the next slot. The syllable's strength is the stronger of the two slots.
+  - pickup_add: one extra weak syllable may be sung just before this slot. Allowed only on a slot with phrase_start true. The added syllable belongs to the phrase that starts at this slot.
+  - pickup_drop: the slot may be left empty. Allowed only on a weak slot with phrase_start true, or on a weak slot directly after a phrase_start slot that is also weak (proposed: a pickup is at most two weak slots at a phrase start).
+  A slot may carry several kinds; one alignment uses each permission at most once and never uses split and merge_next or split and pickup_drop on the same slot.
+  Strength order is weak < normal < strong.
+failure_behavior: "A misplaced permission is a song model problem (ydk:exception:song/SongModelInvalid). Applied bends are penalized per [ydk:req:scorer/bend-penalty]."
+related_components:
+  - ydk:entity:song/Slot
+  - ydk:entity:scorer/AppliedBend
+  - ydk:req:scorer/syllable-count
+acceptance_criteria:
+  - "merge_next on a slot whose next slot has a different pitch is rejected at load."
+  - "pickup_add on a slot without phrase_start is rejected at load."
+  - "A 4-slot line with split on slot 2 accepts a 5-syllable Hebrew line, the fifth syllable on slot 2 marked split_second and weak."

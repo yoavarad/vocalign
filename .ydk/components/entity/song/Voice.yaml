@@ -1,0 +1,16 @@
+$schema: ydk:schema:entity
+id: ydk:entity:song/Voice
+description: >-
+  Singer and addressee grammatical gender. Stored and validated in step 1; checking the Hebrew
+  against it is deferred to step 2 (see ydk:req:scorer/deferred-soft-scores).
+fields:
+  singer:
+    type: enum
+    values: [male, female, plural, no_preference]
+    required: true
+    description: "Grammatical gender of the singer"
+  addressee:
+    type: enum
+    values: [male, female, plural, no_preference]
+    required: true
+    description: "Grammatical gender of the one sung to"

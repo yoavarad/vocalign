@@ -1,0 +1,29 @@
+$schema: ydk:schema:entity
+id: ydk:entity:scorer/SlotAssignment
+description: "Where one Hebrew syllable is sung, or that a slot is left empty."
+fields:
+  slot_index:
+    type: integer
+    required: true
+    constraints: "0-based slot index in the line; for an added pickup, the slot it precedes"
+    description: "Slot position"
+  kind:
+    type: enum
+    values: [normal, split_first, split_second, merged, pickup_added, dropped]
+    required: true
+    description: "How the syllable sits on the slot; dropped means the slot is empty"
+  word_index:
+    type: integer
+    required: false
+    nullable: true
+    description: "0-based word position; null for a dropped slot"
+  syllable:
+    type: string
+    required: false
+    nullable: true
+    description: "Syllable phonemes, stress marked with 'ˈ'; null for a dropped slot"
+  strength:
+    type: enum
+    values: [strong, normal, weak]
+    required: true
+    description: "Effective strength the syllable is sung on (ydk:req:song/bend-kinds)"

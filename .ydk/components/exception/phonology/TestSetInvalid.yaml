@@ -1,0 +1,17 @@
+$schema: ydk:schema:exception
+id: ydk:exception:phonology/TestSetInvalid
+description: "The phonology test set is malformed or too small."
+exception: "TestSetInvalid(VocalignError)"
+code: TEST_SET_INVALID
+exit_code: 2
+detail_template: "${path}: ${count} problem(s) in the test set"
+payload:
+  path: "file path"
+  problems: "list of {pointer, message}"
+triggers:
+  - "Not valid JSON, or an entry breaks ydk:entity:phonology/HandCheckedLine"
+  - "Word entries do not match the line's space-separated words"
+  - "Size or mix below ydk:nfr:phonology/test-set-size"
+related:
+  - ydk:contract:phonology/AccuracyTest
+  - ydk:cli:vocalign/phonology-test

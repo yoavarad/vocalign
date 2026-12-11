@@ -1,0 +1,22 @@
+$schema: ydk:schema:req
+id: ydk:req:phonology/line-call
+description: "How the sound tool is called. Based on the step 0 measurements in docs/research/phonology.md (words change with context; newlines and attached punctuation change output)."
+type: constraint
+priority: critical
+rule: |
+  1. Normalize the line: remove Hebrew vowel and cantillation marks (U+0591-U+05BD, U+05BF, U+05C1-U+05C2, U+05C4-U+05C5, U+05C7), replace maqaf (U+05BE) with a space, collapse runs of whitespace to one space, trim.
+  2. Drop tokens that contain no Hebrew letter; they carry no syllables. Punctuation attached to a word stays.
+  3. Call the tool once per line with that line only: never with neighbouring lines, never with a newline, never with one word alone to check that word.
+  4. Split the tool output on whitespace. If the number of output tokens differs from the number of input words, every word of the line is unreadable with reason word_count_mismatch.
+  5. If a word carrying attached punctuation comes back without a stress mark, call the tool once more on the whole line with punctuation removed from those words only, and take the retry's result for those words only. Other words keep the first result.
+  6. The result for a line is always recomputed from the whole line; results for one word are never reused in another line.
+  7. The tool runs on the CPU (ydk:lib:phonology/renikud); no GPU is requested.
+failure_behavior: "Count mismatch or unreadable output marks words unreadable (ydk:req:phonology/unreadable-word); a missing tool raises [ydk:exception:phonology/PhonologyUnavailable]."
+related_components:
+  - ydk:contract:phonology/SoundTool
+  - ydk:contract:phonology/Phonology
+  - ydk:lib:phonology/renikud
+acceptance_criteria:
+  - "With a stub tool that records calls, analysing a 5-word line makes exactly one call whose text has no newline and no vowel marks."
+  - "A stub output with 4 tokens for a 5-word line marks all 5 words unreadable with word_count_mismatch."
+  - "A stub that omits stress on a word ending in '!' is called a second time with that '!' removed, and only that word takes the second result."

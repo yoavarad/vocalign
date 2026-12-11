@@ -1,0 +1,18 @@
+$schema: ydk:schema:req
+id: ydk:req:scorer/dropped-rhyme
+description: "How rhyme groups are scored and when a group counts as dropped."
+type: business-rule
+priority: high
+rule: |
+  1. Only English rhyme groups from the song model are graded; the scorer never proposes a new rhyme pattern.
+  2. A group is graded when at least two of its lines are scored. Lines whose status is unreadable are left out with a rhyme_line_unreadable warning; if fewer than two remain, the group is not graded.
+  3. Every pair of graded lines gets a grade; the group grade is the lowest pair grade.
+  4. The group penalty is the preset's rhyme_penalty for the group grade. When the grade is below min_rhyme_grade, the group is dropped: dropped is true and a dropped_rhyme warning is added. Dropping is a penalty, never a hard-rule failure.
+failure_behavior: "Penalty and warning; no failure."
+related_components:
+  - ydk:entity:scorer/RhymeGroupScore
+  - ydk:entity:scorer/Preset
+  - ydk:entity:scorer/Warning
+acceptance_criteria:
+  - "A 3-line group with pair grades rich, plain, weak has grade weak, dropped true under song feel, penalty 3."
+  - "A group with one scored line has no RhymeGroupScore."

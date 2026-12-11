@@ -1,0 +1,21 @@
+$schema: ydk:schema:req
+id: ydk:req:phonology/hand-check-protocol
+description: "How the 50-line phonology test set is made and checked, following the project's research rules."
+type: policy
+priority: critical
+rule: |
+  1. Lines are new (none from the step 0 test), invented in the style of modern lyrics, never copied from a song. The assistant drafts them; the user approves them.
+  2. Minimum mix: 10 everyday-lyric lines, 5 slang, 5 with names or loanwords, 10 with vocal shva candidates, 5 with hataf vowels, 5 with final furtive patah; at least 250 words; at least 30 words that have an optional syllable in the user's answer.
+  3. The user writes every word's allowed forms (spoken form first) before seeing any tool output for those lines.
+  4. Pronunciation follows spoken usage: the forms are how people commonly say the word, not strict normative grammar.
+  5. The test runs without pronunciation overrides, through the same line call as scoring (ydk:req:phonology/line-call).
+  6. Measures: syllables right when the spoken form has the same syllable count and vowels as the user's spoken form; stress right when the same syllable is stressed counted from the start or from the end; optional set right when the tool's set of forms equals the user's set, comparing forms by syllable count, vowels and stressed syllable; the optional measure counts only words with more than one form in either answer. Consonant or vowel differences are counted as sound errors without a bar.
+  7. The test set lives under data/ and is never committed; only counts and verdicts go to docs/research/phonology.md.
+failure_behavior: "A test set that breaks rule 2 is refused by the test command (ydk:exception:phonology/TestSetInvalid)."
+related_components:
+  - ydk:entity:phonology/HandCheckedLine
+  - ydk:entity:phonology/AccuracyReport
+  - ydk:nfr:phonology/test-set-size
+acceptance_criteria:
+  - "The test command refuses a set with fewer than 50 lines, fewer than 250 words, or fewer than 30 optional words."
+  - "On a hand-made 3-word fixture with known stub output, the three percentages match a hand count."

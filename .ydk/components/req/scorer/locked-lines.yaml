@@ -1,0 +1,18 @@
+$schema: ydk:schema:req
+id: ydk:req:scorer/locked-lines
+description: "Locked lines are scored from the song model and always reported."
+type: business-rule
+priority: high
+rule: |
+  1. A locked line's Hebrew comes from its locked_hebrew; a draft may not contain it (ydk:exception:scorer/DraftInvalid).
+  2. Locked lines are scored like any other line and take part in rhyme groups.
+  3. A hand-written locked line that breaks a hard rule gets status accepted_locked; its hard-rule results are still reported.
+  4. A candidate-locked line that breaks a hard rule gets status fail.
+failure_behavior: "No failure path beyond the draft check."
+related_components:
+  - ydk:entity:song/Line
+  - ydk:entity:scorer/LineScore
+  - ydk:exception:scorer/DraftInvalid
+acceptance_criteria:
+  - "A hand_written locked line one syllable too long is reported with syllable_count fail and status accepted_locked."
+  - "A draft naming a locked line id is refused."

@@ -1,0 +1,11 @@
+$schema: ydk:schema:req
+id: ydk:req:scorer/failure-order
+description: "A sort key so later parts can pick the least bad line: count and phrase boundaries weigh more than stress."
+type: business-rule
+priority: high
+rule: "rank_key is four numbers compared in order, lower better: absolute count_delta (1000 when the line is unreadable); number of crossing words; number of strong clashes; soft penalty."
+failure_behavior: "No failure path."
+related_components:
+  - ydk:entity:scorer/LineScore
+acceptance_criteria:
+  - "A line with count_delta -1 sorts after a line with two strong clashes."

@@ -1,0 +1,10 @@
+$schema: ydk:schema:nfr
+id: ydk:nfr:phonology/test-set-size
+description: "Minimum size of the phonology test set, so the 95% bars rest on enough words."
+category: reliability
+tags: [phonology-test]
+target: "50 lines, >= 250 words, >= 30 words with an optional syllable in the user's answer, category mix per ydk:req:phonology/hand-check-protocol"
+measurement: "Counted by ydk:cli:vocalign/phonology-test before scoring."
+test_method: "The command refuses a smaller set with ydk:exception:phonology/TestSetInvalid; unit test with an undersized fixture."
+applies_to:
+  - ydk:entity:phonology/HandCheckedLine

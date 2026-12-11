@@ -1,0 +1,21 @@
+$schema: ydk:schema:req
+id: ydk:req:song/override-scope
+description: "How pronunciation overrides are matched and which one wins."
+type: business-rule
+priority: high
+rule: |
+  1. An override matches a word when its word equals the word's normalized form exactly (vowel marks and punctuation removed, letters compared as written, final letter forms distinct).
+  2. A line-scoped override (line_id set) beats a song-wide override for the same word on that line.
+  3. A matching override always beats the sound tool: its forms are used as given, and the optional-syllable rules are not applied on top.
+  4. An override's prefix_syllable, when not null, sets whether the first syllable of every form is a prefix syllable.
+  5. An override that matches no word in any scored line produces one override_unused warning in the report; it is not an error.
+  6. Overrides are never used by the phonology accuracy test (ydk:req:phonology/hand-check-protocol).
+failure_behavior: "Duplicate overrides (same word, same scope) are a song model problem; unused overrides only warn."
+related_components:
+  - ydk:entity:song/PronunciationOverride
+  - ydk:contract:phonology/Phonology
+  - ydk:entity:scorer/Warning
+acceptance_criteria:
+  - "With a song-wide and a line-scoped override for the same word, the line-scoped forms are used on that line and the song-wide forms elsewhere."
+  - "A word with an override reports source override and exactly the override's forms."
+  - "An override for a word absent from all scored lines yields one override_unused warning."

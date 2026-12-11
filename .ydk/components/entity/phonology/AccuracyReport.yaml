@@ -1,0 +1,45 @@
+$schema: ydk:schema:entity
+id: ydk:entity:phonology/AccuracyReport
+description: "Result of one phonology accuracy test run on one tool. Holds counts and word positions, no Hebrew text, so it can be summarised in docs."
+fields:
+  tool:
+    type: enum
+    values: [renikud, phonikud]
+    required: true
+    description: "Tool tested"
+  lines:
+    type: integer
+    required: true
+    description: "Lines in the test set"
+  words:
+    type: integer
+    required: true
+    description: "Words in the test set"
+  syllables:
+    type: object
+    required: true
+    description: "right, total, percent and pass against ydk:nfr:phonology/syllable-accuracy"
+  stress:
+    type: object
+    required: true
+    description: "right, total, percent and pass against ydk:nfr:phonology/stress-accuracy"
+  optional_sets:
+    type: object
+    required: true
+    description: "right, total (words with an optional syllable in the tool's or the user's answer), percent and pass against ydk:nfr:phonology/optional-accuracy"
+  sound_errors:
+    type: integer
+    required: true
+    description: "Words whose consonants or vowels differ from the spoken form; counted, no bar"
+  unreadable:
+    type: integer
+    required: true
+    description: "Words the tool could not read; each also counts as wrong on every measure"
+  misses:
+    type: list
+    required: true
+    description: "One entry per wrong word: line id, word position, measures failed"
+  passed:
+    type: boolean
+    required: true
+    description: "True only when all three bars pass"

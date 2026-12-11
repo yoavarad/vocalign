@@ -1,0 +1,33 @@
+$schema: ydk:schema:entity
+id: ydk:entity:scorer/RhymeGroupScore
+description: "Rhyme grade of one English rhyme group in the Hebrew."
+fields:
+  section_id:
+    type: string
+    required: true
+    description: "Section of the group"
+  group:
+    type: string
+    required: true
+    description: "Rhyme group label"
+  line_ids:
+    type: list
+    required: true
+    description: "Scored lines of the group, in order"
+  pair_grades:
+    type: list
+    required: true
+    description: "Grade of every pair of scored lines in the group"
+  grade:
+    type: enum
+    values: [rich, plain, weak, none]
+    required: true
+    description: "Lowest pair grade"
+  dropped:
+    type: boolean
+    required: true
+    description: "True when grade is below the preset's min_rhyme_grade"
+  penalty:
+    type: number
+    required: true
+    description: "Preset rhyme penalty for the grade"

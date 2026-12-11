@@ -1,0 +1,27 @@
+$schema: ydk:schema:entity
+id: ydk:entity:phonology/LineSounds
+description: "Result of analysing one Hebrew line."
+fields:
+  text:
+    type: string
+    required: true
+    description: "The line as given"
+  tool:
+    type: enum
+    values: [renikud, phonikud]
+    required: true
+    description: "Sound tool used"
+  tool_output:
+    type: string
+    required: true
+    description: "Raw tool output for the line, kept for debugging"
+  words:
+    type: list
+    required: true
+    constraints: "one WordSounds per space-separated word of the normalized line, in order"
+    description: "Per-word results"
+relationships:
+  - entity: ydk:entity:phonology/WordSounds
+    type: one-to-many
+    fk: words
+    description: "Words of the line"

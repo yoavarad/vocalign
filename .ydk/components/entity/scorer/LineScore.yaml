@@ -1,0 +1,99 @@
+$schema: ydk:schema:entity
+id: ydk:entity:scorer/LineScore
+description: "Hard-rule results, chosen alignment and soft penalty of one Hebrew line."
+fields:
+  line_id:
+    type: string
+    required: true
+    description: "Song model line id"
+  section_id:
+    type: string
+    required: true
+    description: "Section of the line"
+  hebrew:
+    type: string
+    required: true
+    description: "The Hebrew text scored"
+  source:
+    type: enum
+    values: [draft, locked_candidate, locked_hand_written]
+    required: true
+    description: "Where the Hebrew came from"
+  status:
+    type: enum
+    values: [pass, fail, unreadable, accepted_locked]
+    required: true
+    description: "pass: all hard rules met; fail: a hard rule broken; unreadable: a word could not be read; accepted_locked: a hand-written locked line that breaks a hard rule"
+  syllable_count:
+    type: enum
+    values: [pass, fail, not_evaluated]
+    required: true
+    description: "ydk:req:scorer/syllable-count"
+  count_delta:
+    type: integer
+    required: false
+    nullable: true
+    description: "Hebrew syllables minus nearest reachable slot count; 0 on pass; null when unreadable"
+  phrase_boundary:
+    type: enum
+    values: [pass, fail, not_evaluated]
+    required: true
+    description: "ydk:req:scorer/phrase-boundary; not_evaluated when the count fails"
+  crossing_words:
+    type: list
+    required: true
+    description: "Word positions that cross a phrase boundary"
+  stress:
+    type: enum
+    values: [pass, fail, not_evaluated]
+    required: true
+    description: "ydk:req:scorer/stress-clash; not_evaluated when the count fails"
+  clashes:
+    type: list
+    required: true
+    description: "All stress clashes, strong and normal"
+  alignment:
+    type: list
+    required: true
+    description: "SlotAssignment list of the chosen alignment; empty when the count fails"
+  bends:
+    type: list
+    required: true
+    description: "AppliedBend list of the chosen alignment"
+  forms_used:
+    type: list
+    required: true
+    description: "Per word, the index of the form used (0 is the spoken form)"
+  soft:
+    type: map
+    required: true
+    description: "Per soft check, its penalty, or the value not_scored (ydk:req:scorer/deferred-soft-scores)"
+  soft_penalty:
+    type: number
+    required: true
+    description: "Sum of this line's soft penalties"
+  rank_key:
+    type: list
+    required: true
+    description: "Four numbers for least-bad ordering (ydk:req:scorer/failure-order); lower is better"
+  warnings:
+    type: list
+    required: true
+    description: "Line-level warnings"
+relationships:
+  - entity: ydk:entity:scorer/SlotAssignment
+    type: one-to-many
+    fk: alignment
+    description: "Syllable placement"
+  - entity: ydk:entity:scorer/AppliedBend
+    type: one-to-many
+    fk: bends
+    description: "Bends used"
+  - entity: ydk:entity:scorer/StressClash
+    type: one-to-many
+    fk: clashes
+    description: "Stress clashes"
+  - entity: ydk:entity:scorer/Warning
+    type: one-to-many
+    fk: warnings
+    description: "Line warnings"

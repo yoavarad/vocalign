@@ -1,0 +1,20 @@
+$schema: ydk:schema:req
+id: ydk:req:phonology/tool-fallback
+description: "What happens when the chosen sound tool misses the bar (user decision 2026-12-11, ADR 0006)."
+type: policy
+priority: critical
+rule: |
+  1. Run the accuracy test (ydk:cli:vocalign/phonology-test) on [ydk:lib:phonology/renikud]. If all three bars pass (syllables, stress, optional sets; ydk:nfr:phonology/syllable-accuracy, ydk:nfr:phonology/stress-accuracy, ydk:nfr:phonology/optional-accuracy), it is the tool.
+  2. If any bar fails, build the ydk:lib:phonology/phonikud adapter behind the same ydk:contract:phonology/SoundTool and run the same test, same test set, same rules, no overrides. If all three bars pass, Phonikud is the tool.
+  3. If both fail, keep the tool with more bars passed; on a tie, the higher mean of the three percentages. Step 1 continues with it, relying on pronunciation overrides, and the miss rate per measure is logged in docs/research/phonology.md.
+  4. The comparison reports an exact two-sided sign test on words where the tools differ, or states that the sample is too small.
+  5. The bars are never changed after seeing results.
+failure_behavior: "No blocking failure: step 1 always ends with one chosen tool and a logged miss rate."
+related_components:
+  - ydk:lib:phonology/renikud
+  - ydk:lib:phonology/phonikud
+  - ydk:contract:phonology/SoundTool
+  - ydk:entity:phonology/AccuracyReport
+acceptance_criteria:
+  - "docs/research/phonology.md records each tool run's three percentages and which tool was kept."
+  - "The Phonikud adapter exists only if the ReNikud run failed a bar."

@@ -1,0 +1,15 @@
+$schema: ydk:schema:contract
+id: ydk:contract:phonology/SoundTool
+description: "Seam around one grapheme-to-phoneme tool. One adapter per tool: ydk:lib:phonology/renikud (step 1), ydk:lib:phonology/phonikud (only if ydk:req:phonology/tool-fallback triggers). Tests replace it with a stub returning hand-written phoneme strings."
+methods:
+  name:
+    description: "Tool id used in reports"
+    params: {}
+    returns: {type: "enum renikud | phonikud", description: "Tool id"}
+  phonemize_line:
+    description: "Raw tool output for one normalized line; no post-processing"
+    params:
+      text: {type: "string", description: "One normalized line, no newline"}
+    returns: {type: "string", description: "Space-separated phoneme tokens with stress marks"}
+    raises:
+      - ydk:exception:phonology/PhonologyUnavailable

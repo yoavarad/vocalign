@@ -1,0 +1,19 @@
+$schema: ydk:schema:entity
+id: ydk:entity:song/Note
+description: "One sung note. Used in step 1 only to validate merge bends (same pitch); timing is kept for later steps."
+fields:
+  pitch:
+    type: integer
+    required: true
+    constraints: "MIDI note number 0-127 (proposed: integer semitones)"
+    description: "Pitch"
+  onset:
+    type: number
+    required: true
+    constraints: ">= 0, seconds from the start of the audio"
+    description: "Start time"
+  length:
+    type: number
+    required: true
+    constraints: "> 0, seconds"
+    description: "Duration"

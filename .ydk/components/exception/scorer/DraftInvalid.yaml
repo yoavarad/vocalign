@@ -1,0 +1,18 @@
+$schema: ydk:schema:exception
+id: ydk:exception:scorer/DraftInvalid
+description: "The draft file cannot be scored against the song."
+exception: "DraftInvalid(VocalignError)"
+code: DRAFT_INVALID
+exit_code: 2
+detail_template: "${path}: ${count} problem(s) in the draft"
+payload:
+  path: "file path"
+  problems: "list of {pointer, message}"
+triggers:
+  - "File is not valid JSON or format_version is not 1"
+  - "A key is not a line id of the song"
+  - "A key names a locked line (ydk:req:scorer/locked-lines)"
+  - "A value is empty, contains a newline, or contains letters other than Hebrew (vowel marks, spaces, punctuation, geresh and gershayim are allowed)"
+related:
+  - ydk:contract:song/SongModelStore
+  - ydk:cli:vocalign/score

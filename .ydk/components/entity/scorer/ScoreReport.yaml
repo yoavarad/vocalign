@@ -1,0 +1,55 @@
+$schema: ydk:schema:entity
+id: ydk:entity:scorer/ScoreReport
+description: "Output of scoring one draft against one song model, written as JSON."
+fields:
+  format_version:
+    type: integer
+    required: true
+    constraints: "equals 1"
+    description: "Report format version"
+  song_title:
+    type: string
+    required: true
+    description: "Title from the song model"
+  preset:
+    type: string
+    required: true
+    description: "Preset name used"
+  tool:
+    type: enum
+    values: [renikud, phonikud]
+    required: true
+    description: "Sound tool used"
+  lines:
+    type: list
+    required: true
+    description: "One LineScore per scored line, in song order"
+  rhyme_groups:
+    type: list
+    required: true
+    description: "One RhymeGroupScore per rhyme group with at least two scored lines"
+  soft_penalty_total:
+    type: number
+    required: true
+    description: "Sum of line soft penalties and rhyme group penalties"
+  counts:
+    type: object
+    required: true
+    description: "Number of scored lines per status (pass, fail, unreadable, accepted_locked)"
+  warnings:
+    type: list
+    required: true
+    description: "Song-level warnings, e.g. unused overrides"
+relationships:
+  - entity: ydk:entity:scorer/LineScore
+    type: one-to-many
+    fk: lines
+    description: "Per-line results"
+  - entity: ydk:entity:scorer/RhymeGroupScore
+    type: one-to-many
+    fk: rhyme_groups
+    description: "Per-group rhyme results"
+  - entity: ydk:entity:scorer/Warning
+    type: one-to-many
+    fk: warnings
+    description: "Song-level warnings"

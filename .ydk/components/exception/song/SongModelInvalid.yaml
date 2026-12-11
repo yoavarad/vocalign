@@ -1,0 +1,16 @@
+$schema: ydk:schema:exception
+id: ydk:exception:song/SongModelInvalid
+description: "The song model file breaks [ydk:req:song/model-validity]."
+exception: "SongModelInvalid(VocalignError)"
+code: SONG_MODEL_INVALID
+exit_code: 2
+detail_template: "${path}: ${count} problem(s) in the song model"
+payload:
+  path: "file path"
+  problems: "list of {pointer: JSON pointer, message: one sentence}, all problems found"
+triggers:
+  - "File is not valid JSON"
+  - "Any rule of ydk:req:song/model-validity is broken"
+related:
+  - ydk:contract:song/SongModelStore
+  - ydk:cli:vocalign/score

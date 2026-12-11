@@ -1,0 +1,12 @@
+$schema: ydk:schema:test
+id: ydk:test:phonology/renikud.integration
+description: "The real ReNikud adapter on invented generic lines. Marked with the pytest marker renikud; skipped with a stated reason when the model is not installed; never run in CI."
+level: integration
+target: ydk:lib:phonology/renikud
+cases:
+  - {name: known_word, description: "Measured output reproduces", given: "The word for 'peace' alone", when: "phonemize_line", then: "Output equals the step 0 measurement ʃalˈom"}
+  - {name: context_effect, description: "Context changes a word", given: "'peace' followed by 'world'", when: "analyze_line", then: "Output matches the step 0 measurement; documents why overrides exist"}
+  - {name: cpu_only, description: "No GPU use", given: "Adapter created", when: "inspect the session's execution providers", then: "Only the CPU provider"}
+  - {name: latency, description: "ydk:nfr:phonology/cpu-latency", given: "10 invented lines", when: "analyze each line once after a warm-up call", then: "Mean <= 0.15 s"}
+stubs: []
+never_mock: ["ydk:lib:phonology/renikud", "onnxruntime"]

@@ -1,0 +1,24 @@
+$schema: ydk:schema:lib
+id: ydk:lib:phonology/phonikud
+description: "Phonikud, the fallback sound tool. Built only if ReNikud fails a bar of the 50-line test (ydk:req:phonology/tool-fallback). Facts from docs/research/phonology.md."
+package: "phonikud 0.4.1 and phonikud-onnx 1.0.6 with onnxruntime 1.32.0 (CPU build)"
+model:
+  name: "Phonikud/phonikud-onnx phonikud-1.0.int8.onnx plus the tokenizer of dicta-il/dictabert-large-char-menaked"
+  revision: "b806189 (model), 4dfc20b (tokenizer)"
+  size: "307.8 MB plus 18 KB"
+  license: "CC BY 4.0 (README); model page tagged MIT; tokenizer license not checked"
+runtime: "CPU, in-process; about 0.6 s per line in step 0"
+calls:
+  phonemize_line:
+    call: "the package's phonemize function on one line of text"
+    input: "same as ydk:lib:phonology/renikud"
+    output: "phoneme string with stress marks, words separated by spaces"
+    description: "Adapted by ydk:contract:phonology/SoundTool; the same rules apply on top"
+known_behaviour:
+  - "Breaks some slang words and prefers literary forms (step 0 failures)."
+  - "Its vocal-shva marks are not used, so both tools are judged by the same rules."
+failure_modes:
+  package_missing: "raise ydk:exception:phonology/PhonologyUnavailable"
+  model_missing: "raise ydk:exception:phonology/PhonologyUnavailable"
+  runtime_error: "raise ydk:exception:phonology/PhonologyUnavailable"
+setup: "Only if triggered: install the pinned packages, download the pinned files once, set VOCALIGN_PHONIKUD_MODEL (proposed)."

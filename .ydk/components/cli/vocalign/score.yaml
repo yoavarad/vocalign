@@ -1,0 +1,29 @@
+$schema: ydk:schema:cli
+id: ydk:cli:vocalign/score
+description: "Score a hand-written (step 1) or translator-written (later) draft against a song model and write the score report."
+command: "vocalign score"
+arguments:
+  SONG: {type: "path", description: "Song model JSON (ydk:entity:song/Song)"}
+  DRAFT: {type: "path", description: "Draft JSON (ydk:entity:scorer/Draft)"}
+options:
+  "--preset": {type: "string", default: "song-feel", description: "Preset id"}
+  "--out": {type: "path", default: "none (stdout)", description: "Write the report JSON here instead of stdout; parent folder must exist; overwrites"}
+  "--debug": {type: "flag", default: false, description: "Print the traceback on unexpected errors"}
+output:
+  stdout: "ydk:entity:scorer/ScoreReport as UTF-8 JSON, 2-space indent, Hebrew unescaped, when --out is not given; nothing otherwise"
+  stderr: "One summary line: counts per line status, rhyme groups dropped, total soft penalty; error lines per ydk:crosscut:cli/conventions"
+  files: "The report at --out when given"
+exit_codes:
+  0: "Report written, whatever the line results"
+  1: "Unexpected internal error"
+  2: "Invalid input (song model, draft, preset, unreadable file, bad arguments)"
+  3: "Sound tool unavailable"
+raises:
+  - ydk:exception:cli/InputFileUnreadable
+  - ydk:exception:song/SongModelInvalid
+  - ydk:exception:scorer/DraftInvalid
+  - ydk:exception:scorer/PresetInvalid
+  - ydk:exception:phonology/PhonologyUnavailable
+calls:
+  - ydk:contract:song/SongModelStore
+  - ydk:contract:scorer/Scorer

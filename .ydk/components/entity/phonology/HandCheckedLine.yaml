@@ -1,0 +1,25 @@
+$schema: ydk:schema:entity
+id: ydk:entity:phonology/HandCheckedLine
+description: >-
+  One line of the phonology test set with the user's own forms, written before any tool output is seen
+  (ydk:req:phonology/hand-check-protocol). Stored in a test set file under data/, never committed. Layout is (proposed).
+fields:
+  id:
+    type: string
+    required: true
+    constraints: "unique in the test set"
+    description: "Line identifier"
+  category:
+    type: enum
+    values: [everyday, slang, names, vocal_shva, hataf, furtive_patah]
+    required: true
+    description: "What the line was written to test; used to check the mix in ydk:req:phonology/hand-check-protocol"
+  text:
+    type: string
+    required: true
+    description: "Unvowelled Hebrew line as a translator would write it"
+  words:
+    type: list
+    required: true
+    constraints: "one entry per space-separated word, in order; each entry has the written word and 1-4 forms in override notation, spoken form first"
+    description: "The user's allowed forms per word"

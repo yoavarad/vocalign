@@ -1,0 +1,28 @@
+$schema: ydk:schema:entity
+id: ydk:entity:softscore/StoryCheck
+description: "The story floor check of one section's Hebrew (ydk:req:softscore/story-floor)."
+fields:
+  back_translation:
+    type: string
+    required: true
+    description: "The resident model's English rendering of the section's Hebrew, greedy, one line per Hebrew line"
+  contradiction:
+    type: number
+    required: true
+    constraints: "0-1, rounded to 4 places"
+    description: "Larger of the two directions' contradiction probabilities from ydk:lib:softscore/nli-model"
+  similarity:
+    type: number
+    required: true
+    constraints: "-1 to 1, rounded to 4 places"
+    description: "Cosine similarity from ydk:lib:softscore/embedding-model"
+  suspect:
+    type: enum
+    values: [none, reversed, lost, reversed_and_lost]
+    required: true
+    description: "reversed: contradiction at or above the preset limit; lost: similarity below the preset floor"
+  penalty:
+    type: number
+    required: true
+    constraints: ">= 0, rounded to 4 places"
+    description: "The section's story penalty, before it is shared among the section's lines"

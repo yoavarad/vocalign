@@ -1,0 +1,25 @@
+$schema: ydk:schema:req
+id: ydk:req:softscore/story-floor
+description: "The story floor per section: back-translation, then contradiction and similarity on the CPU (ADR 0011 decision 3). Penalised and flagged, never rejected."
+type: business-rule
+priority: critical
+rule: |
+  1. Story is judged per section, on the section's Hebrew lines in order (locked lines included), never per line.
+  2. The resident model back-translates the Hebrew to English at temperature 0, one English line per Hebrew line.
+  3. The English premise is the section's English lines joined by spaces. contradiction is the larger of the NLI model's contradiction probabilities with the premise first and with the back-translation first. similarity is the cosine of the two embeddings.
+  4. suspect is reversed when contradiction >= preset story_contradiction_limit, lost when similarity < preset story_similarity_floor, both when both hold, else none.
+  5. penalty = story_weight x (1 - max(similarity, 0)), plus story_floor_penalty when suspect is not none, rounded to 4 places.
+  6. In a LineScore the story value is the section penalty divided by the number of the section's lines in the report, so the report total counts it once.
+  7. A suspect section is never rejected: its lines still pass or fail only by the hard rules; the flag and the back-translation are shown in the run log and the stderr summary.
+  8. Each draft gets its own story check during ranking; the picked section gets one more, which is the one logged and reported.
+failure_behavior: "A story model failure raises ydk:exception:softscore/StoryModelUnavailable and stops the run."
+related_components:
+  - ydk:contract:softscore/SoftScorer
+  - ydk:entity:softscore/StoryCheck
+  - ydk:lib:softscore/nli-model
+  - ydk:lib:softscore/embedding-model
+  - ydk:entity:scorer/Preset
+acceptance_criteria:
+  - "Stub models with contradiction 0.7 and similarity 0.8, weights 4 and 20, limit 0.5, floor 0.5 give suspect reversed and penalty 20.8."
+  - "Contradiction 0.1 and similarity 0.3 give suspect lost and penalty 22.8."
+  - "A 4-line section with penalty 2.0 gives each of its 4 reported lines a story value of 0.5."

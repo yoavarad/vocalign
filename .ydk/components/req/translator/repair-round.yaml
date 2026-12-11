@@ -1,0 +1,21 @@
+$schema: ydk:schema:req
+id: ydk:req:translator/repair-round
+description: "One repair round for lines with no passing candidate (ADR 0011 decision 5)."
+type: business-rule
+priority: high
+rule: |
+  1. After all drafts are scored, each non-locked line with no passing draft line enters the repair round once.
+  2. The repair note holds the line's 3 best candidates by rank key (fewer if fewer exist) and, for each, the scorer's reasons as short sentences.
+  3. The translator is asked to rewrite that line only, one attempt per call, at most 10 attempts; the round for the line stops at the first attempt that passes.
+  4. Each repair line is scored with the shared scorer and naturalness; its story value is the story share of the draft of the repair note's best candidate (0 when the note is empty), so its rank key compares with draft candidates.
+  5. A line with no candidate at all (every draft unusable) is repaired with an empty failing list.
+  6. There is no second round.
+failure_behavior: "A line still without a passing candidate is delivered by (ydk:req:translator/flagged-delivery)."
+related_components:
+  - ydk:contract:translator/Translator
+  - ydk:entity:translator/RepairNote
+  - ydk:entity:translator/LineOutcome
+acceptance_criteria:
+  - "A stub translator whose 4th repair attempt passes makes exactly 4 attempts and marks the line rescued."
+  - "A stub that never passes makes 10 attempts and marks the line not_rescued."
+  - "A line with a passing draft line makes no attempt."

@@ -7,11 +7,12 @@ specification: |
   - Files: read and written as UTF-8; JSON written with 2-space indent and non-ASCII unescaped so Hebrew stays readable.
   - Results go to stdout or --out; human summaries and errors go to stderr; nothing else is printed.
   - Errors: every error is a subclass of one base error class; the command prints "error: CODE: message" on stderr, then one indented line per problem (pointer: message), and exits with the error's exit code. Unexpected errors print "error: INTERNAL: <message>" and exit 1; the traceback is printed only with --debug.
-  - Exit codes: 0 success, 1 internal error, 2 invalid input, 3 sound tool unavailable.
-  - Privacy: no network use at run time (ydk:nfr:system/offline); commands write only to --out; reports contain the Hebrew lines, so reports for real songs go under data/ and are never committed.
-  - Determinism: the same inputs, preset and tool give byte-identical reports (no timestamps in reports).
-applies_to: "ydk:cli:vocalign/score, ydk:cli:vocalign/phonology-test and all later commands"
+  - Exit codes: 0 success, 1 internal error, 2 invalid input, 3 sound tool unavailable, 4 language or story model unavailable (step 2 addition).
+  - Privacy: no network use at run time (ydk:nfr:system/offline); commands write only to --out, or to --out-dir for translate (step 2 addition); reports contain the Hebrew lines, so reports for real songs go under data/ and are never committed.
+  - Determinism: the same inputs, preset and tool give byte-identical reports (no timestamps in reports). Step 2 addition: model-based values are rounded to 4 places and repeat on the same machine with the same seed; run logs hold timings and a run id, so they are not byte-identical.
+applies_to: "ydk:cli:vocalign/score, ydk:cli:vocalign/phonology-test, ydk:cli:vocalign/translate and all later commands"
 related:
   - ydk:cli:vocalign/score
   - ydk:cli:vocalign/phonology-test
   - ydk:nfr:system/offline
+  - ydk:cli:vocalign/translate

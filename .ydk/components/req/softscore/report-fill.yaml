@@ -1,0 +1,24 @@
+$schema: ydk:schema:req
+id: ydk:req:softscore/report-fill
+description: "Filling the reserved soft-score places changes nothing in the score report's layout (amends the use of ydk:req:scorer/deferred-soft-scores)."
+type: constraint
+priority: critical
+rule: |
+  1. The scorer's score_line and score_draft take an optional soft scorer. Without one, the output is exactly the step 1 output.
+  2. With one, only the values of the story and naturalness keys change, from not_scored to a number; mood, voice and register stay not_scored.
+  3. No field, key, warning code or enum value is added to ydk:entity:scorer/ScoreReport, ydk:entity:scorer/LineScore or ydk:entity:scorer/Warning; key order is unchanged.
+  4. soft_penalty, the rank key's fourth number and soft_penalty_total include the two new values like any scored value.
+  5. score_line fills naturalness only; score_draft also fills story for every section with at least one draft line, and leaves story not_scored in other sections.
+  6. Back-translations and story flags are not in the score report; they are in the run log.
+  7. The score command stays rules-only in step 2 and never loads a model.
+failure_behavior: "No failure path."
+related_components:
+  - ydk:contract:scorer/Scorer
+  - ydk:contract:softscore/SoftScorer
+  - ydk:entity:scorer/LineScore
+  - ydk:entity:scorer/ScoreReport
+  - ydk:req:scorer/deferred-soft-scores
+acceptance_criteria:
+  - "The step 1 end-to-end expected report is unchanged byte for byte."
+  - "With a stub soft scorer, every LineScore has the same seven keys in the same order, story and naturalness numeric, three not_scored."
+  - "The JSON keys of a report with soft scores equal those of one without, at every level."

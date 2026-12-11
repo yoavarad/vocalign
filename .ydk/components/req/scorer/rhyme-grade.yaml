@@ -3,7 +3,7 @@ id: ydk:req:scorer/rhyme-grade
 description: >-
   How two line endings are graded, by sound. Implements the rhyme grade defined in CONTEXT.md. The sound classes,
   the suffix list and the reading of "match reaching further back" are (proposed). Part-of-speech pairing for rich
-  rhymes needs a tagger and is deferred to step 2.
+  rhymes needs a tagger and is deferred to step 3 (step 2 amendment, ADR 0011; was step 2).
 type: business-rule
 priority: critical
 rule: |

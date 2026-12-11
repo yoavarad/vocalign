@@ -1,0 +1,41 @@
+$schema: ydk:schema:cli
+id: ydk:cli:vocalign/translate
+description: "Translate chosen sections of a hand-written song model with a registered translator, the shared scorer, the soft scores and the picker; write the picked draft, its score report, the run log and a ratings template."
+command: "vocalign translate"
+arguments:
+  SONG: {type: "path", description: "Song model JSON (ydk:entity:song/Song)"}
+options:
+  "--section": {type: "string, repeatable", default: "required, at least one", description: "Section id to translate"}
+  "--out-dir": {type: "path", default: "required", description: "New or empty folder for the four output files; real songs belong under data/"}
+  "--drafts": {type: "integer", default: 40, description: "Whole-section drafts per section, 1-400 (ydk:req:translator/effort)"}
+  "--seed": {type: "integer", default: 0, description: "Base seed"}
+  "--preset": {type: "string", default: "song-feel", description: "Preset id"}
+  "--translator": {type: "string", default: "local-5a", description: "Registered translator name (ydk:req:translator/pluggable)"}
+  "--rater": {type: "string", default: "empty", description: "Nickname written into the ratings template"}
+  "--debug": {type: "flag", default: false, description: "Print the traceback on unexpected errors"}
+output:
+  stdout: "nothing"
+  stderr: "One progress line per section phase (drafts, scoring, repair, picking, final), then per section: pass share with its counts, lines rescued of lines tried, flagged lines with reasons, and for a suspect story its kind and the back-translation; error lines per ydk:crosscut:cli/conventions"
+  files: "In --out-dir: draft.json (ydk:entity:scorer/Draft of the delivered lines, scorable with vocalign score), report.json (ydk:entity:scorer/ScoreReport of that draft with story and naturalness filled), run-log.json (ydk:entity:translator/RunLog), ratings.json (ydk:entity:ratings/Ratings template). Written only after every section is done; nothing is written on an error."
+exit_codes:
+  0: "All outputs written, whatever was flagged"
+  1: "Unexpected internal error"
+  2: "Invalid input (song model, preset, section, output folder, bad arguments)"
+  3: "Sound tool unavailable"
+  4: "Language model or story model unavailable"
+raises:
+  - ydk:exception:cli/InputFileUnreadable
+  - ydk:exception:song/SongModelInvalid
+  - ydk:exception:scorer/PresetInvalid
+  - ydk:exception:translator/SectionInvalid
+  - ydk:exception:cli/OutputDirNotEmpty
+  - ydk:exception:phonology/PhonologyUnavailable
+  - ydk:exception:models/ModelUnavailable
+  - ydk:exception:softscore/StoryModelUnavailable
+calls:
+  - ydk:contract:song/SongModelStore
+  - ydk:contract:models/LocalModel
+  - ydk:contract:softscore/SoftScorer
+  - ydk:contract:translator/SectionPipeline
+  - ydk:contract:scorer/Scorer
+  - ydk:contract:ratings/RatingsStore

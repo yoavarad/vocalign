@@ -1,0 +1,21 @@
+$schema: ydk:schema:exception
+id: ydk:exception:models/ModelUnavailable
+description: "The resident language model cannot be loaded or fails during a call. No retry and no CPU fallback: output is deterministic and the CPU is too slow."
+exception: "ModelUnavailable(VocalignError)"
+code: MODEL_UNAVAILABLE
+exit_code: 4
+detail_template: "language model unavailable: ${reason}. ${hint}"
+payload:
+  reason: "package missing, model file missing or wrong size, library path wrong, out of GPU memory, or runtime error"
+  hint: "the setup step from ydk:lib:models/llama-cpp"
+  free_mib: "free GPU memory when the reason is out of memory, else null"
+triggers:
+  - "llama-cpp-python import fails"
+  - "VOCALIGN_LLM_MODEL unset, file absent or size different from the pinned one"
+  - "LLAMA_CPP_LIB_PATH unset or loading its libraries fails"
+  - "Model or context allocation fails on the GPU"
+  - "llama.cpp raises during generate or token_logprobs"
+related:
+  - ydk:lib:models/llama-cpp
+  - ydk:contract:models/LocalModel
+  - ydk:cli:vocalign/translate

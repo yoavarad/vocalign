@@ -1,0 +1,16 @@
+$schema: ydk:schema:entity
+id: ydk:entity:translator/DraftBatch
+description: "What write_drafts returns: the usable whole-section drafts and why the others were dropped (ydk:req:translator/draft-output)."
+fields:
+  drafts:
+    type: list
+    required: true
+    description: "Usable drafts in order; each is a ydk:entity:scorer/Draft holding every non-locked line of the section, tagged with its draft index and seed"
+  requested:
+    type: integer
+    required: true
+    description: "Drafts asked for"
+  unusable:
+    type: map
+    required: true
+    description: "Count per reason: wrong_line_count, latin_letters, empty_line, cut_off; a draft is counted once, under its first reason"

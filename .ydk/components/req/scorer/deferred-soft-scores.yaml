@@ -5,9 +5,11 @@ type: constraint
 priority: high
 rule: |
   Each LineScore's soft map has exactly these keys: bends and stress (penalties from this step), and story, naturalness, mood, voice, register, each with the value not_scored. Rhyme penalties are reported per group. The total soft penalty sums only scored values. Step 2 replaces not_scored values without changing the other keys.
+  Step 2 addition (ADR 0011): with a soft scorer given, story and naturalness hold numbers and mood, voice, register stay not_scored, per ydk:req:softscore/report-fill; without one, this rule holds unchanged.
 failure_behavior: "No failure path."
 related_components:
   - ydk:entity:scorer/LineScore
   - ydk:entity:song/Voice
+  - ydk:req:softscore/report-fill
 acceptance_criteria:
-  - "Every LineScore in a report has the seven keys, five of them not_scored."
+  - "Every LineScore in a report has the seven keys, five of them not_scored (without a soft scorer; with one, three, per ydk:req:softscore/report-fill)."

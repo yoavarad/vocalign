@@ -1,0 +1,12 @@
+$schema: ydk:schema:test
+id: ydk:test:translator/practice-verse.e2e
+description: "The step 2 checkpoint run: all real models on one practice-song verse whose song model the user wrote by hand under data/. Opt-in via the pytest marker practice; reads the song path from VOCALIGN_PRACTICE_SONG; never run in CI; writes only under data/."
+level: e2e
+target: ydk:cli:vocalign/translate
+cases:
+  - {name: run, description: "The verse translates with defaults", given: "The practice verse song model", when: "vocalign translate --section <verse> --out-dir data/runs/<run>", then: "Exit 0; run log with pass_share and its counts"}
+  - {name: time, description: "ydk:nfr:translator/verse-time", given: "The same run", when: "read RunLog seconds", then: "Recorded against 600 s"}
+  - {name: memory, description: "ydk:nfr:models/gpu-memory", given: "nvidia-smi sampling during the run", when: "read the peak", then: "Recorded against 5300 MiB"}
+  - {name: decision, description: "ydk:req:translator/decision-point", given: "The user's filled ratings file", when: "summarize", then: "Pass or fail recorded with pass_share in docs/research/, numbers only"}
+stubs: []
+never_mock: ["everything"]

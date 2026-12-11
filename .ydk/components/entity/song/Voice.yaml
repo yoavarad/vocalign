@@ -2,7 +2,7 @@ $schema: ydk:schema:entity
 id: ydk:entity:song/Voice
 description: >-
   Singer and addressee grammatical gender. Stored and validated in step 1; checking the Hebrew
-  against it is deferred to step 2 (see ydk:req:scorer/deferred-soft-scores).
+  against it is deferred to step 3 (step 2 amendment, ADR 0011; was step 2) (see ydk:req:scorer/deferred-soft-scores).
 fields:
   singer:
     type: enum

@@ -1,0 +1,26 @@
+$schema: ydk:schema:entity
+id: ydk:entity:models/ModelSettings
+description: "Where the local models are and how the language model is loaded. Read from environment variables at the start of a run, never from the song file (proposed)."
+fields:
+  llm_path:
+    type: path
+    required: true
+    description: "GGUF file of ydk:lib:models/llama-cpp, from VOCALIGN_LLM_MODEL"
+  llama_lib_path:
+    type: path
+    required: true
+    description: "llama.cpp b12387 library folder, from LLAMA_CPP_LIB_PATH"
+  context_tokens:
+    type: integer
+    required: true
+    default: 2048
+    constraints: "512-4096"
+    description: "Context size (proposed)"
+  nli_path:
+    type: path
+    required: true
+    description: "ydk:lib:softscore/nli-model file, from VOCALIGN_NLI_MODEL (proposed)"
+  embed_path:
+    type: path
+    required: true
+    description: "ydk:lib:softscore/embedding-model file, from VOCALIGN_EMBED_MODEL (proposed)"

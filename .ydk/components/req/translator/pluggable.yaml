@@ -1,0 +1,17 @@
+$schema: ydk:schema:req
+id: ydk:req:translator/pluggable
+description: "A second translator replaces the first without any change to the scorer, soft scorer, picker, song model or ratings (ADR 0001, design 'done' criteria)."
+type: constraint
+priority: critical
+rule: |
+  1. Translators implement only ydk:contract:translator/Translator and are chosen by registry name with --translator.
+  2. The scorer, soft scorer, picker and pipeline never import a translator module, and translators never import the scorer, soft scorer or picker.
+  3. Every translator's drafts go through the same scoring, ranking, repair, picking and logging in (ydk:contract:translator/SectionPipeline).
+failure_behavior: "An unknown --translator name is a usage error, exit 2, listing the registered names."
+related_components:
+  - ydk:contract:translator/Translator
+  - ydk:contract:translator/SectionPipeline
+  - ydk:contract:scorer/Scorer
+acceptance_criteria:
+  - "A dummy translator defined only in the tests runs through run_section and gives a SectionLog, with no change to vocalign.scorer, vocalign.softscore or vocalign.picker."
+  - "An import check fails the tests if vocalign.scorer, vocalign.softscore or vocalign.picker imports vocalign.translator."

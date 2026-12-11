@@ -1,0 +1,34 @@
+$schema: ydk:schema:contract
+id: ydk:contract:softscore/SoftScorer
+description: >-
+  Model-based soft scores of step 2: story floor and naturalness only (ADR 0011). Injected into the step 1 scorer, which
+  calls it and writes its penalties into the reserved story and naturalness places of each LineScore
+  (ydk:req:softscore/report-fill). Knows no translator. Depends on ydk:contract:models/LocalModel and the two story
+  models. Module vocalign.softscore (proposed).
+methods:
+  naturalness:
+    description: "Mean per-token log-probability of a Hebrew line under the resident model, and its penalty (ydk:req:softscore/naturalness)"
+    params:
+      hebrew: {type: "string", description: "One Hebrew line"}
+      preset: {type: "ydk:entity:scorer/Preset", description: "naturalness_weight"}
+    returns: {type: "map", description: "mean_logprob (float, rounded to 4 places) and penalty (float >= 0, rounded to 4 places)"}
+    raises:
+      - ydk:exception:models/ModelUnavailable
+  story:
+    description: "Back-translate a section's Hebrew, compare it with the English, and give the section's story penalty and whether it is suspect (ydk:req:softscore/story-floor)"
+    params:
+      english_lines: {type: "list of string", description: "The section's English lines in order, locked lines included"}
+      hebrew_lines: {type: "list of string", description: "The section's Hebrew lines in the same order; a line with no Hebrew is left out of both lists"}
+      preset: {type: "ydk:entity:scorer/Preset", description: "Story weights and limits"}
+    returns: {type: "ydk:entity:softscore/StoryCheck", description: "Back-translation, contradiction, similarity, suspect flag, penalty"}
+    raises:
+      - ydk:exception:models/ModelUnavailable
+      - ydk:exception:softscore/StoryModelUnavailable
+  load:
+    description: "Load the two CPU story models; the language model is passed in already loaded"
+    params:
+      model: {type: "ydk:contract:models/LocalModel", description: "Resident language model"}
+      settings: {type: "ydk:entity:models/ModelSettings", description: "Story model file paths"}
+    returns: {type: "SoftScorer", description: "Ready soft scorer"}
+    raises:
+      - ydk:exception:softscore/StoryModelUnavailable

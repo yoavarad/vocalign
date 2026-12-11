@@ -47,7 +47,9 @@ Overrides are how the user fixes what the tool reads wrongly: slang, names, homo
 
 ## Drafts
 
-A draft [ydk:entity:scorer/Draft] is a separate small file that maps line ids to Hebrew text. In step 1 the user writes it; from step 2 translators write it. Lines left out are not scored, and locked lines may not appear in it. A draft with no lines is valid: only the song's locked lines are scored.
+A draft [ydk:entity:scorer/Draft] is a separate small file that maps line ids to Hebrew text. In step 1 the user writes it; from step 2 translators write it.
+
+**Step 2 addition.** The song model format does not change in step 2. A translator reads a section through a request built from the song model [ydk:req:translator/section-request]; the translate command writes the delivered lines as a draft in this same format, so the score command can re-score it. The practice verse's song model is still written by hand under data/. Lines left out are not scored, and locked lines may not appear in it. A draft with no lines is valid: only the song's locked lines are scored.
 
 ## Loading and validation
 

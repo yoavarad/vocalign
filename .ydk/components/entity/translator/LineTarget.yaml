@@ -1,0 +1,38 @@
+$schema: ydk:schema:entity
+id: ydk:entity:translator/LineTarget
+description: "One target line in a SectionRequest: what the Hebrew must fit, in translator terms."
+fields:
+  line_id:
+    type: string
+    required: true
+    description: "Song model line id"
+  english:
+    type: string
+    required: true
+    description: "English as printed"
+  syllables:
+    type: integer
+    required: true
+    description: "Number of slots"
+  syllables_min:
+    type: integer
+    required: true
+    description: "Fewest Hebrew syllables the line's bend permissions allow"
+  syllables_max:
+    type: integer
+    required: true
+    description: "Most Hebrew syllables the line's bend permissions allow"
+  rhyme_group:
+    type: string
+    required: false
+    nullable: true
+    description: "Rhyme group label, or null"
+  kept_text:
+    type: list
+    required: true
+    description: "Hebrew-letter spellings of the line's kept text, which the Hebrew must contain"
+  locked_hebrew:
+    type: string
+    required: false
+    nullable: true
+    description: "The locked Hebrew when the line is locked; the translator must not write this line"

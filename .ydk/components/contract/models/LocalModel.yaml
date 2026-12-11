@@ -1,0 +1,30 @@
+$schema: ydk:schema:contract
+id: ydk:contract:models/LocalModel
+description: "The resident local language model, loaded once per run and shared by the local translator 5a and the soft scorer (ADR 0011). Only the adapter behind this seam imports llama-cpp-python. Module vocalign.models (proposed)."
+methods:
+  load:
+    description: "Load the model on the GPU from the configured file; called once per run before any other method"
+    params:
+      settings: {type: "ydk:entity:models/ModelSettings", description: "File, context size, library path"}
+    returns: {type: "LocalModel", description: "A loaded model"}
+    raises:
+      - ydk:exception:models/ModelUnavailable
+  generate:
+    description: "Write text from a prompt with the given sampling settings and seed. The same prompt, settings and seed give the same text on the same machine."
+    params:
+      prompt: {type: "string", description: "Full prompt in the model's instruct format"}
+      sampling: {type: "ydk:entity:models/Sampling", description: "Temperature, top_p, top_k, min_p, max_tokens, seed"}
+    returns: {type: "string", description: "Generated text, without the prompt"}
+    raises:
+      - ydk:exception:models/ModelUnavailable
+  token_logprobs:
+    description: "Natural-log probability of each token of a text given the tokens before it, in one forward pass, no sampling"
+    params:
+      text: {type: "string", description: "One Hebrew line, no newline"}
+    returns: {type: "list of float", description: "One value per token after the beginning-of-text token; never empty for non-empty text"}
+    raises:
+      - ydk:exception:models/ModelUnavailable
+  describe:
+    description: "Model id, revision, file size and runtime version, for the run log"
+    params: {}
+    returns: {type: "map", description: "model, revision, bytes, runtime"}

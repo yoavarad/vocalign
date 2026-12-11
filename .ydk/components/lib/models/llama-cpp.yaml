@@ -1,0 +1,34 @@
+$schema: ydk:schema:lib
+id: ydk:lib:models/llama-cpp
+description: "The one resident local language model of step 2 (ADR 0011): DictaLM 2.0 7B Instruct, 4-bit, on llama-cpp-python with CUDA. Chosen in step 0; facts from docs/research/models.md (measured 2026-12-08)."
+package: "llama-cpp-python 0.3.37, CUDA 13.0 Windows wheel (MIT), with nvidia-cublas 13.10.0.20, nvidia-cuda-nvrtc 13.5.37 and nvidia-cuda-runtime 13.5.37 for the CUDA DLLs; in a separate uv dependency group, translator (proposed)"
+model:
+  name: "dicta-il/dictalm2.0-instruct-GGUF, file dictalm2.0-instruct.Q4_K_M.gguf"
+  revision: "9ed3346a1440643825287abf86e28800005ec9b3"
+  size: "4,374,991,808 bytes; SHA-256 must match the Hub's"
+  license: "Apache 2.0 (card tag; license text not read)"
+runtime: "GPU, all 33 layers offloaded; loaded once per run and kept resident for generation, back-translation and naturalness; context 2048 tokens (proposed); llama.cpp b12387 CPU and CUDA libraries loaded through LLAMA_CPP_LIB_PATH because the wheel's own CPU library crashes on this CPU (no AVX-512)"
+calls:
+  generate:
+    call: "Llama.create_completion with the model's instruct prompt format, a seed, temperature, top_p, top_k, min_p, max_tokens and stop strings"
+    input: "one prompt string of at most 1536 tokens (proposed)"
+    output: "generated text and its stop reason"
+    description: "Used by ydk:contract:models/LocalModel generate; candidate drafts at temperature 0.8, top_p 0.95, top_k 40, min_p 0.05 (the step 0 spike's settings, proposed); back-translation at temperature 0"
+  token_logprobs:
+    call: "tokenize the text, evaluate it in one forward pass with all logits kept, and read the log-probability of each token given the ones before it"
+    input: "one Hebrew line, no newline, preceded only by the beginning-of-text token"
+    output: "one natural-log probability per token after the first"
+    description: "Used by ydk:contract:models/LocalModel token_logprobs for naturalness"
+known_behaviour:
+  - "About 29 tokens per second when decoding, 4463 MiB peak GPU memory with a 1024-token context (verified, step 0)."
+  - "With a fixed seed, the same prompt gave the same text twice on this machine (verified, step 0, 100 lines); not guaranteed on other hardware or drivers."
+  - "Told a syllable count, it hits it exactly on about 6% of lines and averages 3 syllables over (verified, step 0, ReNikud count)."
+  - "Sometimes writes commentary, slashed gender forms or more than one line (2 of 100 lines in step 0)."
+  - "Windows may move GPU memory to system RAM without nvidia-smi showing it; a sharp slowdown near 6141 MiB is the warning sign (unverified)."
+failure_modes:
+  package_missing: "import fails: raise ydk:exception:models/ModelUnavailable naming the dependency group to install"
+  model_missing: "model file path unset or file absent or wrong size: raise ydk:exception:models/ModelUnavailable with the setup step"
+  library_crash: "LLAMA_CPP_LIB_PATH unset or wrong on this CPU, illegal instruction at load: raise ydk:exception:models/ModelUnavailable naming the variable (only catchable when the load fails with an error rather than killing the process)"
+  out_of_memory: "context or model allocation fails on the GPU: raise ydk:exception:models/ModelUnavailable with the measured free memory; no CPU fallback"
+  runtime_error: "llama.cpp raises during a call: raise ydk:exception:models/ModelUnavailable; no retry"
+setup: "uv sync --group translator; download the pinned GGUF revision once into a model folder outside the repository; set VOCALIGN_LLM_MODEL to the file and LLAMA_CPP_LIB_PATH to the extracted llama.cpp b12387 release folder (both proposed; commands in docs/research/models.md). No network is used after setup."

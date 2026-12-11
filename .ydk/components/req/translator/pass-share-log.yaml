@@ -1,0 +1,19 @@
+$schema: ydk:schema:req
+id: ydk:req:translator/pass-share-log
+description: "The share of candidates that pass the hard rules, counted one fixed way, for the decision point's 5% rule."
+type: business-rule
+priority: critical
+rule: |
+  1. A candidate line is one line of one usable draft for a non-locked line; duplicates count every time.
+  2. It passes when its LineScore status is pass (all three hard rules), with no soft score involved.
+  3. pass_share = passing lines / candidate lines, per section and for the run. Repair lines are not counted in it.
+  4. Distinct-text counts and unusable drafts are logged beside it, so the share can be recomputed another way.
+  5. The repair round's rescue count (lines rescued / lines tried) is logged separately.
+failure_behavior: "No failure path; zero candidate lines gives pass_share 0 and the count 0."
+related_components:
+  - ydk:entity:translator/SectionLog
+  - ydk:entity:translator/RunLog
+  - ydk:entity:scorer/LineScore
+acceptance_criteria:
+  - "Stub drafts with 40 candidate lines, 3 passing, log pass_share 0.075."
+  - "Repair lines change repair_rescued but not pass_share."

@@ -1,0 +1,14 @@
+$schema: ydk:schema:exception
+id: ydk:exception:cli/OutputDirNotEmpty
+description: "The output folder already holds files. The translate command never overwrites, so a filled ratings file cannot be lost."
+exception: "OutputDirNotEmpty(VocalignError)"
+code: OUTPUT_DIR_NOT_EMPTY
+exit_code: 2
+detail_template: "${path} is not empty; choose a new folder"
+payload:
+  path: "folder path"
+triggers:
+  - "--out-dir exists and contains any entry"
+  - "--out-dir cannot be created (parent missing or permission denied), reported with the same code and the OS reason"
+related:
+  - ydk:cli:vocalign/translate

@@ -2,7 +2,8 @@ $schema: ydk:schema:entity
 id: ydk:entity:scorer/Preset
 description: >-
   Named soft-score weights. Step 1 ships one preset, "song feel" (file id song-feel). All numbers are (proposed)
-  and may be tuned at step 2 against ratings. Weights for model-based scores are added in step 2.
+  and may be tuned at step 2 against ratings. Step 2 addition (ADR 0011): weights and limits for story and naturalness,
+  all (proposed), to be tuned against ratings.
 fields:
   name:
     type: string
@@ -40,3 +41,33 @@ fields:
     default: 256
     constraints: "1-4096"
     description: "Most combinations of word forms tried per line (ydk:req:scorer/syllable-count)"
+  story_weight:
+    type: number
+    required: true
+    default: 4
+    constraints: ">= 0"
+    description: "Step 2 addition (proposed): story penalty per unit of (1 - similarity) (ydk:req:softscore/story-floor)"
+  story_floor_penalty:
+    type: number
+    required: true
+    default: 20
+    constraints: ">= 0"
+    description: "Step 2 addition (proposed): extra penalty for a suspect section, heavy so a lost or reversed story ranks below any intact one"
+  story_contradiction_limit:
+    type: number
+    required: true
+    default: 0.5
+    constraints: "0-1"
+    description: "Step 2 addition (proposed placeholder): contradiction at or above this marks the story reversed; final value set by ydk:req:softscore/story-model-selection before measuring"
+  story_similarity_floor:
+    type: number
+    required: true
+    default: 0.5
+    constraints: "-1 to 1"
+    description: "Step 2 addition (proposed placeholder): similarity below this marks the story lost; final value set by ydk:req:softscore/story-model-selection before measuring"
+  naturalness_weight:
+    type: number
+    required: true
+    default: 1
+    constraints: ">= 0"
+    description: "Step 2 addition (proposed): naturalness penalty per nat of negative mean token log-probability (ydk:req:softscore/naturalness)"

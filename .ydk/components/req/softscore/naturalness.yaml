@@ -1,0 +1,20 @@
+$schema: ydk:schema:req
+id: ydk:req:softscore/naturalness
+description: "Naturalness of a Hebrew line as the resident model's mean per-token log-probability (ADR 0011 decision 2)."
+type: business-rule
+priority: high
+rule: |
+  1. The line's vowel marks are removed and it is scored alone, after only the beginning-of-text token, in one forward pass, with no sampling.
+  2. mean_logprob is the mean of the natural-log probabilities of its tokens.
+  3. penalty = preset naturalness_weight x (minus mean_logprob), rounded to 4 places; it is the line's naturalness value in the LineScore soft map.
+  4. Every line scored with a soft scorer gets it: draft lines, repair lines and locked lines.
+  5. Known limit, recorded and not corrected in step 2: the same model writes and grades, so it may favour its own phrasing; the decision-point record compares the penalty with the user's unnatural marks.
+failure_behavior: "A model failure raises ydk:exception:models/ModelUnavailable and stops the run."
+related_components:
+  - ydk:contract:softscore/SoftScorer
+  - ydk:contract:models/LocalModel
+  - ydk:entity:scorer/Preset
+  - ydk:entity:scorer/LineScore
+acceptance_criteria:
+  - "A stub model returning log-probabilities -1, -2, -3 gives mean_logprob -2.0 and, with weight 1, penalty 2.0."
+  - "Vowel marks in the input do not change the result."

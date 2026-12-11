@@ -1,0 +1,20 @@
+$schema: ydk:schema:req
+id: ydk:req:translator/draft-output
+description: "What the local translator 5a writes and when an output is unusable."
+type: validation
+priority: high
+rule: |
+  1. One draft is one generate call. The prompt (Hebrew instruction, proposed) gives the section's English lines numbered, each line's syllable target, its rhyme group letter, its kept text, the locked lines as fixed and not to be written, the voice and the register, and asks for one numbered Hebrew line per non-locked line and nothing else.
+  2. The output is cut at the first blank line after the last expected number; numbers and surrounding punctuation are stripped; vowel marks are removed.
+  3. A draft is unusable, and counted under the first reason that applies, when: it has more or fewer numbered lines than requested (wrong_line_count); a line holds Latin letters (latin_letters); a line is empty after stripping (empty_line); generation hit max_tokens (cut_off).
+  4. An unusable draft gives no candidates; it is never repaired by guessing.
+  5. A repair output is usable when its first line is non-empty Hebrew without Latin letters; otherwise the attempt yields nothing.
+failure_behavior: "No error: unusable outputs are dropped and counted in the run log."
+related_components:
+  - ydk:contract:translator/Translator
+  - ydk:entity:translator/DraftBatch
+  - ydk:contract:models/LocalModel
+acceptance_criteria:
+  - "A stub output with 7 numbered lines for an 8-line request is counted as wrong_line_count."
+  - "A stub output with an English word in line 3 is counted as latin_letters."
+  - "Two drafts with the same seed and a deterministic stub give the same text."

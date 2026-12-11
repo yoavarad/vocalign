@@ -1,0 +1,23 @@
+$schema: ydk:schema:lib
+id: ydk:lib:softscore/embedding-model
+description: "(proposed, NOT yet chosen or verified) English sentence-embedding model that gives the meaning similarity of a back-translation to the English section. Chosen by the research task in (ydk:req:softscore/story-model-selection)."
+package: "(proposed) onnxruntime CPU build plus the tokenizers package; no torch at run time"
+model:
+  name: "(proposed candidate, unverified) sentence-transformers/all-MiniLM-L6-v2 exported to ONNX; the research task may pick another"
+  revision: "pinned by the research task"
+  size: "to be measured; limit in ydk:req:softscore/story-model-selection"
+  license: "to be read by the research task; must allow personal and research use"
+runtime: "CPU only, in-process, loaded once per run; deterministic"
+calls:
+  embed:
+    call: "one inference per text, mean pooling, unit length"
+    input: "one English text: the section's English lines joined by spaces, or the back-translation"
+    output: "one vector"
+    description: "Used by ydk:contract:softscore/SoftScorer story; similarity is the cosine of the two vectors"
+known_behaviour:
+  - "Similarity alone misses negation (design part 3); that is why the contradiction model runs too."
+failure_modes:
+  package_missing: "import fails: raise ydk:exception:softscore/StoryModelUnavailable"
+  model_missing: "model file path unset or absent: raise ydk:exception:softscore/StoryModelUnavailable with the setup step"
+  runtime_error: "onnxruntime raises: raise ydk:exception:softscore/StoryModelUnavailable; no retry"
+setup: "Set by the research task. Proposed: download the pinned ONNX file once into the model folder and set VOCALIGN_EMBED_MODEL to it."

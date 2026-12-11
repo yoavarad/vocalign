@@ -1,0 +1,18 @@
+$schema: ydk:schema:nfr
+id: ydk:nfr:translator/verse-time
+description: >-
+  Time to translate one 8-line verse with the defaults (40 drafts), model loading included. Limit: at most 10 min wall time
+  on the project laptop. This is an estimate to be verified at the first real run, from step 0's 29 tokens per second:
+  40 drafts of about 100 tokens (about 140 s), 40 back-translations of about 100 tokens (about 140 s), prompt processing
+  for 80 prompts of about 500 tokens (unmeasured), naturalness forward passes for about 320 lines, scoring about 320 lines
+  (at most 100 ms each), the story models on the CPU, and repairs of up to 10 short lines per failing line (about 15 s
+  per line). If the run exceeds the limit, the measured time is recorded and the default is revisited with the user;
+  the limit is not changed after seeing the result.
+category: performance
+target: 600
+unit: s
+measurement: "RunLog seconds of the practice-verse run, with the per-phase seconds of its SectionLog."
+test_method: "ydk:test:translator/practice-verse.e2e records it; one run, so the figure is indicative."
+applies_to:
+  - ydk:cli:vocalign/translate
+  - ydk:contract:translator/SectionPipeline

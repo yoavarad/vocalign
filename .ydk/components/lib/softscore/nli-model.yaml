@@ -1,0 +1,23 @@
+$schema: ydk:schema:lib
+id: ydk:lib:softscore/nli-model
+description: "(proposed, NOT yet chosen or verified) English natural-language-inference model that gives the probability that a back-translation contradicts the English section. Chosen by the research task in ydk:req:softscore/story-model-selection before any step 2 measurement."
+package: "(proposed) onnxruntime CPU build (already in the stack) plus the tokenizers package; no torch at run time"
+model:
+  name: "(proposed candidate, unverified) cross-encoder/nli-deberta-v3-small exported to ONNX; the research task may pick another"
+  revision: "pinned by the research task"
+  size: "to be measured; limit in ydk:req:softscore/story-model-selection"
+  license: "to be read by the research task; must allow personal and research use"
+runtime: "CPU only, in-process, loaded once per run, beside the language model on the GPU; deterministic"
+calls:
+  contradiction:
+    call: "one inference on a premise and hypothesis pair"
+    input: "premise: the section's English lines joined by spaces; hypothesis: the back-translation"
+    output: "probabilities for contradiction, neutral and entailment, summing to 1"
+    description: "Used by ydk:contract:softscore/SoftScorer story; run in both directions, the larger contradiction probability is kept (proposed)"
+known_behaviour:
+  - "Untested on this project. Behaviour on short, poetic lyric lines is unknown."
+failure_modes:
+  package_missing: "import fails: raise ydk:exception:softscore/StoryModelUnavailable"
+  model_missing: "model file path unset or absent: raise ydk:exception:softscore/StoryModelUnavailable with the setup step"
+  runtime_error: "onnxruntime raises: raise ydk:exception:softscore/StoryModelUnavailable; no retry"
+setup: "Set by the research task. Proposed: download the pinned ONNX file once into the model folder and set VOCALIGN_NLI_MODEL to it."

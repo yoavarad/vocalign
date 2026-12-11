@@ -1,0 +1,34 @@
+$schema: ydk:schema:contract
+id: ydk:contract:translator/SectionPipeline
+description: >-
+  The shared run around any translator, for one section: build the request, have the translator write drafts, score every
+  draft with the shared scorer and soft scorer, rank candidates per line, run the repair round, pick, and score the
+  picked section once more. Translator-independent; it is what makes design part 4's "ranked candidates per line, each
+  tagged with its draft" true for every translator. Module vocalign.translate (proposed).
+methods:
+  build_request:
+    description: "Turn a song model section into a SectionRequest (ydk:req:translator/section-request)"
+    params:
+      song: {type: "ydk:entity:song/Song", description: "Song model"}
+      section_id: {type: "string", description: "Section to translate"}
+      preset: {type: "ydk:entity:scorer/Preset", description: "Preset; its name goes into the request"}
+    returns: {type: "ydk:entity:translator/SectionRequest", description: "Request"}
+    raises:
+      - ydk:exception:translator/SectionInvalid
+  run_section:
+    description: "Drafts, scoring, ranking, repair, picking and the final section score for one section"
+    params:
+      song: {type: "ydk:entity:song/Song", description: "Song model"}
+      section_id: {type: "string", description: "Section to translate"}
+      translator: {type: "ydk:contract:translator/Translator", description: "Any registered translator"}
+      scorer: {type: "ydk:contract:scorer/Scorer", description: "The shared step 1 scorer"}
+      soft: {type: "ydk:contract:softscore/SoftScorer", description: "Story and naturalness"}
+      picker: {type: "ydk:contract:picker/Picker", description: "Ranking and rhyme-aware picking"}
+      phonology: {type: "ydk:contract:phonology/Phonology", description: "Line analyser"}
+      preset: {type: "ydk:entity:scorer/Preset", description: "Weights"}
+      effort: {type: "ydk:entity:translator/Effort", description: "Drafts, repair attempts, seed"}
+    returns: {type: "ydk:entity:translator/SectionLog", description: "Picked Hebrew per line, flags, pass share, repair outcomes, story check, timings"}
+    raises:
+      - ydk:exception:models/ModelUnavailable
+      - ydk:exception:softscore/StoryModelUnavailable
+      - ydk:exception:phonology/PhonologyUnavailable

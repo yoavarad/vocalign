@@ -1,0 +1,35 @@
+$schema: ydk:schema:entity
+id: ydk:entity:models/Sampling
+description: "Sampling settings for one generate call. Defaults are the step 0 spike's (proposed)."
+fields:
+  temperature:
+    type: number
+    required: true
+    default: 0.8
+    constraints: "0-2; 0 means greedy"
+    description: "0.8 for drafts and repairs, 0 for back-translation"
+  top_p:
+    type: number
+    required: true
+    default: 0.95
+    description: "Nucleus limit"
+  top_k:
+    type: integer
+    required: true
+    default: 40
+    description: "Top-k limit"
+  min_p:
+    type: number
+    required: true
+    default: 0.05
+    description: "Min-p limit"
+  max_tokens:
+    type: integer
+    required: true
+    constraints: "1-1024"
+    description: "48 per line written (proposed)"
+  seed:
+    type: integer
+    required: true
+    constraints: ">= 0"
+    description: "Random seed"

@@ -1,0 +1,14 @@
+$schema: ydk:schema:test
+id: ydk:test:picker/picking.unit
+description: "Ranking and rhyme-aware picking on hand-made candidates with fixed rhyme sounds."
+level: unit
+target: ydk:contract:picker/Picker
+cases:
+  - {name: rank_dedupe, description: "ydk:req:picker/top-candidates acceptance criteria", given: "Seven candidates, two identical texts", when: "rank", then: "5 distinct kept in order"}
+  - {name: passing_only, description: "Only passing options when any pass", given: "Kept list with 2 passing", when: "pick", then: "Choice among those 2"}
+  - {name: least_bad, description: "No passing candidate", given: "Only failing candidates", when: "pick", then: "Lowest rank key chosen"}
+  - {name: rhyme_first, description: "ydk:req:picker/rhyme-combination acceptance criteria", given: "Options rhyming weak and rich", when: "pick", then: "As listed"}
+  - {name: locked_anchor, description: "Locked line anchors its group", given: "Group with one locked line", when: "pick", then: "Other line's option that rhymes best with the locked Hebrew"}
+  - {name: deterministic, description: "Same input, same pick", given: "625-combination group", when: "pick twice", then: "Same result"}
+stubs: ["ydk:contract:phonology/Phonology (fixed RhymeSound per text)"]
+never_mock: ["ydk:contract:scorer/Scorer grade_rhyme"]

@@ -6,7 +6,9 @@ Part of the step 1 spec; overview in [step1-overview.md](step1-overview.md).
 
 The scorer [ydk:contract:scorer/Scorer] answers, for Hebrew lines and their song model, whether each line fits the melody and how much it costs in feel. Every translator shares it (ADR 0001), so it takes only a song model, Hebrew text and a preset, and knows nothing about who wrote the Hebrew.
 
-In step 1 the scorer is rules-only (ADR 0005): the three hard rules, the rhyme grade, dropped rhymes and bend penalties. Story, naturalness and mood need language models, and voice and register checks need Hebrew grammar the rules cannot read from unvowelled text; all five come in step 2. Their places already exist in every line result, marked not scored [ydk:req:scorer/deferred-soft-scores], so step 2 fills them without changing the report's layout.
+In step 1 the scorer is rules-only (ADR 0005): the three hard rules, the rhyme grade, dropped rhymes and bend penalties. Story, naturalness and mood need language models, and voice and register checks need Hebrew grammar the rules cannot read from unvowelled text; all five were planned for step 2. **Step 2 amendment:** step 2 fills story and naturalness; voice and register move to step 3 and mood to a later step. Their places already exist in every line result, marked not scored [ydk:req:scorer/deferred-soft-scores], so step 2 fills them without changing the report's layout.
+
+**Step 2 addition** (ADR 0011). Step 2 fills two of the five places, story and naturalness; mood, voice and register stay not scored until later steps. The scorer takes an optional soft scorer [ydk:contract:softscore/SoftScorer] and stays independent of any translator. Without one, its output is exactly as described here. With one, only the values of the story and naturalness keys change, from not scored to a number; no field, key, warning kind or enum value is added [ydk:req:softscore/report-fill]. Naturalness is filled per line; story is judged per section and each of the section's lines carries an equal share, so the report total counts it once. The rules are in [translator.md](translator.md).
 
 ## Scoring a line
 
@@ -24,7 +26,7 @@ The scorer asks phonology for the line's word forms, then searches for the best 
 
 **Locked lines** [ydk:req:scorer/locked-lines]. Their Hebrew comes from the song file. They are scored and rhymed like other lines. A hand-written locked line that breaks a hard rule is reported as accepted, with its failures shown; a locked candidate that breaks one fails.
 
-**Kept text** [ydk:req:scorer/kept-text]. If the line does not contain its kept text, a warning says so. Whether kept text sits on its own slots is checked from step 2.
+**Kept text** [ydk:req:scorer/kept-text]. If the line does not contain its kept text, a warning says so. Whether kept text sits on its own slots is checked from step 3 (**Step 2 amendment**; was step 2).
 
 **Unreadable lines.** A line with a word phonology could not read is reported as unreadable, with no hard-rule verdict and a warning naming the word [ydk:req:phonology/unreadable-word].
 
@@ -43,7 +45,7 @@ When no candidate passes, a later part delivers the least bad one and flags it. 
 - **weak**: only a shared grammatical ending, such as the plural *-im* or the past *-nu*, matches;
 - **none**: anything else.
 
-Rich rhymes that pair different parts of speech need a tagger and are recognised from step 2.
+Rich rhymes that pair different parts of speech need a tagger and are recognised from step 3 (**Step 2 amendment**; was step 2).
 
 **Groups** [ydk:req:scorer/dropped-rhyme]. The scorer grades only the English rhyme groups of the song model and never invents a pattern. A group with at least two scored lines gets a grade for every pair of lines, and its grade is the lowest pair. A group with fewer than two scored lines, after leaving out lines absent from the draft and unreadable lines, gets no grade, no penalty and no group result. Below the preset's minimum, the group is dropped: it costs the preset's penalty and gets a warning, but no line fails because of it. Unreadable lines are left out of their group with a warning. Each group's result is a [ydk:entity:scorer/RhymeGroupScore].
 
@@ -59,7 +61,9 @@ Soft-score weights live in a named preset [ydk:entity:scorer/Preset]. Step 1 shi
 | Stress clash on a normal slot | 2 |
 | Most word-form combinations tried per line | 256 |
 
-Lower total penalty is better. Step 2 adds weights for the model-based scores and tunes these numbers against ratings. New trade-off options later are new presets. An unknown preset name stops the run with [ydk:exception:scorer/PresetInvalid].
+Lower total penalty is better. Step 2 adds weights for the model-based scores and tunes these numbers against ratings.
+
+**Step 2 addition.** The preset gains a story weight, a story floor penalty, a contradiction limit, a similarity floor and a naturalness weight, all **(proposed)**; values and reasons are in [translator.md](translator.md). The numbers above are unchanged in step 2. New trade-off options later are new presets. An unknown preset name stops the run with [ydk:exception:scorer/PresetInvalid].
 
 ## The report
 

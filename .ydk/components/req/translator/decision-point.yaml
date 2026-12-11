@@ -1,0 +1,21 @@
+$schema: ydk:schema:req
+id: ydk:req:translator/decision-point
+description: "How step 2 ends (design build order, step 2). Bars fixed here before any measurement."
+type: policy
+priority: critical
+rule: |
+  1. The user writes the song model of one practice-song verse by hand, under data/, and runs the translate command on it with the defaults.
+  2. The user sings the delivered verse over the original or unaccompanied and fills the ratings file.
+  3. Pass: lines comfortably singable without edits (not marked hard_to_sing and sung exactly as delivered) are at least ceil(0.75 x lines), which is 6 of 8, and would_play_to_friends is true.
+  4. On a fail with run pass_share below 0.05: build 5b (step 3) and sing again before blaming the model.
+  5. On a fail again, or a fail with pass_share at or above 0.05: the cloud translator (approach 1) may be used for personal use; 5b continues as research only.
+  6. The pass share, the decision numbers and the comparison of naturalness with the ratings' unnatural marks are written to docs/research/ with measurements only, no lyrics, and the sample size stated.
+failure_behavior: "Not a program error: the outcome is recorded and decides step 3's direction."
+related_components:
+  - ydk:contract:ratings/RatingsStore
+  - ydk:entity:ratings/Ratings
+  - ydk:entity:translator/RunLog
+  - ydk:test:translator/practice-verse.e2e
+acceptance_criteria:
+  - "summarize on a fixture rating with 6 of 8 unedited lines not hard_to_sing and would_play true returns passes true; with 5 of 8, false."
+  - "A line sung with different Hebrew than delivered does not count as singable without edits."

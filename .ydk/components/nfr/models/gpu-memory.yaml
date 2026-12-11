@@ -1,0 +1,15 @@
+$schema: ydk:schema:nfr
+id: ydk:nfr:models/gpu-memory
+description: >-
+  GPU memory budget on the 6141 MiB RTX 4050 Laptop. Only the one resident language model uses the GPU; the sound tool and
+  the story models run on the CPU. Step 0 measured 4463 MiB peak with a 1024-token context; the 2048-token context adds
+  about 130 MiB of cache (estimate). Limit: peak whole-GPU memory.used at most 5300 MiB during a translate run (proposed),
+  leaving about 800 MiB for the desktop.
+category: scalability
+target: 5300
+unit: MiB
+measurement: "Peak of nvidia-smi memory.used sampled every 100 ms during the run, other GPU programs closed, as in docs/research/models.md."
+test_method: "ydk:test:models/llama-cpp.integration measures it on a short run; ydk:test:translator/practice-verse.e2e records it on the real verse."
+applies_to:
+  - ydk:lib:models/llama-cpp
+  - ydk:contract:models/LocalModel

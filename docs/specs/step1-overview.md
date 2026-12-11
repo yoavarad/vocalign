@@ -47,9 +47,9 @@ Step 1 is done when all of these hold:
 
 **DEFERRED (with the step that owns it)**
 
-- Model-based soft scores (story and back-translation, naturalness, mood) and voice and register checks: step 2, with their preset weights.
-- Part-of-speech pairing for rich rhymes: step 2, needs a tagger.
-- Checking that kept text lands on its own slots: step 2, with the translator.
+- Model-based soft scores (story and back-translation, naturalness, mood) and voice and register checks: step 2, with their preset weights. **Step 2 amendment** (ADR 0011): step 2 builds story and naturalness only; voice and register move to step 3, mood to a later step.
+- Part-of-speech pairing for rich rhymes: step 3 (**Step 2 amendment**; was step 2), needs a tagger.
+- Checking that kept text lands on its own slots: step 3 (**Step 2 amendment**; was step 2).
 - Shared rhyme preferences across repeated sections: step 3, with the assembler.
 - A separate Stage 01 pass for each later part before it is built.
 

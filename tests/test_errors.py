@@ -26,20 +26,31 @@ def test_exit_codes() -> None:
     )
 
 
-def test_vocalign_error_renders_code_then_one_line_per_problem() -> None:
-    err = VocalignError("SOME_CODE", ["/a: first problem", "/b: second problem"], 2)
-    assert (
-        err.render() == "error: SOME_CODE\n  /a: first problem\n  /b: second problem\n"
+def test_vocalign_error_renders_code_message_then_one_line_per_problem() -> None:
+    err = VocalignError(
+        "SOME_CODE",
+        "the file has 2 problems",
+        ["/a: first problem", "/b: second problem"],
+        2,
     )
+    assert err.render() == (
+        "error: SOME_CODE: the file has 2 problems\n"
+        "  /a: first problem\n"
+        "  /b: second problem\n"
+    )
+
+
+def test_vocalign_error_without_problems_renders_one_line() -> None:
+    err = VocalignError("SOME_CODE", "something is wrong", [], 2)
+    assert err.render() == "error: SOME_CODE: something is wrong\n"
 
 
 def test_input_file_unreadable_format_and_exit_code() -> None:
     err = InputFileUnreadable("song.json", "not found")
     assert err.code == "INPUT_FILE_UNREADABLE"
     assert err.exit_code == 2
-    assert (
-        err.render()
-        == "error: INPUT_FILE_UNREADABLE\n  cannot read song.json: not found\n"
+    assert err.render() == (
+        "error: INPUT_FILE_UNREADABLE: cannot read song.json: not found\n"
     )
 
 
@@ -48,8 +59,8 @@ def test_output_file_unwritable_format_and_exit_code() -> None:
     assert err.code == "OUTPUT_FILE_UNWRITABLE"
     assert err.exit_code == 2
     assert err.render() == (
-        "error: OUTPUT_FILE_UNWRITABLE\n"
-        "  cannot write out/report.json: parent folder missing\n"
+        "error: OUTPUT_FILE_UNWRITABLE: "
+        "cannot write out/report.json: parent folder missing\n"
     )
 
 
@@ -59,9 +70,8 @@ def test_report_error_prints_vocalign_error_and_returns_its_exit_code() -> None:
         InputFileUnreadable("song.json", "not UTF-8"), debug=False, stderr=stderr
     )
     assert code == 2
-    assert (
-        stderr.getvalue()
-        == "error: INPUT_FILE_UNREADABLE\n  cannot read song.json: not UTF-8\n"
+    assert stderr.getvalue() == (
+        "error: INPUT_FILE_UNREADABLE: cannot read song.json: not UTF-8\n"
     )
 
 
@@ -69,7 +79,7 @@ def test_report_error_maps_unexpected_exception_to_exit_1_without_traceback() ->
     stderr = io.StringIO()
     code = report_error(RuntimeError("boom"), debug=False, stderr=stderr)
     assert code == 1
-    assert stderr.getvalue() == "error: INTERNAL\n  boom\n"
+    assert stderr.getvalue() == "error: INTERNAL: boom\n"
 
 
 def test_report_error_prints_traceback_only_with_debug() -> None:
@@ -80,7 +90,7 @@ def test_report_error_prints_traceback_only_with_debug() -> None:
         code = report_error(exc, debug=True, stderr=stderr)
     assert code == 1
     assert "Traceback" in stderr.getvalue()
-    assert stderr.getvalue().endswith("error: INTERNAL\n  boom\n")
+    assert stderr.getvalue().endswith("error: INTERNAL: boom\n")
 
 
 def test_read_text_returns_utf8_content(tmp_path: Path) -> None:
@@ -93,7 +103,7 @@ def test_read_text_missing_file(tmp_path: Path) -> None:
     path = tmp_path / "missing.json"
     with pytest.raises(InputFileUnreadable) as info:
         read_text(path)
-    assert info.value.problems == [f"cannot read {path}: not found"]
+    assert info.value.message == f"cannot read {path}: not found"
 
 
 def test_read_text_not_utf8(tmp_path: Path) -> None:
@@ -101,7 +111,7 @@ def test_read_text_not_utf8(tmp_path: Path) -> None:
     path.write_bytes(b"caf\xe9\n")
     with pytest.raises(InputFileUnreadable) as info:
         read_text(path)
-    assert info.value.problems == [f"cannot read {path}: not UTF-8"]
+    assert info.value.message == f"cannot read {path}: not UTF-8"
 
 
 def test_write_text_writes_utf8_with_lf(tmp_path: Path) -> None:
@@ -121,4 +131,4 @@ def test_write_text_missing_folder(tmp_path: Path) -> None:
     path = tmp_path / "no-such-folder" / "report.json"
     with pytest.raises(OutputFileUnwritable) as info:
         write_text(path, "x")
-    assert info.value.problems == [f"cannot write {path}: parent folder missing"]
+    assert info.value.message == f"cannot write {path}: parent folder missing"

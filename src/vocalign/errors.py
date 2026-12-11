@@ -14,17 +14,23 @@ EXIT_TOOL_UNAVAILABLE = 3
 
 
 class VocalignError(Exception):
-    """Base of every expected error: a code, one or more problems and an exit code."""
+    """Base of every expected error: a code, a message, problems and an exit code.
 
-    def __init__(self, code: str, problems: list[str], exit_code: int) -> None:
-        super().__init__(code, problems)
+    Each problem is one "pointer: message" string.
+    """
+
+    def __init__(
+        self, code: str, message: str, problems: list[str], exit_code: int
+    ) -> None:
+        super().__init__(code, message, problems)
         self.code = code
+        self.message = message
         self.problems = problems
         self.exit_code = exit_code
 
     def render(self) -> str:
-        """Return the stderr text: the code line, then one indented line per problem."""
-        return f"error: {self.code}\n" + "".join(
+        """Return the stderr text: "error: CODE: message", then one line per problem."""
+        return f"error: {self.code}: {self.message}\n" + "".join(
             f"  {problem}\n" for problem in self.problems
         )
 
@@ -35,7 +41,8 @@ class InputFileUnreadable(VocalignError):
     def __init__(self, path: str | Path, reason: str) -> None:
         super().__init__(
             "INPUT_FILE_UNREADABLE",
-            [f"cannot read {path}: {reason}"],
+            f"cannot read {path}: {reason}",
+            [],
             EXIT_INVALID_INPUT,
         )
         self.path = path
@@ -48,7 +55,8 @@ class OutputFileUnwritable(VocalignError):
     def __init__(self, path: str | Path, reason: str) -> None:
         super().__init__(
             "OUTPUT_FILE_UNWRITABLE",
-            [f"cannot write {path}: {reason}"],
+            f"cannot write {path}: {reason}",
+            [],
             EXIT_INVALID_INPUT,
         )
         self.path = path
@@ -62,7 +70,7 @@ def report_error(exc: Exception, debug: bool, stderr: TextIO) -> int:
         return exc.exit_code
     if debug:
         stderr.write("".join(traceback.format_exception(exc)))
-    stderr.write(VocalignError("INTERNAL", [str(exc)], EXIT_INTERNAL).render())
+    stderr.write(VocalignError("INTERNAL", str(exc), [], EXIT_INTERNAL).render())
     return EXIT_INTERNAL
 
 

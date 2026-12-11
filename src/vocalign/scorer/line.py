@@ -6,18 +6,27 @@ ydk:req:phonology/unreadable-word. Report assembly and warnings come later (#51)
 this module records the facts they need on LineAnalysis.
 """
 
+import re
 from collections.abc import Sequence
 from typing import Literal, NamedTuple, Protocol
 
 from pydantic import BaseModel, ConfigDict
 
 from vocalign.phonology import LineSounds, RhymeSound
+from vocalign.phonology.normalize import strip_punctuation
 from vocalign.scorer.alignment import AppliedBend, SlotAssignment
 from vocalign.scorer.forms import enumerate_form_combinations
 from vocalign.scorer.preset import Preset
 from vocalign.scorer.rules import StressClash, check_line
 from vocalign.scorer.warning import ScoreWarning
-from vocalign.song import Draft, Line, PronunciationOverride, Song
+from vocalign.song import (
+    Draft,
+    DraftInvalid,
+    Line,
+    Problem,
+    PronunciationOverride,
+    Song,
+)
 
 RuleResult = Literal["pass", "fail", "not_evaluated"]
 NotScored = Literal["not_scored"]
@@ -26,6 +35,7 @@ Source = Literal["draft", "locked_candidate", "locked_hand_written"]
 
 UNREADABLE_RANK = 1000
 DEFERRED = ("story", "naturalness", "mood", "voice", "register")
+_JOINERS = re.compile("[-־]")
 _SOURCE: dict[str, Source] = {
     "none": "draft",
     "candidate": "locked_candidate",
@@ -89,7 +99,13 @@ def analyse_line(
     sounds = phonology.analyze_line(hebrew, song.pronunciation_overrides, line_id)
     words = sounds.words
     source = _SOURCE[line.lock]
-    missing = _missing_kept_text(line, [w.normalized for w in words])
+    pieces = [
+        strip_punctuation(piece)
+        for w in words
+        for piece in _JOINERS.split(w.written)
+        if strip_punctuation(piece)
+    ]
+    missing = _missing_kept_text(line, pieces)
     unreadable = tuple((i, w.written) for i, w in enumerate(words) if not w.readable)
     if unreadable:
         score = LineScore(
@@ -161,13 +177,25 @@ def score_line(
 def analyse_draft(
     song: Song, draft: Draft, preset: Preset, phonology: LinePhonology
 ) -> list[LineAnalysis]:
-    """Analyse every draft line and every locked line once, in song order."""
+    """Analyse every draft line and every locked line once, in song order.
+
+    A draft naming a locked line raises DraftInvalid before any line is analysed.
+    """
+    locked = [
+        Problem(
+            f"/lines/{line.id}",
+            f"line '{line.id}' is locked; its Hebrew comes from the song model.",
+        )
+        for section in song.sections
+        for line in section.lines
+        if line.lock != "none" and line.id in draft.lines
+    ]
+    if locked:
+        raise DraftInvalid("draft", locked)
     analyses: list[LineAnalysis] = []
     for section in song.sections:
         for line in section.lines:
             if line.lock != "none" and line.locked_hebrew is not None:
-                if line.id in draft.lines:
-                    raise ValueError(f"draft names locked line '{line.id}'")
                 hebrew = line.locked_hebrew
             elif line.id in draft.lines:
                 hebrew = draft.lines[line.id]

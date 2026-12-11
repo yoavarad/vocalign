@@ -11,6 +11,7 @@ from collections.abc import Sequence
 
 import pytest
 
+from vocalign.errors import EXIT_INVALID_INPUT
 from vocalign.phonology import LineSounds, RhymeSound, Syllable, WordForm, WordSounds
 from vocalign.scorer import (
     LineScore,
@@ -19,7 +20,16 @@ from vocalign.scorer import (
     load_preset,
     score_line,
 )
-from vocalign.song import Draft, Line, Note, PronunciationOverride, Section, Slot, Song
+from vocalign.song import (
+    Draft,
+    DraftInvalid,
+    Line,
+    Note,
+    PronunciationOverride,
+    Section,
+    Slot,
+    Song,
+)
 from vocalign.song.model import BendKind, KeptText, Lock, Strength, Voice
 
 PRESET = load_preset()
@@ -399,8 +409,29 @@ def test_rank_order_count_then_crossing_then_strong_then_unreadable_last() -> No
 
 def test_draft_naming_a_locked_line_is_refused() -> None:
     locked = make_line("c1", THREE, lock="hand_written", locked_hebrew="הו")
-    song = make_song(("chorus", [locked]))
-    draft = Draft(format_version=1, lines={"c1": "אב"})
+    song = make_song(("chorus", [locked, make_line("c2", THREE)]))
+    draft = Draft(format_version=1, lines={"c1": "אב", "c2": "גד"})
+    phon = StubPhonology({})
 
-    with pytest.raises(ValueError, match="c1"):
-        analyse_draft(song, draft, PRESET, StubPhonology({}))
+    with pytest.raises(DraftInvalid) as caught:
+        analyse_draft(song, draft, PRESET, phon)
+
+    error = caught.value
+    assert error.exit_code == EXIT_INVALID_INPUT
+    assert [d.pointer for d in error.details] == ["/lines/c1"]
+    shown = " ".join([error.message, *error.problems])
+    assert "c1" in shown
+    assert not any(text in shown for text in ("הו", "אב", "גד"))
+    assert phon.calls == []
+
+
+@pytest.mark.parametrize("joiner", ["-", "־"])
+def test_kept_text_joined_by_hyphen_or_maqaf_is_found(joiner: str) -> None:
+    kept = KeptText(english="la", hebrew="אב הו", first_slot=0, slot_count=2)
+    song = make_song(("verse", [make_line("v1", THREE, kept=(kept,))]))
+    text = f"גד אב{joiner}הו"
+    phon = StubPhonology({text: [word("גד", form(1)), word(f"אב{joiner}הו", form(2))]})
+
+    analysis = analyse_line(song, "v1", text, PRESET, phon)
+
+    assert analysis.kept_text_missing == ()

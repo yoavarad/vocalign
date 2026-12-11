@@ -9,7 +9,7 @@ rule: |
   - merge_next: this slot and the next slot together take one Hebrew syllable. Allowed only when the next slot is in the same line, does not have phrase_start, and the last note of this slot has the same pitch as the first note of the next slot. The syllable's strength is the stronger of the two slots.
   - pickup_add: one extra weak syllable may be sung just before this slot. Allowed only on a slot with phrase_start true. The added syllable belongs to the phrase that starts at this slot.
   - pickup_drop: the slot may be left empty. Allowed only on a weak slot with phrase_start true, or on a weak slot directly after a phrase_start slot that is also weak (proposed: a pickup is at most two weak slots at a phrase start).
-  A slot may carry several kinds; one alignment uses each permission at most once and never uses split and merge_next or split and pickup_drop on the same slot.
+  A slot may carry several kinds; one alignment uses each permission at most once and never uses split and merge_next, split and pickup_drop, or merge_next and pickup_drop on the same slot.
   Strength order is weak < normal < strong.
 failure_behavior: "A misplaced permission is a song model problem (ydk:exception:song/SongModelInvalid). Applied bends are penalized per [ydk:req:scorer/bend-penalty]."
 related_components:

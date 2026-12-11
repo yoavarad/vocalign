@@ -123,6 +123,12 @@ def test_load_song_not_utf8(tmp_path: Path) -> None:
     assert info.value.reason == "not UTF-8"
 
 
+def test_load_song_accepts_utf8_bom(tmp_path: Path) -> None:
+    path = tmp_path / "song.json"
+    path.write_bytes(b"\xef\xbb\xbf" + (FIXTURES / "minimal.json").read_bytes())
+    assert isinstance(load_song(path), Song)
+
+
 def test_load_song_malformed_json(tmp_path: Path) -> None:
     path = tmp_path / "song.json"
     path.write_text("{not json", encoding="utf-8")
@@ -257,6 +263,15 @@ def test_load_draft_not_utf8(tmp_path: Path) -> None:
     with pytest.raises(InputFileUnreadable) as info:
         load_draft(path, valid_song())
     assert info.value.reason == "not UTF-8"
+
+
+def test_load_draft_accepts_utf8_bom(tmp_path: Path) -> None:
+    path = tmp_path / "draft.json"
+    text = json.dumps(draft({"v1-l1": "שלום"}), ensure_ascii=False)
+    path.write_bytes(b"\xef\xbb\xbf" + text.encode("utf-8"))
+    result = load_draft(path, valid_song())
+    assert isinstance(result, Draft)
+    assert dict(result.lines) == {"v1-l1": "שלום"}
 
 
 def test_load_draft_malformed_json(tmp_path: Path) -> None:

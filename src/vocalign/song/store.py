@@ -73,7 +73,7 @@ def _repeated_keys(data: object, path: tuple[object, ...] = ()) -> list[Problem]
 
 
 def _load_json(path: str | Path) -> tuple[object, list[Problem]]:
-    text = read_text(path)
+    text = read_text(path).removeprefix("﻿")
     try:
         data = json.loads(text, object_pairs_hook=_object)
     except json.JSONDecodeError as exc:

@@ -16,5 +16,5 @@ related_components:
   - ydk:entity:scorer/Preset
   - ydk:entity:scorer/LineScore
 acceptance_criteria:
-  - "A stub model returning log-probabilities -1, -2, -3 gives mean_logprob -2.0 and, with weight 1, penalty 2.0."
+  - "A stub model returning log-probabilities -1, -2, -3 gives mean_logprob -2.0 and, with weight 0.5, penalty 1.0."
   - "Vowel marks in the input do not change the result."

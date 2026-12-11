@@ -68,6 +68,6 @@ fields:
   naturalness_weight:
     type: number
     required: true
-    default: 1
+    default: 0.5
     constraints: ">= 0"
     description: "Step 2 addition (proposed): naturalness penalty per nat of negative mean token log-probability (ydk:req:softscore/naturalness)"

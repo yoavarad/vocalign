@@ -15,7 +15,7 @@ Step 2 builds: the translator interface; the local translator 5a; the story floo
 4. **Effort.** 40 whole-section drafts per section by default, set by a flag; the share of candidates passing the hard rules is logged, counted one fixed way.
 5. **Repair.** One round for lines with no passing candidate: the best failing candidates and the scorer's reasons go back to the translator, which rewrites that line only, up to 10 attempts; then the least-bad candidate is delivered flagged. How often repair rescues a line is logged.
 6. **Picking.** Keep the top 5 candidates per line by rank key. For each rhyme group, try every combination of its lines' options and take the best total: rhyme grade first, then rank. When a line has a passing option, only passing options take part (proposed). Step 3's assembler reuses the picker.
-7. **Preset.** "song feel" gets a story weight (4), a story floor penalty (20), a contradiction limit (0.5) and a similarity floor (0.5) as placeholders until the research task, and a naturalness weight (1), all (proposed), to be tuned against ratings.
+7. **Preset.** "song feel" gets a story weight (4), a story floor penalty (20), a contradiction limit (0.5) and a similarity floor (0.5) as placeholders until the research task, and a naturalness weight (0.5), all (proposed), to be tuned against ratings.
 
 Supporting choices (proposed): the translator only writes, and a shared pipeline scores, ranks, repairs and picks, so a second translator cannot score its own way; the scorer takes an optional soft scorer, and filling story and naturalness changes only those two values in the report; the score command stays rules-only; exit code 4 for an unavailable model; the translate command never writes into a non-empty folder.
 

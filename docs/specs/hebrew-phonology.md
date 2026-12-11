@@ -30,6 +30,51 @@ The steps for one line, in order:
 
 The result is one [ydk:entity:phonology/LineSounds] per line holding one [ydk:entity:phonology/WordSounds] per word, each with its forms [ydk:entity:phonology/WordForm] made of syllables [ydk:entity:phonology/Syllable]. A word has at most four forms from rules.
 
+## Optional-form rules v2 (proposed)
+
+**Status: proposed, not approved, not implemented** (ADR 0010). Until the user approves and a new set measures it, step 5 above stays in force and step 1 relies on overrides for optional forms.
+
+**Why.** The 2026-12-11 run (docs/research/phonology.md) failed the optional-set bar: of 115 words in the population, 84 missed. 50 missed because the key listed a full and a shortened form that the rules do not produce, 28 because a rule added a form the key did not list, and 6 were variants with the same syllable count (gender readings, a stress variant). Syllables (95.2%) and stress (96.6%) passed, so the tool reads words well; the misses come from the rules. Only these counts are used here. No rule below is derived from a word of that set, which is spent for the optional measure; every example is a generic textbook word in transliteration.
+
+**Main finding.** Rule 2 only removes a vowel. ReNikud often gives the colloquial form already (*zman*, not *ze.man*), and then no rule can add the full form back. A word-initial vocal shva is one optional vowel: whichever form the tool returns, the set should be the same {full, contracted} pair. Today the result depends on which of the two the tool happened to return.
+
+### Rules
+
+**V1. Word-initial shva, both ways (replaces rule 2).**
+- *Drop* (as today): an unstressed first syllable of one consonant plus *e*, before a single consonant, gives the form without the *e* (*ne.sha.ma* also allows *nsha.ma*).
+- *Restore* (new): a spoken form that starts with two consonants (an affricate counts as one) gives the form with *e* between them, in a syllable of its own and unstressed (*zman* also allows *ze.man*, *sfa.rim* also allows *se.fa.rim*, *bri.ut* also allows *be.ri.ut*).
+- Rationale: in Modern Hebrew a word-initial shva is vocal by rule, and in speech its *e* is mostly dropped. Song lyrics use both: the full vowel when the melody gives the word an extra note, the cluster when it does not. So both forms are real sung forms, and neither should depend on which one the tool chose.
+- Expected effect: the main fix for the "full and shortened form not produced" kind, where the tool gave the contracted form. No effect on the other two kinds.
+- Over-offering risk: medium. Restore cannot tell a shva from an initial cluster that never had one. That covers loanwords (*plan*, *stu.dent*, *kri.za*) and the textbook exception *shta.yim* ("two"), whose shva is silent. Guard: no restore on a word spelled with a geresh (׳), which marks many loan sounds. A loanword without a geresh still gets the wrong form, and an override fixes it.
+
+**V2. Shared guards on the shva rule (restricts drop and restore).** Neither direction applies when:
+- the second consonant is ʔ or h (a cluster before a glottal is not said; already the case for the first consonant);
+- the two consonants are the same or differ only in voicing (*t/d*, *p/b*, *k/g*, *s/z*); this widens today's guard on identical consonants;
+- the first letter is followed in the spelling by י or ו read as a vowel (the tool's sound there is not the consonant *j* or *v*), which in unvowelled spelling usually stands for a full vowel (tsere, hiriq, holam, shuruk). A vocal shva is never written with a vowel letter, so the *e* is probably not a shva.
+- Rationale: a cluster is dropped or restored only where colloquial speech does it. ReNikud writes every *e* the same way, so a full *e* (tsere or segol) looks like a shva; the vowel-letter guard catches part of these from the spelling.
+- Expected effect: removes part of the "rule added a form the key did not list" kind, the part where the extra form came from dropping an *e* that was not a shva. It also stops V1's restore from adding extra forms of its own.
+- Over-offering risk: lowers it. Under-offering risk: a real shva before a vowel letter loses its contracted form. *(Weakest of the three: the sources cited do not state these guards as rules, so they need a research check.)*
+
+**V3. Furtive patah (rule 1): unchanged, measured on its own.** The merged form (*ru.ach* also allows *ruach*) is common in song and in speech. The run reports no count per rule, so it cannot say whether some of the 28 extra forms came from this rule. Keep it, and report extra forms per rule in the next run (see measure, below).
+
+**V4. Hataf: still no general rule; one narrow candidate for the user to decide.**
+- A word-initial hataf (*cha.lom*, *ʔa.ni*, *ʔe.met*) stays without a rule. These vowels are kept in speech and in song, so dropping them over-offers, as step 0 already noted.
+- Candidate V4a (not recommended for v2): a guttural letter (ח, ע, א, ה) that closes a syllable in the middle of a word gives an extra form with a short echo of the vowel before it (*ach.rei* also allows *a.cha.rei*). Rationale: a hataf after a guttural often echoes the vowel before it, and formal or careful singing keeps it. Risk: high. Whether the hataf appears depends on the word's pattern (*yach.dav* has none), and the phonemes do not show whether χ was spelled ח or כ. The rule would need letters aligned to sounds, which the step does not have. Without it, these words keep coming from overrides.
+- Expected effect: V4a would fix the medial-hataf part of the first kind; without it, that part stays as overrides.
+
+**V5. Same-count variants: no rule.** Gender readings are homographs. The line's context chooses one, so they belong to the spoken form (syllable and sound measures), not to optional forms. A stress variant does not change the syllable count. Rules cannot produce either, and adding them would over-offer. They stay overrides, and key guidance changes (below).
+
+**Combination and order.** V1 and V3 each apply to the spoken form, and V1 also applies to V3's form, as rule 2 does today. Drop and restore never both fire on one form, because a form starts with either consonant plus *e* or with a cluster. So a word has at most four rule forms, as today. The spoken form comes first. The others are ordered by syllable-count difference, then V3 before V1. Overrides still replace all rules.
+
+### The measure and the key's guidance
+
+These are recommendations only. Bars and the test protocol may not change without a new ADR and a new hand-checked set. The spent set may not be re-scored under a new measure to claim a pass.
+
+- **Keep the exact-set bar and also report its parts.** Next to the exact-set percentage, report how many words miss a form the key lists and how many have a form the key does not list, each split by the rule that made the form. These are counts without bars and with no Hebrew. They show which rule to fix without re-reading words, and they would have answered V3.
+- **Consider whether a missing form and an extra form should cost the same.** A missing form makes the scorer report a false syllable clash. An extra form hides a real one. The user may prefer a bar on each (for example recall and precision of forms). That would replace part of ADR 0007 and needs its own ADR before the next set is written.
+- **Make the key's guidance exact before the next set.** "List forms singers really use, not every formal reading" leaves open whether the full form of a word-initial shva counts. This proposal treats it as a sung form, since melodies often give that vowel its own note. If the user disagrees, V1's restore half should be dropped. The key should also give one gender reading per word, the one the line's context intends, and list a stress variant only if both stresses are common.
+- **The next set** should cover loanwords with initial clusters and words with a vowel letter after the first consonant, so V1's and V2's risks are measured, not assumed.
+
 ## Pronunciation follows spoken usage
 
 Forms describe how people commonly say a word, not strict normative grammar (user decision, 2026-12-08). Where the tool reads a word in a context-dependent or formal way that differs from common speech, the spoken reading is right and the user adds an override. Step 0's example: two common words said together, where the tool shortens the first, but people say it in full.

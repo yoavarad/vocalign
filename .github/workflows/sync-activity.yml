@@ -36,6 +36,7 @@ jobs:
           attrs="$(git rev-parse --git-path info/attributes)"
           mkdir -p "$(dirname "$attrs")"
           git fetch origin main
+          failed="$(mktemp)"
           gh pr list --state open --limit 200 \
             --json number,headRefName,isCrossRepository \
             --jq '.[] | select(.isCrossRepository | not) | "\(.number) \(.headRefName)"' |
@@ -48,11 +49,20 @@ jobs:
             echo "activity.md merge=union" > "$attrs"
             git checkout -q -B "$branch" "origin/$branch"
             if git merge --no-edit -m "chore: merge main into $branch" origin/main; then
-              git push origin "HEAD:refs/heads/$branch"
-              echo "PR #$num: merged main (activity.md union)."
+              if git push origin "HEAD:refs/heads/$branch"; then
+                echo "PR #$num: merged main (activity.md union)."
+              else
+                echo "::warning::PR #$num: push failed (token needs Contents and Workflows read/write if the merge touches .github/workflows)"
+                echo "$num" >> "$failed"
+                git reset -q --hard
+              fi
             else
               git merge --abort
               echo "::warning::PR #$num has conflicts outside activity.md"
             fi
             rm -f "$attrs"
           done
+          if [ -s "$failed" ]; then
+            echo "::error::Push failed for PR(s): $(echo $(cat "$failed"))"
+            exit 1
+          fi

@@ -11,6 +11,7 @@ EXIT_OK = 0
 EXIT_INTERNAL = 1
 EXIT_INVALID_INPUT = 2
 EXIT_TOOL_UNAVAILABLE = 3
+EXIT_MODEL_UNAVAILABLE = 4
 
 
 class VocalignError(Exception):
@@ -61,6 +62,21 @@ class OutputFileUnwritable(VocalignError):
         )
         self.path = path
         self.reason = reason
+
+
+class ModelUnavailable(VocalignError):
+    """ydk:exception:models/ModelUnavailable"""
+
+    def __init__(self, reason: str, hint: str, free_mib: int | None = None) -> None:
+        super().__init__(
+            "MODEL_UNAVAILABLE",
+            f"language model unavailable: {reason}. {hint}",
+            [],
+            EXIT_MODEL_UNAVAILABLE,
+        )
+        self.reason = reason
+        self.hint = hint
+        self.free_mib = free_mib
 
 
 def report_error(exc: Exception, debug: bool, stderr: TextIO) -> int:

@@ -165,3 +165,31 @@ def test_write_text_missing_folder(tmp_path: Path) -> None:
     with pytest.raises(OutputFileUnwritable) as info:
         write_text(path, "x")
     assert info.value.message == f"cannot write {path}: parent folder missing"
+
+
+def test_exit_code_4_is_model_unavailable() -> None:
+    from vocalign.errors import EXIT_MODEL_UNAVAILABLE
+
+    assert EXIT_MODEL_UNAVAILABLE == 4
+
+
+def test_model_unavailable_format_and_exit_code() -> None:
+    from vocalign.errors import ModelUnavailable
+
+    err = ModelUnavailable("package missing", "run uv sync --group translator")
+    assert err.code == "MODEL_UNAVAILABLE"
+    assert err.exit_code == 4
+    assert err.free_mib is None
+    assert err.render() == (
+        "error: MODEL_UNAVAILABLE: language model unavailable: package missing. "
+        "run uv sync --group translator\n"
+    )
+
+
+def test_model_unavailable_carries_free_memory() -> None:
+    from vocalign.errors import ModelUnavailable
+
+    err = ModelUnavailable("out of GPU memory", "close other GPU programs", 812)
+    assert err.free_mib == 812
+    assert err.reason == "out of GPU memory"
+    assert err.hint == "close other GPU programs"

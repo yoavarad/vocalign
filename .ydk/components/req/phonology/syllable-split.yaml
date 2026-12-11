@@ -1,0 +1,21 @@
+$schema: ydk:schema:req
+id: ydk:req:phonology/syllable-split
+description: "How a word's phoneme string becomes syllables. The tools return no syllables; boundary placement is ours (proposed, as used in the step 0 spike)."
+type: business-rule
+priority: critical
+rule: |
+  1. Strip punctuation from the token; keep phoneme symbols and the stress mark 'ˈ'.
+  2. Units: the affricates ts, tʃ, dʒ are one consonant unit; every other symbol is one unit. Vowels are a, e, i, o, u.
+  3. One syllable per vowel. Consonant units before the first vowel are its onset; after the last vowel, the coda of the last syllable.
+  4. Between two vowels: no consonant means a boundary between the vowels; one consonant goes to the next syllable; two or more: the first closes the previous syllable and the rest open the next.
+  5. The stressed syllable is the one holding the first vowel after the stress mark.
+  Example (generic word): ReNikud output for the word for "peace" said alone gives ʃa.ˈlom.
+failure_behavior: "No vowel or no stress mark makes the word unreadable (ydk:req:phonology/unreadable-word)."
+related_components:
+  - ydk:entity:phonology/Syllable
+  - ydk:entity:phonology/WordForm
+acceptance_criteria:
+  - "ʃalˈom splits to ʃa.ˈlom."
+  - "bilʔadˈajχ splits to bil.ʔa.ˈdajχ."
+  - "jaʁˈeaχ splits to ja.ˈʁe.aχ."
+  - "ʁotsˈe splits to ʁo.ˈtse (ts stays together)."

@@ -1,0 +1,25 @@
+$schema: ydk:schema:req
+id: ydk:req:phonology/optional-syllables
+description: >-
+  Which optional syllables the phonology offers. The sound tool returns one form per word, so these rules
+  derive the extra forms from spelling and phonemes. Rules 1 and 2 are (proposed) and untested; the 50-line test
+  judges them (ydk:nfr:phonology/optional-accuracy). Hataf vowels get no rule in step 1 (see rule 3).
+type: business-rule
+priority: critical
+rule: |
+  Starting from the spoken form (the tool's single answer), add forms:
+  1. Furtive patah: the word is spelled ending in ח or ע, and its last syllable is the vowel a plus that final consonant (χ or ʔ) directly after another syllable's vowel with no consonant between. Extra form: that a is merged into the previous syllable (one syllable fewer). Stress stays on the same vowel. Example: ja.ˈʁe.aχ also allows ja.ˈʁeaχ.
+  2. Vocal shva: the first syllable is unstressed, is exactly one consonant plus e with no coda, that consonant is not ʔ or h, and the second syllable starts with exactly one consonant different from the first. Extra form: the e is dropped and the consonant joins the next syllable's onset.
+  3. Hataf vowels: no rule. A word whose hataf syllable may be dropped gets its extra form only from a pronunciation override. Reason: dropping is doubtful for common words (step 0 research), and over-offering forms fails the exact-set bar.
+  4. Rules 1 and 2 combine; a word has at most 4 forms from rules. The spoken form is always first; the rest are ordered by fewest syllables dropped, then rule 1 before rule 2.
+  5. Rules are not applied to words with a matching override.
+failure_behavior: "No failure path; a wrong extra form surfaces as a miss in the accuracy test and is fixed by an override."
+related_components:
+  - ydk:entity:phonology/WordForm
+  - ydk:contract:phonology/Phonology
+  - ydk:nfr:phonology/optional-accuracy
+acceptance_criteria:
+  - "Spelling ending in ח with spoken form ja.ˈʁe.aχ gives forms [ja.ˈʁe.aχ, ja.ˈʁeaχ]."
+  - "Spoken form ne.ʃa.ˈma gives forms [ne.ʃa.ˈma, nʃa.ˈma]."
+  - "Spoken form ʔa.ˈni gives one form (ʔ excluded, no hataf rule)."
+  - "Spoken form ˈʃe.ket gives one form (first syllable stressed)."

@@ -1,0 +1,51 @@
+$schema: ydk:schema:entity
+id: ydk:entity:song/Song
+description: >-
+  Root of the song model file: one song, hand-editable JSON, UTF-8. The file layout below
+  (field names, nesting, format_version) is (proposed): the design left exact JSON fields to the builder.
+  Song model files with real songs live under data/ and are never committed; tests use invented fixtures.
+fields:
+  format_version:
+    type: integer
+    required: true
+    constraints: "must equal 1; any other value is rejected"
+    description: "Song model format version, so later steps can migrate files"
+  title:
+    type: string
+    required: true
+    constraints: "1-200 characters"
+    description: "Song title, shown in reports"
+  voice:
+    type: object
+    required: true
+    fk: ydk:entity:song/Voice
+    description: "Who sings to whom, held across the song"
+  register:
+    type: enum
+    values: [everyday, spoken, poetic]
+    required: false
+    default: everyday
+    description: "Hebrew style for the whole song: modern everyday lyric, spoken/slangy, or poetic"
+  sections:
+    type: list
+    required: true
+    constraints: "at least 1 Section, in sung order"
+    description: "Sections of the song in the order they are sung"
+  pronunciation_overrides:
+    type: list
+    required: false
+    default: []
+    description: "Hand-written pronunciations that replace the sound tool's answer for a word"
+relationships:
+  - entity: ydk:entity:song/Section
+    type: one-to-many
+    fk: sections
+    description: "A song holds its sections in sung order"
+  - entity: ydk:entity:song/PronunciationOverride
+    type: one-to-many
+    fk: pronunciation_overrides
+    description: "Per-word pronunciation overrides for this song"
+  - entity: ydk:entity:song/Voice
+    type: one-to-one
+    fk: voice
+    description: "Song-level voice"

@@ -1,0 +1,40 @@
+name: exception
+description: "An error raised by a Python library or CLI (no HTTP status): exception class, machine code, CLI exit code and message."
+version: 1
+fields:
+  id:
+    type: string
+    required: true
+    pattern: "^ydk:exception:.+"
+    description: "Unique component identifier in ydk:exception:namespace/Name format"
+  description:
+    type: text
+    required: true
+    description: "When and why this error is raised"
+  exception:
+    type: string
+    required: true
+    description: "Python exception class name and its base class"
+  code:
+    type: string
+    required: true
+    description: "Machine-readable error code, e.g. SONG_MODEL_INVALID"
+  exit_code:
+    type: integer
+    required: true
+    description: "CLI exit code when this error ends a command"
+  detail_template:
+    type: string
+    required: true
+    description: "Human-readable message with ${variable} placeholders"
+  payload:
+    type: map
+    required: true
+    description: "Attributes carried on the exception and printed in the CLI error output"
+  triggers:
+    type: list
+    required: true
+    description: "Conditions that raise this error"
+  related:
+    type: ref_list
+    description: "Components that raise or handle this error"

@@ -1,0 +1,23 @@
+$schema: ydk:schema:req
+id: ydk:req:phonology/prefix-syllable
+description: >-
+  Which syllables are neutral prefix syllables for the stress rule. Hebrew writes prefixes such as ve- and ha- joined
+  to the word, and the tool does not mark them, so a spelling heuristic decides (proposed).
+type: business-rule
+priority: high
+rule: |
+  In each form, the first syllable is a prefix syllable when all hold:
+  1. the word's first letter is one of ו ה ב כ ל מ ש;
+  2. the form has at least two syllables;
+  3. the first syllable is unstressed.
+  At most one prefix syllable per word. An override's prefix_syllable, when set, replaces this rule for that word.
+  Known error direction: a word whose first letter belongs to the stem (an unstressed first syllable such as in the generic word for "mess") is treated as having a prefix, so a clash on that syllable is missed. The rule never adds a clash.
+failure_behavior: "No failure path; a wrong call is fixed by an override's prefix_syllable."
+related_components:
+  - ydk:entity:phonology/Syllable
+  - ydk:req:scorer/stress-clash
+  - ydk:entity:song/PronunciationOverride
+acceptance_criteria:
+  - "A word starting with ו, form ve.a.ˈhav.ti, marks only the first syllable as prefix."
+  - "A one-syllable word has no prefix syllable."
+  - "A word starting with ו whose first syllable is stressed has no prefix syllable."

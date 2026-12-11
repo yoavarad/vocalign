@@ -1,0 +1,27 @@
+$schema: ydk:schema:lib
+id: ydk:lib:phonology/renikud
+description: "ReNikud, the chosen Hebrew sound tool (ADR 0006): unvowelled Hebrew in, phonemes with one stress mark per word out. Facts from docs/research/phonology.md (measured 2026-12-05 and 2026-12-08)."
+package: "renikud-onnx 0.1.1 with onnxruntime 1.32.0 (CPU build)"
+model:
+  name: "renikud/renikud model.onnx"
+  revision: "a59c632"
+  size: "20.6 MB"
+  license: "CC BY 4.0 as stated by the project"
+runtime: "CPU, in-process; loaded once per process; deterministic on this machine"
+calls:
+  phonemize_line:
+    call: "the package's phonemize function on one line of text"
+    input: "one normalized line, unvowelled, punctuation as written, no newline"
+    output: "phoneme string, words separated by spaces, 'ˈ' before the stressed vowel of each word"
+    description: "Sole call used; adapted by ydk:contract:phonology/SoundTool"
+known_behaviour:
+  - "A word's output depends on its neighbours; never call it on one word to check that word."
+  - "A newline in the input corrupts many words; never send one."
+  - "Attached punctuation can swallow the stress mark (handled by ydk:req:phonology/line-call rule 5)."
+  - "Vowelled input is not supported; vowel marks are removed first."
+  - "No optional syllables, no vowelled text, no prefix marks are returned."
+failure_modes:
+  package_missing: "import fails: raise ydk:exception:phonology/PhonologyUnavailable naming the package"
+  model_missing: "model file not found at the configured path: raise ydk:exception:phonology/PhonologyUnavailable with the setup step"
+  runtime_error: "onnxruntime raises during a call: raise ydk:exception:phonology/PhonologyUnavailable with the line id; no retry (output is deterministic)"
+setup: "Install the pinned package into the project environment, download the pinned model revision once into a local model folder outside data/, and point the VOCALIGN_RENIKUD_MODEL environment variable at the file (proposed). No network is used after setup."

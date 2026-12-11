@@ -1,0 +1,16 @@
+$schema: ydk:schema:test
+id: ydk:test:phonology/analysis.unit
+description: "Line analysis on a stub sound tool: normalization, splitting, optional forms, prefixes, overrides, unreadable words."
+level: unit
+target: ydk:contract:phonology/Phonology
+cases:
+  - {name: one_call_per_line, description: "Line call rule", given: "Stub recording calls; vowelled 5-word line with maqaf", when: "analyze_line", then: "One call, no vowel marks, maqaf became a space"}
+  - {name: split_examples, description: "Syllable split", given: "Stub tokens from ydk:req:phonology/syllable-split examples", when: "analyze_line", then: "Syllables as listed in the requirement"}
+  - {name: optional_rules, description: "Furtive patah and vocal shva", given: "Stub tokens from ydk:req:phonology/optional-syllables examples", when: "analyze_line", then: "Forms exactly as listed"}
+  - {name: prefix, description: "Prefix syllable", given: "Word starting with ו, first syllable unstressed", when: "analyze_line", then: "First syllable prefix true in every form that keeps it"}
+  - {name: override_wins, description: "Override precedence", given: "Song-wide and line-scoped overrides for one word", when: "analyze_line with and without the line id", then: "Line-scoped forms on that line, song-wide elsewhere, source override"}
+  - {name: count_mismatch, description: "Token count check", given: "Stub returns one token fewer", when: "analyze_line", then: "All words unreadable, word_count_mismatch"}
+  - {name: punctuation_retry, description: "Stress swallowed by punctuation", given: "Stub drops stress on a word ending in '!' only when the '!' is present", when: "analyze_line", then: "Second call without that '!'; word readable"}
+  - {name: rhyme_sound, description: "Rhyme sound fields", given: "Spoken forms from ydk:req:scorer/rhyme-grade examples", when: "analyze_line", then: "tail, onset, previous_vowel, open and suffix as expected"}
+stubs: ["ydk:contract:phonology/SoundTool (returns hand-written phoneme strings)"]
+never_mock: ["normalization", "syllable split", "optional and prefix rules", "override lookup"]

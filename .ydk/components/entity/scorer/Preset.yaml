@@ -1,0 +1,42 @@
+$schema: ydk:schema:entity
+id: ydk:entity:scorer/Preset
+description: >-
+  Named soft-score weights. Step 1 ships one preset, "song feel" (file id song-feel). All numbers are (proposed)
+  and may be tuned at step 2 against ratings. Weights for model-based scores are added in step 2.
+fields:
+  name:
+    type: string
+    required: true
+    constraints: "pattern ^[a-z][a-z0-9-]{0,39}$"
+    default: song-feel
+    description: "Preset id"
+  min_rhyme_grade:
+    type: enum
+    values: [rich, plain, weak]
+    required: true
+    default: plain
+    description: "Lowest rhyme grade that counts as keeping a rhyme group"
+  rhyme_penalty:
+    type: map
+    required: true
+    default: {rich: 0, plain: 0.5, weak: 3, none: 6}
+    constraints: "keys rich, plain, weak, none; values >= 0"
+    description: "Penalty per rhyme group by its grade"
+  bend_penalty:
+    type: map
+    required: true
+    default: {split: 1, merge_next: 1, pickup_add: 1.5, pickup_drop: 1.5}
+    constraints: "keys are the four bend kinds; values >= 0"
+    description: "Penalty per applied bend"
+  normal_clash_penalty:
+    type: number
+    required: true
+    default: 2
+    constraints: ">= 0"
+    description: "Penalty per stress clash on a normal slot"
+  max_form_combinations:
+    type: integer
+    required: true
+    default: 256
+    constraints: "1-4096"
+    description: "Most combinations of word forms tried per line (ydk:req:scorer/syllable-count)"

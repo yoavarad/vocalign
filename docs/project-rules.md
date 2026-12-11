@@ -22,3 +22,13 @@ From the step 0 retrospective (`.ydk/retros/1.md`), accepted 2026-12-11.
 - Recount or re-check human labels without seeing the tool's answer; if that was not done, say so.
 - Resolve or explicitly list flagged anomalies before closing the task, so no follow-up PR is needed for the same finding.
 - From `data/`, commit only aggregated numbers and verdicts, never lyrics, audio or label text.
+
+## Step 1 conventions
+From the step 1 Stage 01 spec (`docs/specs/step1-overview.md`), 2026-12-11.
+- Call the Hebrew sound tool once per whole line, never on a single word and never with a newline; recompute the whole line after any edit.
+- The sound tool runs on the CPU only, so it can share the machine with a model on the GPU.
+- A word the tool cannot read is reported as could-not-read, never guessed as pass or fail; the fix is a pronunciation override.
+- Hand-edited JSON files reject unknown fields and list every problem with its location, not only the first.
+- Errors from commands: a code and a message on stderr, exit 2 for invalid input, 3 for a missing sound tool, 1 for internal errors.
+- Score reports and phonology test sets for real material go under `data/`; committed fixtures use invented lines with generic words only.
+- Product code is managed with uv (`uv sync`, `uv run`, `uv.lock` committed) and linted and formatted with ruff (ADR 0008). Step 0 spikes keep their own venvs.

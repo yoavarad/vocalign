@@ -1,0 +1,37 @@
+$schema: ydk:schema:entity
+id: ydk:entity:song/Slot
+description: "The place of one English syllable in the melody. Without bends it takes exactly one Hebrew syllable."
+fields:
+  english_syllable:
+    type: string
+    required: true
+    constraints: "1-20 characters"
+    description: "The English syllable sung here, for the reader of the file"
+  notes:
+    type: list
+    required: true
+    constraints: "at least 1 Note, ordered by onset"
+    description: "Notes sung on this slot"
+  strength:
+    type: enum
+    values: [strong, normal, weak]
+    required: true
+    description: "How much the slot demands stress; order weak < normal < strong"
+  phrase_start:
+    type: boolean
+    required: false
+    default: false
+    constraints: "the first slot of the first line of the song must be true"
+    description: "True when a new phrase starts at this slot; a Hebrew word may not span it"
+  bends:
+    type: list
+    required: false
+    default: []
+    values: [split, merge_next, pickup_add, pickup_drop]
+    constraints: "each kind at most once; placement rules in ydk:req:song/bend-kinds"
+    description: "Bends allowed at this slot"
+relationships:
+  - entity: ydk:entity:song/Note
+    type: one-to-many
+    fk: notes
+    description: "Notes sung on the slot"

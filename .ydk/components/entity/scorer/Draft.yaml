@@ -1,0 +1,14 @@
+$schema: ydk:schema:entity
+id: ydk:entity:scorer/Draft
+description: "Hebrew text to score, one entry per line id of a song model. Hand-written in step 1; written by translators from step 2. Layout is (proposed)."
+fields:
+  format_version:
+    type: integer
+    required: true
+    constraints: "must equal 1"
+    description: "Draft format version"
+  lines:
+    type: map
+    required: true
+    constraints: "keys are line ids of the song model; values are non-empty Hebrew text; locked lines must not appear; lines left out are not scored; an empty map is valid and scores only locked lines"
+    description: "Hebrew text per line id"

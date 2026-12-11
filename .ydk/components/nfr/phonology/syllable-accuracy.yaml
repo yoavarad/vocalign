@@ -1,0 +1,13 @@
+$schema: ydk:schema:nfr
+id: ydk:nfr:phonology/syllable-accuracy
+description: >-
+  Spoken-form syllables must be right per word (bar accepted by the user 2026-12-08, ADR 0007). Bar: at least 95% of test-set words have the right syllable count and vowels in the spoken form.
+category: reliability
+tags: [phonology-test]
+target: 95
+unit: percent
+measurement: "Run ydk:cli:vocalign/phonology-test on the 50-line hand-checked set; the syllables percentage of [ydk:entity:phonology/AccuracyReport]."
+test_method: "One run per tool, no overrides, per ydk:req:phonology/hand-check-protocol; result logged in docs/research/phonology.md."
+applies_to:
+  - ydk:lib:phonology/renikud
+  - ydk:contract:phonology/Phonology

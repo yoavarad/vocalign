@@ -1,0 +1,12 @@
+$schema: ydk:schema:req
+id: ydk:req:scorer/kept-text
+description: "Kept text must appear in the Hebrew line. Slot placement is not checked in step 1 (proposed)."
+type: business-rule
+priority: medium
+rule: "For each kept text of a line, its Hebrew words must appear as one contiguous run of words in the scored line, compared after normalization. If not, a kept_text_missing warning is added. Kept text fills slots and rhymes like any other words."
+failure_behavior: "Warning only."
+related_components:
+  - ydk:entity:song/KeptText
+  - ydk:entity:scorer/Warning
+acceptance_criteria:
+  - "A line missing its kept text gets one kept_text_missing warning and keeps its hard-rule status."

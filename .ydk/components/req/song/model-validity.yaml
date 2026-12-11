@@ -1,0 +1,27 @@
+$schema: ydk:schema:req
+id: ydk:req:song/model-validity
+description: "A song model file is accepted only if it is well-formed and internally consistent."
+type: validation
+priority: critical
+rule: |
+  Loading rejects the whole file, listing every problem found (not only the first), when any of these holds:
+  1. The file is not UTF-8 JSON, or a field is missing, has the wrong type, has a value outside its enum or range, or is unknown (unknown fields are rejected so typos surface).
+  2. format_version is not 1.
+  3. Section ids are not unique in the song, or line ids are not unique in the song.
+  4. The first slot of the first line of the first section does not have phrase_start true.
+  5. A rhyme group label is used by only one line of its section.
+  6. lock is none but locked_hebrew is set, or lock is candidate or hand_written but locked_hebrew is missing or empty, or locked_hebrew breaks the draft text rules (newline, letters other than Hebrew; see ydk:exception:scorer/DraftInvalid triggers).
+  7. A kept text range lies outside its line or overlaps another kept text range of the line.
+  8. A bend permission breaks ydk:req:song/bend-kinds placement rules.
+  9. Two pronunciation overrides have the same word and the same line_id (both null counts as the same), or an override's line_id names no line, or an override form breaks the notation.
+  Each problem is reported with a JSON-pointer path to the offending value and one sentence.
+failure_behavior: "Raise ydk:exception:song/SongModelInvalid with all problems; nothing is scored."
+related_components:
+  - ydk:entity:song/Song
+  - ydk:contract:song/SongModelStore
+  - ydk:exception:song/SongModelInvalid
+acceptance_criteria:
+  - "A fixture with two lines sharing an id fails with one problem pointing at the second line's id."
+  - "A fixture with three independent problems reports all three."
+  - "A fixture with an unknown field 'strenght' on a slot is rejected with a path to that field."
+  - "Every valid fixture in the test suite loads without problems."

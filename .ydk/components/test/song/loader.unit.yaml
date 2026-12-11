@@ -1,0 +1,16 @@
+$schema: ydk:schema:test
+id: ydk:test:song/loader.unit
+description: "Song model and draft loading and validation."
+level: unit
+target: ydk:contract:song/SongModelStore
+cases:
+  - {name: valid_minimal, description: "Smallest valid song loads", given: "1 section, 1 line, 1 slot with phrase_start", when: "load_song", then: "Song returned, defaults filled (register everyday, no overrides)"}
+  - {name: all_problems_listed, description: "Every problem reported", given: "Fixture with duplicate line id, single-line rhyme group, misplaced merge_next", when: "load_song", then: "SongModelInvalid with exactly 3 problems and their pointers"}
+  - {name: unknown_field, description: "Typos surface", given: "Slot with field strenght", when: "load_song", then: "SongModelInvalid pointing at the field"}
+  - {name: lock_consistency, description: "Lock and locked_hebrew agree", given: "lock hand_written with no locked_hebrew", when: "load_song", then: "SongModelInvalid"}
+  - {name: duplicate_override, description: "Override conflict", given: "Two song-wide overrides for one word", when: "load_song", then: "SongModelInvalid"}
+  - {name: draft_locked_line, description: "Draft may not touch locked lines", given: "Draft naming a locked line", when: "load_draft", then: "DraftInvalid"}
+  - {name: draft_latin, description: "Only Hebrew text", given: "Draft value with Latin letters", when: "load_draft", then: "DraftInvalid"}
+  - {name: not_utf8, description: "Encoding", given: "File in a legacy Hebrew code page", when: "load_song", then: "InputFileUnreadable"}
+stubs: []
+never_mock: ["JSON parsing", "validation"]

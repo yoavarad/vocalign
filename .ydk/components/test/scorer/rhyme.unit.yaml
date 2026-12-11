@@ -1,0 +1,11 @@
+$schema: ydk:schema:test
+id: ydk:test:scorer/rhyme.unit
+description: "Rhyme grades and group scoring."
+level: unit
+target: ydk:contract:scorer/Scorer
+cases:
+  - {name: grade_examples, description: "ydk:req:scorer/rhyme-grade acceptance criteria", given: "Rhyme sound pairs from the requirement", when: "grade_rhyme", then: "Grades as listed"}
+  - {name: group_min, description: "ydk:req:scorer/dropped-rhyme", given: "3-line group rich, plain, weak", when: "score_draft", then: "grade weak, dropped, penalty 3, dropped_rhyme warning"}
+  - {name: group_unreadable, description: "Unreadable line left out", given: "3-line group, one line unreadable", when: "score_draft", then: "Graded on the remaining pair plus rhyme_line_unreadable warning"}
+stubs: ["ydk:contract:phonology/Phonology"]
+never_mock: ["rhyme grading"]

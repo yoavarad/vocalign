@@ -1,0 +1,18 @@
+$schema: ydk:schema:entity
+id: ydk:entity:scorer/Warning
+description: "A problem the score report shows without failing a hard rule."
+fields:
+  code:
+    type: enum
+    values: [dropped_rhyme, unreadable_word, kept_text_missing, override_unused, search_truncated, rhyme_line_unreadable]
+    required: true
+    description: "Warning kind"
+  line_id:
+    type: string
+    required: false
+    nullable: true
+    description: "Line concerned; null for song-level warnings"
+  message:
+    type: string
+    required: true
+    description: "One sentence for the reader"

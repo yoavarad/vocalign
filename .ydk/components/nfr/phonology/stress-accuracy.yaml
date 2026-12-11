@@ -1,0 +1,13 @@
+$schema: ydk:schema:nfr
+id: ydk:nfr:phonology/stress-accuracy
+description: >-
+  Stress position must be right per word (bar accepted by the user 2026-12-08, ADR 0007). Bar: at least 95% of test-set words have the stressed syllable right, counted from the start or from the end.
+category: reliability
+tags: [phonology-test]
+target: 95
+unit: percent
+measurement: "Stress percentage of ydk:entity:phonology/AccuracyReport from [ydk:cli:vocalign/phonology-test]."
+test_method: "Same run as [ydk:nfr:phonology/syllable-accuracy]."
+applies_to:
+  - ydk:lib:phonology/renikud
+  - ydk:contract:phonology/Phonology

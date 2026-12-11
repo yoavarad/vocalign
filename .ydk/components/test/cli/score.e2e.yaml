@@ -1,0 +1,13 @@
+$schema: ydk:schema:test
+id: ydk:test:cli/score.e2e
+description: "The score command end to end on an invented 2-section fixture song (generic words, no lyrics), through the real loader, phonology rules and scorer; sound tool stubbed unless the renikud marker is selected."
+level: e2e
+target: ydk:cli:vocalign/score
+cases:
+  - {name: happy_path, description: "Hand-written song model to report", given: "Fixture song and draft", when: "vocalign score SONG DRAFT --out report.json", then: "Exit 0; report equals the committed expected report byte for byte"}
+  - {name: invalid_song, description: "Error output", given: "Song fixture with 2 problems", when: "vocalign score", then: "Exit 2; stderr starts with error: SONG_MODEL_INVALID and lists 2 pointers"}
+  - {name: unknown_preset, description: "Preset error", given: "--preset nope", when: "vocalign score", then: "Exit 2; PRESET_INVALID names song-feel as available"}
+  - {name: tool_missing, description: "Sound tool unavailable", given: "Model path unset, real adapter selected", when: "vocalign score", then: "Exit 3; PHONOLOGY_UNAVAILABLE with setup hint"}
+  - {name: offline, description: "ydk:nfr:system/offline", given: "Socket creation patched to raise", when: "vocalign score", then: "Exit 0"}
+stubs: ["ydk:contract:phonology/SoundTool: the test calls the command's main function in-process and patches the adapter factory to return the stub; with the renikud marker the real adapter is used"]
+never_mock: ["ydk:contract:song/SongModelStore", "ydk:contract:phonology/Phonology", "ydk:contract:scorer/Scorer"]

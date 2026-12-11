@@ -1,0 +1,48 @@
+$schema: ydk:schema:entity
+id: ydk:entity:phonology/WordSounds
+description: "Everything the scorer needs about one written word of a line."
+fields:
+  written:
+    type: string
+    required: true
+    description: "The word as it appears in the line, punctuation included"
+  normalized:
+    type: string
+    required: true
+    description: "The word after vowel marks and punctuation are removed; key for override lookup"
+  readable:
+    type: boolean
+    required: true
+    description: "False when the word could not be read (ydk:req:phonology/unreadable-word)"
+  unreadable_reason:
+    type: enum
+    values: [no_vowel, no_stress, word_count_mismatch]
+    required: false
+    nullable: true
+    default: null
+    description: "Why the word could not be read; null when readable"
+  forms:
+    type: list
+    required: true
+    constraints: "empty when not readable; otherwise 1-8 forms, spoken form first, no duplicates"
+    description: "All allowed forms of the word"
+  source:
+    type: enum
+    values: [tool, override]
+    required: true
+    description: "Whether the forms came from the sound tool plus rules, or from a pronunciation override"
+  rhyme_sound:
+    type: object
+    required: false
+    nullable: true
+    fk: ydk:entity:phonology/RhymeSound
+    description: "Rhyme sound of the spoken form; null when not readable"
+relationships:
+  - entity: ydk:entity:phonology/WordForm
+    type: one-to-many
+    fk: forms
+    description: "Allowed forms"
+  - entity: ydk:entity:phonology/RhymeSound
+    type: one-to-one
+    fk: rhyme_sound
+    description: "Rhyme sound of the spoken form"

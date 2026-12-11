@@ -1,0 +1,26 @@
+$schema: ydk:schema:cli
+id: ydk:cli:vocalign/phonology-test
+description: "Run the 50-line phonology accuracy test on one sound tool and write the accuracy report."
+command: "vocalign phonology-test"
+arguments:
+  TEST_SET: {type: "path", description: "Test set JSON (list of ydk:entity:phonology/HandCheckedLine), under data/"}
+options:
+  "--tool": {type: "enum renikud | phonikud", default: "renikud", description: "Tool to test; the choices list only built adapters (phonikud only after ydk:req:phonology/tool-fallback triggers), so an unbuilt tool is a bad argument"}
+  "--out": {type: "path", default: "none (stdout)", description: "Write the report JSON here"}
+  "--debug": {type: "flag", default: false, description: "Print the traceback on unexpected errors"}
+output:
+  stdout: "ydk:entity:phonology/AccuracyReport as JSON when --out is not given"
+  stderr: "Three lines, one per measure: right/total, percent, PASS or FAIL against 95%; then mean and P95 seconds per line"
+  files: "The report at --out when given"
+exit_codes:
+  0: "Report written, whether or not the bars pass (see passed in the report)"
+  1: "Unexpected internal error"
+  2: "Invalid input (test set, unreadable file, bad arguments, tool not built)"
+  3: "Sound tool unavailable"
+raises:
+  - ydk:exception:cli/InputFileUnreadable
+  - ydk:exception:phonology/TestSetInvalid
+  - ydk:exception:phonology/PhonologyUnavailable
+  - ydk:exception:cli/OutputFileUnwritable
+calls:
+  - ydk:contract:phonology/AccuracyTest

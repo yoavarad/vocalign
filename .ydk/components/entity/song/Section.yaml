@@ -1,0 +1,31 @@
+$schema: ydk:schema:entity
+id: ydk:entity:song/Section
+description: "A named part of the song (verse, chorus) holding its lines in order."
+fields:
+  id:
+    type: string
+    required: true
+    constraints: "pattern ^[a-z0-9][a-z0-9-]{0,39}$; unique within the song"
+    description: "Stable section identifier, e.g. verse-1"
+  name:
+    type: string
+    required: true
+    constraints: "1-80 characters"
+    description: "Display name"
+  voice:
+    type: object
+    required: false
+    nullable: true
+    default: null
+    fk: ydk:entity:song/Voice
+    description: "Section-level voice override; null means the song voice applies"
+  lines:
+    type: list
+    required: true
+    constraints: "at least 1 Line, in sung order"
+    description: "Lines of the section"
+relationships:
+  - entity: ydk:entity:song/Line
+    type: one-to-many
+    fk: lines
+    description: "A section holds its lines in sung order"

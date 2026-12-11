@@ -1,0 +1,17 @@
+$schema: ydk:schema:test
+id: ydk:test:scorer/hard-rules.unit
+description: "Alignment, the three hard rules, bends, locked lines, kept text and rank keys, on hand-written song model fixtures with a stub phonology."
+level: unit
+target: ydk:contract:scorer/Scorer
+cases:
+  - {name: count_cases, description: "ydk:req:scorer/syllable-count acceptance criteria", given: "Fixtures per criterion", when: "score_line", then: "Results as listed in the requirement"}
+  - {name: phrase_cases, description: "ydk:req:scorer/phrase-boundary acceptance criteria", given: "Fixtures per criterion", when: "score_line", then: "As listed"}
+  - {name: stress_cases, description: "ydk:req:scorer/stress-clash acceptance criteria", given: "Fixtures per criterion", when: "score_line", then: "As listed"}
+  - {name: bends, description: "ydk:req:scorer/bend-penalty", given: "Alignment needing split and pickup_add", when: "score_line", then: "Two bends, penalty 2.5"}
+  - {name: locked, description: "ydk:req:scorer/locked-lines", given: "Hand-written locked line too long", when: "score_draft", then: "accepted_locked with syllable_count fail"}
+  - {name: kept_text, description: "ydk:req:scorer/kept-text", given: "Line without its kept text", when: "score_line", then: "kept_text_missing warning"}
+  - {name: unreadable, description: "ydk:req:phonology/unreadable-word", given: "Stub word with no vowel", when: "score_line", then: "status unreadable, rank_key first value 1000"}
+  - {name: deferred_keys, description: "ydk:req:scorer/deferred-soft-scores", given: "Any scored line", when: "score_line", then: "Seven soft keys, five not_scored"}
+  - {name: latency, description: "ydk:nfr:scorer/line-latency", given: "Generated 20-slot fixtures", when: "score_line 50 times", then: "P95 within target"}
+stubs: ["ydk:contract:phonology/Phonology (fixed LineSounds per text)"]
+never_mock: ["alignment search", "rule checks", "preset loading"]

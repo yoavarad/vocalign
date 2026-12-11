@@ -1,0 +1,30 @@
+$schema: ydk:schema:entity
+id: ydk:entity:scorer/StressClash
+description: "An unstressed syllable on a stronger slot than its word's stressed syllable."
+fields:
+  word_index:
+    type: integer
+    required: true
+    description: "0-based word position"
+  word:
+    type: string
+    required: true
+    description: "Word as written"
+  stressed_slot:
+    type: integer
+    required: true
+    description: "Slot of the stressed syllable"
+  clashing_slot:
+    type: integer
+    required: true
+    description: "Slot of the unstressed syllable"
+  clashing_strength:
+    type: enum
+    values: [strong, normal]
+    required: true
+    description: "Effective strength at the clashing syllable"
+  outcome:
+    type: enum
+    values: [fail, penalty]
+    required: true
+    description: "fail when clashing_strength is strong, penalty when normal"

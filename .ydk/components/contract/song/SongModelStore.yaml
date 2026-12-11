@@ -1,0 +1,21 @@
+$schema: ydk:schema:contract
+id: ydk:contract:song/SongModelStore
+description: "Reads and validates song model and draft files. Knows nothing about phonology, scoring or translators. Module vocalign.song (proposed)."
+methods:
+  load_song:
+    description: "Parse and validate a song model file per ydk:req:song/model-validity"
+    params:
+      path: {type: "filesystem path", description: "Song model JSON file"}
+    returns: {type: "ydk:entity:song/Song", description: "Validated, immutable song model"}
+    raises:
+      - ydk:exception:cli/InputFileUnreadable
+      - ydk:exception:song/SongModelInvalid
+  load_draft:
+    description: "Parse a draft file and check it against the song"
+    params:
+      path: {type: "filesystem path", description: "Draft JSON file"}
+      song: {type: "ydk:entity:song/Song", description: "The song the draft is for"}
+    returns: {type: "ydk:entity:scorer/Draft", description: "Validated draft"}
+    raises:
+      - ydk:exception:cli/InputFileUnreadable
+      - ydk:exception:scorer/DraftInvalid

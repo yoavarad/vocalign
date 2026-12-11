@@ -1,0 +1,39 @@
+name: cli
+description: "A command-line command: arguments, options, outputs and exit codes."
+version: 1
+fields:
+  id:
+    type: string
+    required: true
+    pattern: "^ydk:cli:.+"
+    description: "Unique component identifier in ydk:cli:namespace/name format"
+  description:
+    type: text
+    required: true
+    description: "What the command does"
+  command:
+    type: string
+    required: true
+    description: "The command as typed, without arguments"
+  arguments:
+    type: map
+    required: true
+    description: "Positional arguments keyed by name, with type and meaning"
+  options:
+    type: map
+    required: true
+    description: "Options keyed by flag, with type, default and meaning"
+  output:
+    type: map
+    required: true
+    description: "What goes to stdout, stderr and files"
+  exit_codes:
+    type: map
+    required: true
+    description: "Exit code to meaning"
+  raises:
+    type: ref_list
+    description: "Error components that end this command"
+  calls:
+    type: ref_list
+    description: "Contracts this command calls"

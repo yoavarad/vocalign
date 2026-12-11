@@ -1,0 +1,17 @@
+$schema: ydk:schema:entity
+id: ydk:entity:scorer/AppliedBend
+description: "One bend the chosen alignment uses."
+fields:
+  kind:
+    type: enum
+    values: [split, merge_next, pickup_add, pickup_drop]
+    required: true
+    description: "Bend kind"
+  slot_index:
+    type: integer
+    required: true
+    description: "Slot carrying the bend permission"
+  penalty:
+    type: number
+    required: true
+    description: "Penalty from the preset"

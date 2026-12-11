@@ -1,0 +1,16 @@
+$schema: ydk:schema:req
+id: ydk:req:scorer/stress-clash
+description: "Hard rule 3 and its soft part: stress is judged per word on the chosen alignment."
+type: business-rule
+priority: critical
+rule: |
+  For each word, take the effective strength of its stressed syllable (X). Each unstressed syllable that is not a prefix syllable (ydk:req:phonology/prefix-syllable) and whose effective strength Y is stronger than X is a clash. Y strong: the clash fails the line. Y normal: the clash adds the preset's normal_clash_penalty. A one-syllable word never clashes. Effective strengths follow ydk:req:song/bend-kinds; order weak < normal < strong.
+failure_behavior: "A strong clash makes the line fail; normal clashes add soft penalty; all clashes are listed."
+related_components:
+  - ydk:entity:scorer/StressClash
+  - ydk:entity:scorer/Preset
+  - ydk:req:phonology/prefix-syllable
+acceptance_criteria:
+  - "Word stressed on its second syllable, first syllable on a strong slot, second on normal: fail with one clash, outcome fail."
+  - "Same word on normal then weak: pass with one clash, outcome penalty, soft penalty 2 under song feel."
+  - "Prefix syllable on a strong slot, stressed syllable on weak: no clash."

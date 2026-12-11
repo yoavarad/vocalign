@@ -1,0 +1,17 @@
+$schema: ydk:schema:exception
+id: ydk:exception:scorer/PresetInvalid
+description: "The requested preset does not exist or its file breaks ydk:entity:scorer/Preset constraints."
+exception: "PresetInvalid(VocalignError)"
+code: PRESET_INVALID
+exit_code: 2
+detail_template: "preset '${name}': ${reason}"
+payload:
+  name: "requested preset id"
+  reason: "unknown preset, or the first constraint broken"
+  available: "list of shipped preset ids"
+triggers:
+  - "No shipped preset has this id"
+  - "A shipped preset file is malformed (caught by a unit test before release)"
+related:
+  - ydk:contract:scorer/Scorer
+  - ydk:cli:vocalign/score

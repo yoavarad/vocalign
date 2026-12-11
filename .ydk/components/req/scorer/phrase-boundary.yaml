@@ -1,0 +1,14 @@
+$schema: ydk:schema:req
+id: ydk:req:scorer/phrase-boundary
+description: "Hard rule 2: no Hebrew word crosses a phrase boundary."
+type: business-rule
+priority: critical
+rule: |
+  Inside a line, a phrase boundary lies just before every slot with phrase_start, except the line's first slot. A word crosses a boundary when the chosen alignment puts some of its syllables before the boundary and some at or after it. An added pickup syllable belongs after the boundary of the slot it precedes. The rule fails when any word crosses.
+failure_behavior: "Line status fail; crossing word positions listed in crossing_words."
+related_components:
+  - ydk:entity:song/Slot
+  - ydk:entity:scorer/LineScore
+acceptance_criteria:
+  - "Slots 0-5 with phrase_start on slot 3 and a 2-syllable word on slots 2-3: fail, crossing_words [that word]."
+  - "The same line where an alignment with a bend avoids the crossing: pass, and that alignment is chosen."

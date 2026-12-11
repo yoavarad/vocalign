@@ -1,0 +1,19 @@
+$schema: ydk:schema:req
+id: ydk:req:phonology/unreadable-word
+description: "A word the tool cannot read is shown as could-not-read, never as pass or fail."
+type: business-rule
+priority: critical
+rule: |
+  1. A word is unreadable when, after the punctuation retry of ydk:req:phonology/line-call, its token has no vowel (no_vowel), no stress mark (no_stress), or the line's token count did not match (word_count_mismatch).
+  2. A pronunciation override for the word makes it readable regardless of the tool output.
+  3. A line with any unreadable word gets status unreadable: no hard rule is evaluated (all three not_evaluated), its rhyme sound is missing, and one unreadable_word warning names each such word and suggests adding a pronunciation override.
+  4. Unreadable words are never guessed or skipped silently.
+failure_behavior: "Line status unreadable plus warnings; the run continues with other lines."
+related_components:
+  - ydk:entity:phonology/WordSounds
+  - ydk:entity:scorer/LineScore
+  - ydk:entity:scorer/Warning
+  - ydk:entity:song/PronunciationOverride
+acceptance_criteria:
+  - "A stub token with no vowel yields readable false, reason no_vowel, and line status unreadable."
+  - "The same word with an override is readable and the line is scored normally."

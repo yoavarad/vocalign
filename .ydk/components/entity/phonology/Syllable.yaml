@@ -1,0 +1,17 @@
+$schema: ydk:schema:entity
+id: ydk:entity:phonology/Syllable
+description: "One Hebrew syllable of a word form: exactly one vowel. Split rules in [ydk:req:phonology/syllable-split]."
+fields:
+  phonemes:
+    type: string
+    required: true
+    constraints: "sound-tool phoneme symbols, no stress mark, one vowel from a e i o u; only a syllable that absorbed a furtive patah (ydk:req:phonology/optional-syllables) holds two vowel letters"
+    description: "Sounds of the syllable"
+  stressed:
+    type: boolean
+    required: true
+    description: "True for the one stressed syllable of the form"
+  prefix:
+    type: boolean
+    required: true
+    description: "True when this is a neutral prefix syllable (ydk:req:phonology/prefix-syllable)"

@@ -1,0 +1,36 @@
+$schema: ydk:schema:contract
+id: ydk:contract:scorer/Scorer
+description: "Rules-only scorer for step 1 (ADR 0005). Depends on the song model and the Phonology contract only; knows no translator. Module vocalign.scorer (proposed)."
+methods:
+  load_preset:
+    description: "Load a named preset shipped with the package"
+    params:
+      name: {type: "string", description: "Preset id, default song-feel"}
+    returns: {type: "ydk:entity:scorer/Preset", description: "Preset"}
+    raises:
+      - ydk:exception:scorer/PresetInvalid
+  score_line:
+    description: "Hard rules, alignment and line soft penalty for one Hebrew line against one song model line"
+    params:
+      song: {type: "ydk:entity:song/Song", description: "Song model"}
+      line_id: {type: "string", description: "Target line"}
+      hebrew: {type: "string", description: "Hebrew text"}
+      preset: {type: "ydk:entity:scorer/Preset", description: "Weights"}
+    returns: {type: "ydk:entity:scorer/LineScore", description: "Line result"}
+    raises:
+      - ydk:exception:phonology/PhonologyUnavailable
+  grade_rhyme:
+    description: "Grade two rhyme sounds per ydk:req:scorer/rhyme-grade"
+    params:
+      a: {type: "ydk:entity:phonology/RhymeSound", description: "First line ending"}
+      b: {type: "ydk:entity:phonology/RhymeSound", description: "Second line ending"}
+    returns: {type: "enum rich | plain | weak | none", description: "Grade"}
+  score_draft:
+    description: "Score every draft line and every locked line, grade rhyme groups, total the penalties"
+    params:
+      song: {type: "ydk:entity:song/Song", description: "Song model"}
+      draft: {type: "ydk:entity:scorer/Draft", description: "Hebrew per line"}
+      preset: {type: "ydk:entity:scorer/Preset", description: "Weights"}
+    returns: {type: "ydk:entity:scorer/ScoreReport", description: "Full report"}
+    raises:
+      - ydk:exception:phonology/PhonologyUnavailable

@@ -1,0 +1,13 @@
+$schema: ydk:schema:nfr
+id: ydk:nfr:system/offline
+description: >-
+  Song text never leaves the machine in step 1: no network use at run time. Limit: zero network connections during score and phonology-test runs.
+category: security
+target: 0
+unit: connections
+measurement: "Socket creation attempts during a run."
+test_method: "End-to-end test runs ydk:cli:vocalign/score with socket creation patched to raise; the run must succeed."
+applies_to:
+  - ydk:cli:vocalign/score
+  - ydk:cli:vocalign/phonology-test
+  - ydk:lib:phonology/renikud

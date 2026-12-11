@@ -35,6 +35,10 @@ fields:
     type: integer
     required: true
     description: "Words the tool could not read; each also counts as wrong on every measure"
+  optional_form_counts:
+    type: object
+    required: true
+    description: "Parts of the optional-set misses, counts only and no bar (ADR 0010): words_missing and missing_by_count (key forms the tool lacks, by syllable count against the tool's spoken form: fewer, same, more), words_extra and extra_by_rule (tool forms the key does not list, by the rule that made them). A word counts once per kind; unreadable words are not counted"
   misses:
     type: list
     required: true

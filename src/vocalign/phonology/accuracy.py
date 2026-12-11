@@ -14,7 +14,7 @@ from collections.abc import Sequence
 from fractions import Fraction
 from pathlib import Path
 from statistics import fmean
-from typing import Annotated, Literal, NamedTuple
+from typing import Annotated, Literal, NamedTuple, get_args
 
 import pydantic
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
@@ -27,6 +27,7 @@ from vocalign.errors import (
 )
 from vocalign.phonology.analysis import Phonology
 from vocalign.phonology.entities import LineSounds, ToolName, WordForm, WordSounds
+from vocalign.phonology.forms import FormRule, labelled_forms
 from vocalign.phonology.normalize import normalize_line, strip_punctuation
 from vocalign.phonology.syllables import STRESS, VOWELS
 from vocalign.song.validity import Problem, _pointer, _structure_problems
@@ -50,6 +51,7 @@ HIDDEN_PATH = "<test set file>"
 
 Category = Literal["everyday", "slang", "names", "vocal_shva", "hataf", "furtive_patah"]
 Failure = Literal["syllables", "stress", "optional_set", "sound", "unreadable"]
+MissingKind = Literal["fewer_syllables", "same_syllables", "more_syllables"]
 WRONG: frozenset[Failure] = frozenset(
     ("syllables", "stress", "optional_set", "unreadable")
 )
@@ -92,6 +94,20 @@ class Miss(_Model):
     failed: list[Failure]
 
 
+class FormCounts(_Model):
+    """Parts of the optional-set misses (ADR 0010): counts only, no bar.
+
+    Words whose key lists a form the tool lacks, split by that form's syllable
+    count against the tool's spoken form, and words with a tool form the key
+    does not list, split by the rule that made it. A word counts once per kind.
+    """
+
+    words_missing: int
+    missing_by_count: dict[MissingKind, int]
+    words_extra: int
+    extra_by_rule: dict[FormRule, int]
+
+
 class AccuracyReport(_Model):
     """ydk:entity:phonology/AccuracyReport: no Hebrew text and no timing."""
 
@@ -103,6 +119,7 @@ class AccuracyReport(_Model):
     optional_sets: Measure
     sound_errors: int
     unreadable: int
+    optional_form_counts: FormCounts
     misses: list[Miss]
     passed: bool
 
@@ -365,6 +382,29 @@ def _failures(word: tuple[str, ...], sounds: WordSounds) -> list[Failure]:
     return failed
 
 
+def _form_kinds(
+    word: tuple[str, ...], sounds: WordSounds
+) -> tuple[set[MissingKind], set[FormRule]]:
+    """Kinds of missing and extra forms of one readable word."""
+    user = {_key(form): form for form in map(_user_form, word)}
+    rules = labelled_forms(sounds.forms[0], sounds.normalized, sounds.written)
+    tool = {
+        _key(_tool_form(form)): rule
+        for (rule, _), form in zip(rules, sounds.forms, strict=True)
+    }
+    spoken = len(sounds.forms[0].syllables)
+    missing: set[MissingKind] = {
+        "fewer_syllables"
+        if len(form.phonemes) < spoken
+        else "more_syllables"
+        if len(form.phonemes) > spoken
+        else "same_syllables"
+        for key, form in user.items()
+        if key not in tool
+    }
+    return missing, {rule for key, rule in tool.items() if key not in user}
+
+
 def _measure(right: int, total: int) -> Measure:
     return Measure(
         right=right,
@@ -384,12 +424,22 @@ def count_measures(
     misses: list[Miss] = []
     words = optional_total = 0
     wrong: Counter[str] = Counter()
+    missing: Counter[MissingKind] = Counter()
+    extra: Counter[FormRule] = Counter()
+    words_missing = words_extra = 0
     for hand, line_sounds in zip(lines, sounds, strict=True):
         for j, (word, word_sounds) in enumerate(
             zip(hand.words, line_sounds.words, strict=True)
         ):
             words += 1
-            optional_total += len(word.forms) > 1 or len(word_sounds.forms) > 1
+            in_population = len(word.forms) > 1 or len(word_sounds.forms) > 1
+            optional_total += in_population
+            if in_population and word_sounds.readable:
+                lacks, adds = _form_kinds(word.forms, word_sounds)
+                missing.update(lacks)
+                extra.update(adds)
+                words_missing += bool(lacks)
+                words_extra += bool(adds)
             failed = _failures(word.forms, word_sounds)
             wrong.update(failed)
             if failed:
@@ -406,6 +456,12 @@ def count_measures(
         optional_sets=optional_sets,
         sound_errors=wrong["sound"],
         unreadable=wrong["unreadable"],
+        optional_form_counts=FormCounts(
+            words_missing=words_missing,
+            missing_by_count={kind: missing[kind] for kind in get_args(MissingKind)},
+            words_extra=words_extra,
+            extra_by_rule={rule: extra[rule] for rule in get_args(FormRule)},
+        ),
         misses=misses,
         passed=syllables.passed and stress.passed and optional_sets.passed,
     )

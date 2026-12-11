@@ -119,7 +119,7 @@ def _word_sounds(
             source="tool",
         )
     else:
-        forms = optional_forms(result, normalized)
+        forms = optional_forms(result, normalized, word)
         source = "tool"
     prefix_syllable = override.prefix_syllable if override is not None else None
     forms = mark_prefix(forms, normalized, prefix_syllable)

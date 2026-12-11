@@ -4,7 +4,7 @@ description: "Hard rule 1 and the alignment search: the Hebrew syllables must fi
 type: business-rule
 priority: critical
 rule: |
-  1. Form combinations: one form per word. Try them in this order: all spoken forms first; then by fewest optional syllables dropped in total; then by word position, left to right. Stop after the preset's max_form_combinations and add a search_truncated warning if combinations remain; if no tried combination fits, the rule fails per rule 5.
+  1. Form combinations: one form per word. Try them in this order: by fewest optional syllables dropped in total, so all fullest forms first (optional_dropped counts from the word's fullest form, ADR 0010); then by word position, left to right. Stop after the preset's max_form_combinations and add a search_truncated warning if combinations remain; if no tried combination fits, the rule fails per rule 5.
   2. For each combination, an alignment may use each bend permission or not, and places the syllables, in order, on the slots in order: a plain slot takes 1, a split slot 2, a merge_next pair 1, a pickup_drop slot 0, and a pickup_add adds 1 weak syllable before its slot (ydk:req:song/bend-kinds).
   3. The rule passes when at least one combination has an alignment that uses every syllable and every slot. Any combination that fits passes without penalty for its optional syllables.
   4. Among all fitting pairs of combination and alignment, the chosen one minimises, in order: words crossing a phrase boundary; stress clashes on strong slots; soft penalty (bends plus clashes on normal slots); total optional syllables dropped; then the earliest bend positions.

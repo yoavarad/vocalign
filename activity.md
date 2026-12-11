@@ -7,3 +7,4 @@
 - 2026-12-08: JamendoLyrics word-onset check (20 English songs) run and reviewed; independent check for #7, which stays open.
 - 2026-12-08: Syllable label suggester built and reviewed (#11). Practice song: 417 labels, 140 marked "?". Labels not yet checked by ear or imported into Audacity.
 - 2026-12-08: Step 0.2 local models compared and rated (#4). User accepted DictaLM 2.0 7B Q4_K_M, on weak evidence (natural 6/10 against 3/10, p = 0.37). Hand-counted syllable hits after recount: 7B 0/10, 1.7B 1/10 (first counts 0/10 each); rows 4 and 9 unresolved.
+- 2026-12-11: Step 0.5 audio alignment measured on the practice song (#7). User corrected all 417 labels in about 50 minutes (34 changed). Median 20 ms, p90 185 ms; every section passes the 150 ms limit (optimistic: labels are corrected suggestions). Separation good and pitch about 90 % right, both by ear. Step 0 done once the repeat at about 3:31 is checked.

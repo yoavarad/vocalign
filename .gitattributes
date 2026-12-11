@@ -1,1 +1,2 @@
 activity.md merge=union
+tests/fixtures/e2e/** text eol=lf

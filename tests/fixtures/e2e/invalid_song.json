@@ -1,0 +1,27 @@
+{
+  "format_version": 1,
+  "title": "Broken Fixture Song",
+  "voice": {"singer": "male", "addressee": "female"},
+  "sections": [
+    {
+      "id": "verse",
+      "name": "Verse",
+      "lines": [
+        {
+          "id": "v-l1",
+          "english": "day",
+          "slots": [
+            {"english_syllable": "day", "notes": [{"pitch": 60, "onset": 0.0, "length": 0.5}], "strength": "loud", "phrase_start": true}
+          ]
+        },
+        {
+          "id": "v-l1",
+          "english": "night",
+          "slots": [
+            {"english_syllable": "night", "notes": [{"pitch": 60, "onset": 1.0, "length": 0.5}], "strength": "strong", "phrase_start": true}
+          ]
+        }
+      ]
+    }
+  ]
+}

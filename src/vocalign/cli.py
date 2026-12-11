@@ -12,6 +12,9 @@ from vocalign.phonology.accuracy import (
     p95,
     run_lines,
 )
+from vocalign.scorer import ScoreReport, load_preset, report_json, score_draft
+from vocalign.scorer.preset import DEFAULT_PRESET
+from vocalign.song.store import load_draft, load_song
 
 BUILT_TOOLS = ["renikud"]  # phonikud joins once its adapter is built
 
@@ -34,11 +37,15 @@ def build_parser() -> argparse.ArgumentParser:
         help="print the traceback of internal errors",
     )
     commands = parser.add_subparsers(dest="command")
-    commands.add_parser(
+    score = commands.add_parser(
         "score",
         parents=[common],
-        help="score a Hebrew draft against a song model (not yet available)",
+        help="score a Hebrew draft against a song model",
     )
+    score.add_argument("song", metavar="SONG", help="song model JSON")
+    score.add_argument("draft", metavar="DRAFT", help="draft JSON")
+    score.add_argument("--preset", default=DEFAULT_PRESET, help="preset id")
+    score.add_argument("--out", help="write the report JSON here instead of stdout")
     test = commands.add_parser(
         "phonology-test",
         parents=[common],
@@ -55,6 +62,40 @@ def build_parser() -> argparse.ArgumentParser:
 def _summary(name: str, measure: Measure) -> str:
     verdict = "PASS" if measure.passed else "FAIL"
     return f"{name}: {measure.right}/{measure.total} {measure.percent:.2f}% {verdict}\n"
+
+
+def _score(args: argparse.Namespace) -> int:
+    """ydk:cli:vocalign/score: load, score, write the report, print one summary."""
+    song = load_song(args.song)
+    draft = load_draft(args.draft, song)
+    preset = load_preset(args.preset)
+    report = score_draft(song, draft, preset, Phonology(make_sound_tool("renikud")))
+    text = report_json(report)
+    if args.out is None:
+        # Bytes, so the report is UTF-8 with LF line ends on every platform.
+        buffer = getattr(sys.stdout, "buffer", None)
+        if buffer is None:
+            sys.stdout.write(text)
+        else:
+            sys.stdout.flush()
+            buffer.write(text.encode("utf-8"))
+            buffer.flush()
+    else:
+        write_text(args.out, text)
+    sys.stderr.write(_score_summary(report))
+    return EXIT_OK
+
+
+def _score_summary(report: ScoreReport) -> str:
+    counts = report.counts
+    dropped = sum(group.dropped for group in report.rhyme_groups)
+    return (
+        f"lines: {counts['pass']} pass, {counts['fail']} fail, "
+        f"{counts['unreadable']} unreadable, "
+        f"{counts['accepted_locked']} accepted_locked; "
+        f"rhyme groups dropped: {dropped}; "
+        f"soft penalty total: {report.soft_penalty_total}\n"
+    )
 
 
 def _phonology_test(args: argparse.Namespace) -> int:
@@ -80,9 +121,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
+        if args.command == "score":
+            return _score(args)
         if args.command == "phonology-test":
             return _phonology_test(args)
-        # score is not wired yet.
         parser.print_usage(sys.stderr)
         return EXIT_INVALID_INPUT
     except Exception as exc:

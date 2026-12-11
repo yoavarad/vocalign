@@ -23,6 +23,11 @@ def test_song_feel_numbers_match_scorer_spec() -> None:
         },
         normal_clash_penalty=2,
         max_form_combinations=256,
+        story_weight=4,
+        story_floor_penalty=20,
+        story_contradiction_limit=0.5,
+        story_similarity_floor=0.5,
+        naturalness_weight=0.5,
     )
 
 
@@ -71,6 +76,13 @@ def _song_feel_data() -> dict[str, object]:
         ({"max_form_combinations": 4097}, "max_form_combinations"),
         ({"min_rhyme_grade": "none"}, "min_rhyme_grade"),
         ({"extra": 1}, "extra"),
+        ({"story_weight": -1}, "story_weight"),
+        ({"story_floor_penalty": -1}, "story_floor_penalty"),
+        ({"story_contradiction_limit": 1.1}, "story_contradiction_limit"),
+        ({"story_contradiction_limit": -0.1}, "story_contradiction_limit"),
+        ({"story_similarity_floor": 1.1}, "story_similarity_floor"),
+        ({"story_similarity_floor": -1.1}, "story_similarity_floor"),
+        ({"naturalness_weight": -0.5}, "naturalness_weight"),
     ],
 )
 def test_malformed_preset_file_raises_first_broken_constraint(

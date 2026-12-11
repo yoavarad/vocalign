@@ -2,8 +2,8 @@
 
 ydk:entity:scorer/LineScore; ydk:req:scorer/locked-lines; ydk:req:scorer/kept-text;
 ydk:req:scorer/failure-order; ydk:req:scorer/deferred-soft-scores;
-ydk:req:phonology/unreadable-word. Report assembly and warnings come later (#51):
-this module records the facts they need on LineAnalysis.
+ydk:req:phonology/unreadable-word. Line-level warnings are built here; report
+assembly (vocalign.scorer.report) uses the other facts recorded on LineAnalysis.
 """
 
 import re
@@ -12,7 +12,7 @@ from typing import Literal, NamedTuple, Protocol
 
 from pydantic import BaseModel, ConfigDict
 
-from vocalign.phonology import LineSounds, RhymeSound
+from vocalign.phonology import LineSounds, RhymeSound, ToolName
 from vocalign.phonology.normalize import strip_punctuation
 from vocalign.scorer.alignment import AppliedBend, SlotAssignment
 from vocalign.scorer.forms import enumerate_form_combinations
@@ -76,6 +76,8 @@ class LineAnalysis(NamedTuple):
     unreadable_words: tuple[tuple[int, str], ...]  # (word position, written word)
     kept_text_missing: tuple[str, ...]
     search_truncated: bool
+    tool: ToolName
+    words: tuple[str, ...]  # normalized words, for override matching
 
 
 class LinePhonology(Protocol):
@@ -107,6 +109,7 @@ def analyse_line(
     ]
     missing = _missing_kept_text(line, pieces)
     unreadable = tuple((i, w.written) for i, w in enumerate(words) if not w.readable)
+    normalized = tuple(w.normalized for w in words)
     if unreadable:
         score = LineScore(
             line_id=line_id,
@@ -126,8 +129,11 @@ def analyse_line(
             soft=_soft(0.0, 0.0),
             soft_penalty=0.0,
             rank_key=(UNREADABLE_RANK, 0, 0, 0.0),
+            warnings=_warnings(line_id, unreadable, missing, False),
         )
-        return LineAnalysis(score, None, unreadable, missing, False)
+        return LineAnalysis(
+            score, None, unreadable, missing, False, sounds.tool, normalized
+        )
     search = enumerate_form_combinations(words, preset.max_form_combinations)
     rules = check_line(line, words, search.combinations, preset)
     broken = "fail" in (rules.syllable_count, rules.phrase_boundary, rules.stress)
@@ -162,9 +168,12 @@ def analyse_line(
             strong,
             rules.soft_penalty,
         ),
+        warnings=_warnings(line_id, (), missing, search.truncated),
     )
     ending = words[-1].rhyme_sound if words else None
-    return LineAnalysis(score, ending, (), missing, search.truncated)
+    return LineAnalysis(
+        score, ending, (), missing, search.truncated, sounds.tool, normalized
+    )
 
 
 def score_line(
@@ -224,6 +233,42 @@ def _missing_kept_text(line: Line, words: Sequence[str]) -> tuple[str, ...]:
         ):
             missing.append(kept.hebrew)
     return tuple(missing)
+
+
+def _warnings(
+    line_id: str,
+    unreadable: Sequence[tuple[int, str]],
+    missing: Sequence[str],
+    truncated: bool,
+) -> tuple[ScoreWarning, ...]:
+    """Line-level warnings: unreadable_word, kept_text_missing, search_truncated."""
+    warnings = [
+        ScoreWarning(
+            code="unreadable_word",
+            line_id=line_id,
+            message=f"Line {line_id}: word {position + 1} ('{written}') could not "
+            "be read; add a pronunciation override for it.",
+        )
+        for position, written in unreadable
+    ]
+    warnings += [
+        ScoreWarning(
+            code="kept_text_missing",
+            line_id=line_id,
+            message=f"Line {line_id} does not contain its kept text '{kept}'.",
+        )
+        for kept in missing
+    ]
+    if truncated:
+        warnings.append(
+            ScoreWarning(
+                code="search_truncated",
+                line_id=line_id,
+                message=f"Line {line_id} has more word-form combinations than the "
+                "preset tries; pin word forms with a pronunciation override.",
+            )
+        )
+    return tuple(warnings)
 
 
 def _soft(bends: float, stress: float) -> dict[str, float | NotScored]:

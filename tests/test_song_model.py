@@ -478,3 +478,43 @@ def test_infinite_note_length_is_rejected() -> None:
         line1(data)["slots"][0]["notes"][0]["length"] = float("inf")
 
     assert broken(change) == [f"{LINE1}/slots/0/notes/0/length"]
+
+
+def test_structure_and_cross_field_problems_are_reported_together() -> None:
+    def change(data: dict[str, Any]) -> None:
+        line1(data)["slots"][0]["notes"][0]["pitch"] = "60"
+        line2(data)["id"] = "v1-l1"
+        data["pronunciation_overrides"][1]["line_id"] = "v1-l1"
+
+    assert broken(change) == [
+        f"{LINE1}/slots/0/notes/0/pitch",
+        f"{LINE2}/id",
+    ]
+
+
+def test_cross_field_checks_skip_values_with_the_wrong_type() -> None:
+    def change(data: dict[str, Any]) -> None:
+        line1(data)["slots"] = "not a list"
+        data["sections"][1]["lines"][0]["id"] = 7
+        data["pronunciation_overrides"][0]["forms"] = 3
+
+    assert broken(change) == [
+        f"{LINE1}/slots",
+        "/sections/1/lines/0/id",
+        "/pronunciation_overrides/0/forms",
+    ]
+
+
+def test_unhashable_values_do_not_crash_cross_field_checks() -> None:
+    def change(data: dict[str, Any]) -> None:
+        line1(data)["id"] = ["v1-l1"]
+        line1(data)["rhyme_group"] = {"label": "A"}
+
+    assert broken(change) == [f"{LINE1}/id", f"{LINE1}/rhyme_group"]
+
+
+def test_merge_next_before_a_null_slot_is_not_called_last_in_line() -> None:
+    def change(data: dict[str, Any]) -> None:
+        line1(data)["slots"][2] = None
+
+    assert broken(change) == [f"{LINE1}/slots/2"]

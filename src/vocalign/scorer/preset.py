@@ -86,7 +86,9 @@ def preset_from_json(name: str, text: str) -> Preset:
         error = exc.errors()[0]
         where = ".".join(str(part) for part in error["loc"]) or "preset"
         raise PresetInvalid(
-            name, f"{where}: {error['msg']}", shipped_presets()
+            name,
+            f"{where}: {error['msg'].removeprefix('Value error, ')}",
+            shipped_presets(),
         ) from None
     if preset.name != name:
         raise PresetInvalid(name, f"name: file says '{preset.name}'", shipped_presets())

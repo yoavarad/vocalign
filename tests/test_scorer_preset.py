@@ -81,6 +81,7 @@ def test_malformed_preset_file_raises_first_broken_constraint(
         preset_from_json("song-feel", json.dumps(data))
     assert info.value.name == "song-feel"
     assert where in info.value.reason
+    assert "Value error" not in info.value.reason
 
 
 def test_preset_file_name_must_match_its_id() -> None:

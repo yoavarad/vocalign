@@ -27,6 +27,8 @@ def enumerate_form_combinations(words: Sequence[WordSounds], limit: int) -> Form
     Best-first search over each word's forms ranked by syllables dropped, so the
     full product is never built.
     """
+    if limit < 1:
+        raise ValueError(f"limit must be at least 1, got {limit}")
     ranked = [
         sorted(
             range(len(word.forms)), key=lambda i, w=word: w.forms[i].optional_dropped

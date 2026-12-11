@@ -3,7 +3,11 @@
 Words are fixed WordSounds, as a stub phonology would return them.
 """
 
+import itertools
+import random
 import time
+
+import pytest
 
 from vocalign.phonology import Syllable, WordForm, WordSounds
 from vocalign.scorer import enumerate_form_combinations
@@ -102,3 +106,33 @@ def test_large_search_space_is_not_fully_enumerated() -> None:
     assert time.perf_counter() - start < 2
     assert len(search.combinations) == 4096
     assert search.truncated is True
+
+
+def _oracle(drops: list[list[int]]) -> list[tuple[int, ...]]:
+    """Every combination, sorted by the spec order written out directly."""
+
+    def order(combination: tuple[int, ...]) -> tuple[object, ...]:
+        per_word = [drops[w][i] for w, i in enumerate(combination)]
+        return (sum(per_word), [-d for d in per_word], combination)
+
+    return sorted(itertools.product(*(range(len(d)) for d in drops)), key=order)
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_order_matches_brute_force_sort_at_every_limit(seed: int) -> None:
+    rng = random.Random(seed)
+    drops = [
+        [0, *(rng.randint(0, 3) for _ in range(rng.randint(0, 3)))]
+        for _ in range(rng.randint(1, 4))
+    ]
+    expected = _oracle(drops)
+    words = [word(*d) for d in drops]
+    for limit in {1, 2, len(expected) - 1, len(expected), len(expected) + 1} - {0}:
+        search = enumerate_form_combinations(words, limit=limit)
+        assert search.combinations == expected[:limit]
+        assert search.truncated is (limit < len(expected))
+
+
+def test_limit_below_one_is_rejected() -> None:
+    with pytest.raises(ValueError, match="limit"):
+        enumerate_form_combinations([word(0)], limit=0)

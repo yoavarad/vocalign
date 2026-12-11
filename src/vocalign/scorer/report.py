@@ -9,7 +9,13 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict
 
 from vocalign.phonology import ToolName
-from vocalign.scorer.line import LineAnalysis, LinePhonology, LineScore, analyse_draft
+from vocalign.scorer.line import (
+    LineAnalysis,
+    LinePhonology,
+    LineScore,
+    SoftScoring,
+    analyse_draft,
+)
 from vocalign.scorer.preset import Preset
 from vocalign.scorer.rhyme import RhymeGroupScore, score_rhyme_groups
 from vocalign.scorer.warning import ScoreWarning
@@ -35,10 +41,18 @@ class ScoreReport(BaseModel):
 
 
 def score_draft(
-    song: Song, draft: Draft, preset: Preset, phonology: LinePhonology
+    song: Song,
+    draft: Draft,
+    preset: Preset,
+    phonology: LinePhonology,
+    soft_scorer: SoftScoring | None = None,
 ) -> ScoreReport:
-    """Score every draft and locked line, grade rhyme groups, total the penalties."""
-    analyses = analyse_draft(song, draft, preset, phonology)
+    """Score every draft and locked line, grade rhyme groups, total the penalties.
+
+    A soft scorer fills the story and naturalness values; without one the report is
+    exactly step 1's.
+    """
+    analyses = analyse_draft(song, draft, preset, phonology, soft_scorer)
     groups, warnings = score_rhyme_groups(
         song, {a.score.line_id: a.ending for a in analyses}, preset
     )

@@ -6,6 +6,6 @@ category: performance
 target: 100
 unit: ms
 measurement: "Wall time of score_line with a stub phonology returning fixed word sounds."
-test_method: "Unit timing test on generated fixtures (20 slots, all bend permissions, 4 and 8 two-form words), 50 repetitions."
+test_method: "Unit timing test on generated fixtures (20 slots granting a realistic handful of bends, 6, covering all four kinds; 4 and 8 two-form words), 50 repetitions. Fits grow exponentially with granted bends that cancel out, so the fixture does not grant every legal bend; ydk:req:scorer/syllable-count rule 4 is met by a cost-aware search (#44), not by listing every fit."
 applies_to:
   - ydk:contract:scorer/Scorer

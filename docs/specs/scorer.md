@@ -67,7 +67,7 @@ Scoring a whole draft [ydk:entity:scorer/Draft] gives one [ydk:entity:scorer/Sco
 
 ## Speed
 
-Step 2 will score many candidates per line, so a typical line (up to 20 slots, up to 16 form combinations) must score in at most 100 ms at P95 without phonology time, and the worst case (256 combinations) within 2 s [ydk:nfr:scorer/line-latency].
+Step 2 will score many candidates per line, so a typical line (up to 20 slots, up to 16 form combinations) must score in at most 100 ms at P95 without phonology time, and the worst case (256 combinations) within 2 s [ydk:nfr:scorer/line-latency]. The target is timed on a line granting a realistic handful of bends (six), not every legal bend: the number of fitting alignments grows exponentially with bends that cancel each other out, so the best alignment is found with a search that weighs the choice rules as it goes, not by listing every fit.
 
 ## Tests
 

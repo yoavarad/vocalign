@@ -12,3 +12,4 @@
 - 2026-12-11: Step 1 package scaffold (uv, ruff, ty, pytest, CI) (#32).
 - 2026-12-11: Phonology core: SoundTool seam, line normalization, one call per line with punctuation retry, syllable split, could-not-read words (#35).
 - 2026-12-11: Song model entities, validity and bend rules with full problem list, override lookup (#33).
+- 2026-12-11: SongModelStore: load song and draft files, draft checks with full problem list (#34).

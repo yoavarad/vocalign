@@ -11,9 +11,12 @@ from vocalign.song.model import (
     Voice,
     find_override,
 )
+from vocalign.song.store import Draft, DraftInvalid, load_draft, load_song
 from vocalign.song.validity import Problem, SongModelInvalid, parse_song
 
 __all__ = [
+    "Draft",
+    "DraftInvalid",
     "KeptText",
     "Line",
     "Note",
@@ -25,5 +28,7 @@ __all__ = [
     "SongModelInvalid",
     "Voice",
     "find_override",
+    "load_draft",
+    "load_song",
     "parse_song",
 ]

@@ -267,3 +267,28 @@ The assistant's proposal (**unverified** on real lyrics). It does not change the
 4. Send ordinary punctuation as written. Remove vowel marks before the call.
 5. If a word comes back with no stress mark or no vowel, show it as "could not read", not as pass or fail.
 6. Score the 50-line test through this same call.
+
+## Step 1 accuracy run: ReNikud on the 50-line set (2026-12-11)
+
+Set: 50 new lines, 291 words. By category: everyday 13, slang 5, names 5, vocal shva 13, hataf 7, furtive patah 7. 87 words have more than one form in the answer key. Claude suggested the key without running any sound tool, and the user reviewed it before the run (ADR 0009). The run used no overrides and the same line call as scoring.
+
+| Measure | Right / total | Percent | Bar | Result |
+|---|---|---|---|---|
+| Syllables (spoken form) | 277 / 291 | 95.19% | 95% | PASS |
+| Stress | 281 / 291 | 96.56% | 95% | PASS |
+| Optional-syllable sets | 31 / 115 | 26.96% | 95% | FAIL |
+
+Sound errors (no bar): 31 words. Unreadable words: 0. Time per line on CPU: mean 0.036 s, P95 0.055 s.
+
+The 84 optional-set misses break down as follows (counts only):
+- 50: the key lists a full and a shortened form, often formal and colloquial, that the rules do not produce.
+- 28: the rules added a form the key does not list.
+- 6: other variants with the same syllable count, mostly readings that depend on gender or stress.
+
+**Verdict (user decision, 2026-12-11).** The bars are not changed after the run.
+- ReNikud is kept: it passes syllables and stress.
+- The optional-syllable failure comes from vocalign's form rules, not from the sound tool, which returns one form per word. The Phonikud fallback (#42) would use the same rules, so it is closed as not addressing the failure.
+- Next, the optional-form rules are reworked and then measured on a new 50-line set, written and hand-checked before any tool output. They are not tuned to this set, which is now spent for the optional measure.
+- Until a rework passes, step 1 relies on overrides for optional forms.
+
+**Later research direction (user note).** Build or train a better model that outputs a word's allowed sung forms directly, optional syllables included, instead of one form plus rules.

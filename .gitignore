@@ -7,3 +7,4 @@ ratings/
 *.m4a
 .superpowers/
 .ydk/cache/
+__pycache__/

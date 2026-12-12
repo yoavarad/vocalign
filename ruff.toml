@@ -6,4 +6,4 @@ force-exclude = true
 # The command entry point maps every unexpected error to exit 1 (ydk:crosscut:cli/conventions).
 "src/vocalign/cli.py" = ["BLE001"]
 # Test names say what they check.
-"tests/**" = ["D103"]
+"tests/**" = ["D100", "D101", "D102", "D103", "D105"]

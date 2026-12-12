@@ -15,7 +15,7 @@ from vocalign.song.model import HEBREW_LETTERS
 from vocalign.song.store import _load_json
 from vocalign.song.validity import Problem, _pointer, _structure_problems
 
-_VOWEL_MARKS = re.compile("[֑-ׇֽֿׁׂׅׄ]")
+_VOWEL_MARKS = re.compile("[\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7]")
 _HEBREW_LETTER = re.compile(f"[{HEBREW_LETTERS}]")
 
 

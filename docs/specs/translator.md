@@ -44,7 +44,7 @@ The soft scorer [ydk:contract:softscore/SoftScorer] adds the two model-based sco
 3. a contradiction at or above the preset limit marks the story reversed, a similarity below the preset floor marks it lost;
 4. the penalty grows as similarity falls, and a suspect section adds the heavy story floor penalty.
 
-The result is a [ydk:entity:softscore/StoryCheck]. A lost or reversed story is penalised heavily and flagged, never rejected: it never changes a line's pass or fail, and the suspect section is shown with its back-translation, because detection is unreliable (design part 3). Both story models are **(proposed)** and are chosen by the research task [ydk:req:softscore/story-model-selection], which also sets the two limits before any measurement.
+The result is a [ydk:entity:softscore/StoryCheck]. A lost or reversed story is penalised heavily and flagged, never rejected: it never changes a line's pass or fail, and the suspect section is shown with its back-translation, because detection is unreliable (design part 3). Both story models and the two limits were chosen by the research task [ydk:req:softscore/story-model-selection] (docs/research/story-models.md: cross-encoder/nli-deberta-v3-xsmall and sentence-transformers/all-MiniLM-L6-v2), approved by the user on 2026-12-13.
 
 **Known limit: self-grading.** The model that writes the Hebrew also back-translates it and grades its naturalness, so it may favour its own phrasing and read its own meaning back. Step 2 records this and checks it against the user's ratings at the decision point instead of adding a second model to the 6 GB GPU (ADR 0011 decision 1).
 
@@ -56,8 +56,8 @@ The result is a [ydk:entity:softscore/StoryCheck]. A lost or reversed story is p
 |---|---|
 | Story weight, per unit of lost similarity | 4 |
 | Story floor penalty, added to a suspect section | 20 |
-| Contradiction limit (placeholder until the research task) | 0.5 |
-| Similarity floor (placeholder until the research task) | 0.5 |
+| Contradiction limit (set by docs/research/story-models.md, approved) | 0.5 |
+| Similarity floor (set by docs/research/story-models.md, approved) | 0.65 |
 | Naturalness weight, per nat | 0.5 |
 
 With these numbers a suspect section costs more than dropping three rhyme groups, so an intact story outranks rhyme. Naturalness at 0.5 per nat gives roughly 1 to 2.5 per line, about a bend's cost, so it competes with bends and rhyme rather than dominating them (unverified); the ratings at the decision point are the check, and the weight is tuned after them.

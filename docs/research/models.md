@@ -88,6 +88,8 @@ Tested without a language model (**verified**): the callback on a fake byte-spli
 
 ## Setup
 
+This is the setup of the step 0 spike. To set up vocalign itself, see the [README](../../README.md#step-2-models-optional).
+
 PowerShell, from the main checkout's root (`data/` is git-ignored). `$src` is the `spikes/models` folder.
 
 ```powershell

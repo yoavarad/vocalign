@@ -56,8 +56,8 @@ The result is a [ydk:entity:softscore/StoryCheck]. A lost or reversed story is p
 |---|---|
 | Story weight, per unit of lost similarity | 4 |
 | Story floor penalty, added to a suspect section | 20 |
-| Contradiction limit (placeholder until the research task) | 0.5 |
-| Similarity floor (placeholder until the research task) | 0.5 |
+| Contradiction limit (proposed by docs/research/story-models.md, pending approval) | 0.5 |
+| Similarity floor (proposed by docs/research/story-models.md, pending approval) | 0.65 |
 | Naturalness weight, per nat | 0.5 |
 
 With these numbers a suspect section costs more than dropping three rhyme groups, so an intact story outranks rhyme. Naturalness at 0.5 per nat gives roughly 1 to 2.5 per line, about a bend's cost, so it competes with bends and rhyme rather than dominating them (unverified); the ratings at the decision point are the check, and the weight is tuned after them.

@@ -1,12 +1,12 @@
 $schema: ydk:schema:lib
 id: ydk:lib:softscore/nli-model
-description: "(proposed, NOT yet chosen or verified) English natural-language-inference model that gives the probability that a back-translation contradicts the English section. Chosen by the research task in ydk:req:softscore/story-model-selection before any step 2 measurement."
+description: "(proposed, measured in docs/research/story-models.md, pending user approval) English natural-language-inference model that gives the probability that a back-translation contradicts the English section. Chosen by the research task in ydk:req:softscore/story-model-selection before any step 2 measurement."
 package: "(proposed) onnxruntime CPU build (already in the stack) plus the tokenizers package; no torch at run time"
 model:
-  name: "(proposed candidate, unverified) cross-encoder/nli-deberta-v3-small exported to ONNX; the research task may pick another"
-  revision: "pinned by the research task"
-  size: "to be measured; limit in ydk:req:softscore/story-model-selection"
-  license: "to be read by the research task; must allow personal and research use"
+  name: "(proposed by docs/research/story-models.md, pending user approval) cross-encoder/nli-deberta-v3-xsmall, file onnx/model.onnx (FP32), labels contradiction/entailment/neutral at indexes 0/1/2"
+  revision: "a150876415327c80daeff35ca6f68f5ed8cf5c24; onnx/model.onnx SHA-256 7105da41f625c42eca24e9465ec99150d02a80e644659d7a1daa93a6357155d4"
+  size: "284,200,859 bytes (onnx/model.onnx) plus tokenizer.json 8,656,624 bytes"
+  license: "Apache 2.0, declared in the model card metadata (no LICENSE file in the repository)"
 runtime: "CPU only, in-process, loaded once per run, beside the language model on the GPU; deterministic"
 calls:
   contradiction:
@@ -20,4 +20,4 @@ failure_modes:
   package_missing: "import fails: raise ydk:exception:softscore/StoryModelUnavailable"
   model_missing: "model file path unset or absent: raise ydk:exception:softscore/StoryModelUnavailable with the setup step"
   runtime_error: "onnxruntime raises: raise ydk:exception:softscore/StoryModelUnavailable; no retry"
-setup: "Set by the research task. Proposed: download the pinned ONNX file once into the model folder and set VOCALIGN_NLI_MODEL to it."
+setup: "(proposed, pending user approval) Download onnx/model.onnx, tokenizer.json and config.json at the pinned revision once, keeping the repository layout, and set VOCALIGN_NLI_MODEL to the model.onnx path. See docs/research/story-models.md."

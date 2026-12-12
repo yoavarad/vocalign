@@ -141,6 +141,14 @@ def test_embedding_is_the_unit_mean_of_the_unpadded_tokens(
     assert load_embedding(settings).embed("a") == pytest.approx((0.6, 0.8))
 
 
+def test_embedding_rejects_a_model_without_token_vectors(
+    settings: ModelSettings,
+) -> None:
+    FakeSession.outputs = [np.array([[1.0, 2.0, 3.0]])]  # NLI logits
+    with pytest.raises(StoryModelUnavailable, match="no vector per token"):
+        load_embedding(settings).embed("a")
+
+
 @pytest.mark.parametrize("model", ["nli", "embedding"])
 def test_only_the_cpu_provider_is_asked_for(
     settings: ModelSettings, model: str

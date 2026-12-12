@@ -118,6 +118,11 @@ class OnnxEmbeddingModel(_OnnxModel):
     def embed(self, text: str) -> tuple[float, ...]:
         """One unit vector: mean of the token vectors; raises StoryModelUnavailable."""
         tokens, mask = self._run(text)
+        # The NLI model also loads here; its logits would broadcast into a vector.
+        if tokens.ndim != 2 or len(tokens) != len(mask):
+            raise _unavailable(
+                self.name, "runtime error: the model gives no vector per token"
+            )
         mean = (tokens * mask[:, None]).sum(axis=0) / mask.sum()
         return tuple((mean / np.linalg.norm(mean)).tolist())
 

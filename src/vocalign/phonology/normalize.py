@@ -10,12 +10,17 @@ _MAQAF = "\u05be"
 _HEBREW_LETTER = re.compile("[\u05d0-\u05ea]")
 
 
+def strip_marks(text: str) -> str:
+    """Remove vowel and cantillation marks; everything else stays."""
+    return _MARKS.sub("", text)
+
+
 def normalize_line(text: str) -> str:
     """Strip marks, maqaf to space, collapse spaces, drop tokens with no Hebrew letter.
 
     Punctuation attached to a word stays.
     """
-    text = _MARKS.sub("", text).replace(_MAQAF, " ")
+    text = strip_marks(text).replace(_MAQAF, " ")
     return " ".join(token for token in text.split() if _HEBREW_LETTER.search(token))
 
 

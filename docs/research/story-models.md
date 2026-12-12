@@ -94,7 +94,7 @@ Measured 2026-12-12 on this machine (Intel Core Ultra 7 155H, 22 logical process
 - Install: `uv venv --python 3.12 data/spikes/models/story-venv` then `uv pip install -r spikes/story/requirements.txt` (onnxruntime 1.32.0, tokenizers 0.23.3, numpy 2.5.5) installed cleanly on Windows in about 3 s from the uv cache, with no torch in the environment (**verified**, `uv pip list`). tokenizers pulls in huggingface-hub, which is never called (**verified**).
 - Every session reported only `CPUExecutionProvider` (**verified**, asserted in `measure.py`).
 - Scores are identical across two runs (**verified**); times vary by up to about 50 % between runs (**verified**).
-- **Not done: the 7B was not loaded on the GPU during timing.** [ydk:req:softscore/story-model-selection] rule 1 and [ydk:nfr:softscore/story-cpu-time] ask for it (bar 3 above omits it by mistake), so eligibility under rule 2 is shown only without the 7B; this task's instructions allowed reading only the downloaded story files under `data/`, and the 7B's GGUF and llama.cpp libraries live there. Times below are without the 7B resident (**verified**); whether the 7B slows the CPU models is **unverified**.
+- The first two timing runs were without the 7B (bar 3 above omits "beside the 7B" by mistake; [ydk:req:softscore/story-model-selection] rule 1 and [ydk:nfr:softscore/story-cpu-time] ask for it). After the user allowed reading the 7B files, the timing was repeated beside it: see [CPU time beside the 7B](#cpu-time-beside-the-7b) (**verified**).
 
 ### Candidates
 
@@ -176,7 +176,9 @@ Timing section, mean of 10 runs after one warm-up, two runs of the script (**ver
 
 Per pair (first call, no warm-up, runs 1 and 2): NLI both directions 0.12 to 0.34 s, embeddings 0.05 to 0.41 s; a third run after a type-only script fix gave the same scores and up to 0.55 s per embedding pair (**verified**, `measure.py` output). Load time per model 1.4 to 2.6 s (**verified**).
 
-## Proposal (pending user approval)
+## Choice (approved by the user 2026-12-13)
+
+The user approved the proposal below on 2026-12-13 (**user report**, relayed by the coordinator; recorded on issue #97).
 
 By the pre-registered rules; numbers are **verified** from the tables above, choices follow the pre-registered rules, and other **judgment** is marked:
 
@@ -184,14 +186,28 @@ By the pre-registered rules; numbers are **verified** from the tables above, cho
 - **Embedding: sentence-transformers/all-MiniLM-L6-v2**, `onnx/model.onnx` at `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`, 90 MB, Apache 2.0, mean pooling. Larger gap (0.6807 against 0.4675).
 - **story_contradiction_limit = 0.5** (unchanged placeholder; meets bar 1 with 5 of 5 and 0 of 5).
 - **story_similarity_floor = 0.65** (0.7629 minus 0.10, rounded down to 0.05; meets bar 2 with 0 of 5).
-- **CPU time**: 0.62 + 0.25 = about 0.87 s per 8-line section (run 1; run 2 about 1.00 s), under the 2 s limit without the 7B on the GPU (**verified**); with the 7B resident **unverified**.
+- **CPU time**: 0.62 + 0.25 = about 0.87 s per 8-line section (run 1; run 2 about 1.00 s), under the 2 s limit without the 7B on the GPU (**verified**); beside the resident 7B about 0.79 s idle and 0.86 s while it generates (**verified**, below).
 - Setup (**judgment**, proposal): `VOCALIGN_NLI_MODEL` and `VOCALIGN_EMBED_MODEL` point at the two `model.onnx` files; each file's `tokenizer.json` and `config.json` (and `1_Pooling/config.json` for the embedding) sit beside it in the same folder layout as the repository.
 
 Significance (**judgment**): 10 pairs is a small sample, and every candidate separates them with a wide margin, so these numbers show the models are not obviously unfit and say little about which is better. Back-translated lyric lines are shorter and stranger than these sentences; the real check is the user's ratings at the decision point. A floor of 0.65 sits about 0.11 below the weakest paraphrase here (P5), so looser back-translations may be flagged lost more often than these pairs suggest (**unverified**).
 
-Open for the user:
+Questions settled by the user's approval: the two models and the two limits, and the re-run beside the 7B (done below). Still open:
 
-1. Approve or change the two models and the two limits.
-2. Accept the CPU time measured without the 7B, or ask for a re-run with the 7B on the GPU.
-3. The preset JSON (`src/vocalign/scorer/presets/song-feel.json`) still holds the 0.5 floor placeholder; issue #101 (ONNX adapters, final story limits) sets it after approval, as #97 scopes the JSON out.
-4. Whether the NLI model should be the 8-bit deberta-v3-small (172 MB, smaller file, slightly slower here) instead of the FP32 xsmall (284 MB).
+1. The preset JSON (`src/vocalign/scorer/presets/song-feel.json`) still holds the 0.5 floor placeholder; issue #101 (ONNX adapters, final story limits) sets it after approval, as #97 scopes the JSON out.
+2. Whether the NLI model should be the 8-bit deberta-v3-small (172 MB, smaller file, slightly slower here) instead of the FP32 xsmall (284 MB).
+
+## CPU time beside the 7B
+
+Measured 2026-12-13, after the user approved reading the 7B files (`data/spikes/models/gguf/dictalm2.0-instruct.Q4_K_M.gguf` and `data/spikes/models/llama-b12387/`). [`spikes/story/hold_7b.py`](../../spikes/story/hold_7b.py) loads the 7B through the `vocalign.models` adapter (PR #118) in its own process and keeps it resident, all 33 of 33 layers on the GPU, 1317 MiB GPU memory left free, about 4.6 GB in use (**verified**, adapter log and `nvidia-smi`). `measure.py` then runs unchanged in the story venv. Two conditions: **idle** (7B loaded, not generating) and **busy** (7B generating 64-token completions of an invented prompt in a loop, 25 completions during the run) (**verified**). Scores were identical to the runs without the 7B (**verified**).
+
+Timing section, mean of 10 runs after one warm-up (max in brackets), seconds (**verified**):
+
+| Model | Idle | Busy |
+|---|---|---|
+| deberta-v3-xsmall, both directions | 0.594 (0.713) | 0.647 (0.712) |
+| MiniLM2-L6-H768, both directions | 0.451 (0.483) | 0.505 (0.595) |
+| deberta-v3-small 8-bit, both directions | 0.582 (0.633) | 0.668 (0.736) |
+| all-MiniLM-L6-v2, two embeddings | 0.198 (0.256) | 0.209 (0.249) |
+| bge-small-en-v1.5, two embeddings | 0.261 (0.360) | 0.253 (0.294) |
+
+The chosen pair takes 0.594 + 0.198 = **0.79 s idle** and 0.647 + 0.209 = **0.86 s busy** per 8-line section, under the 2 s limit of [ydk:nfr:softscore/story-cpu-time] (**verified**). In the real pipeline the story check runs between generations, so the idle figure is the closer one (**judgment**).

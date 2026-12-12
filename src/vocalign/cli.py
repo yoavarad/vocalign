@@ -1,9 +1,27 @@
 """The vocalign command line (ydk:crosscut:cli/conventions)."""
 
 import argparse
+import contextlib
+import hashlib
+import json
+import os
+import re
 import sys
+import time
+from collections.abc import Callable, Sequence
+from datetime import UTC, datetime
+from importlib.metadata import version
+from pathlib import Path
 
-from vocalign.errors import EXIT_INVALID_INPUT, EXIT_OK, report_error, write_text
+from vocalign.errors import (
+    EXIT_INVALID_INPUT,
+    EXIT_OK,
+    OutputDirNotEmpty,
+    report_error,
+    write_text,
+)
+from vocalign.models import LocalModel, ModelSettings
+from vocalign.models.llama_cpp_adapter import LlamaCppModel
 from vocalign.phonology import Phonology, make_sound_tool
 from vocalign.phonology.accuracy import (
     Measure,
@@ -12,11 +30,66 @@ from vocalign.phonology.accuracy import (
     p95,
     run_lines,
 )
+from vocalign.ratings import write_template
 from vocalign.scorer import ScoreReport, load_preset, report_json, score_draft
 from vocalign.scorer.preset import DEFAULT_PRESET
+from vocalign.softscore import SoftScorer
+from vocalign.song import Draft
 from vocalign.song.store import load_draft, load_song
+from vocalign.translate import (
+    RunLog,
+    SectionLog,
+    check_sections,
+    run_pass_share,
+    run_section,
+)
+from vocalign.translator import Effort, Local5a, Translator, UnknownTranslator
 
 BUILT_TOOLS = ["renikud"]  # phonikud joins once its adapter is built
+
+# Translators by registry name, built on the loaded language model. Names are
+# known before any model loads, so an unknown --translator fails first.
+TRANSLATORS: dict[str, Callable[[LocalModel], Translator]] = {"local-5a": Local5a}
+
+# The pinned story models (ydk:lib:softscore/nli-model, embedding-model).
+STORY_MODELS = {
+    "nli_model": "cross-encoder/nli-deberta-v3-xsmall",
+    "nli_revision": "a150876415327c80daeff35ca6f68f5ed8cf5c24",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "embedding_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+}
+
+_RATER = re.compile(r"^[A-Za-z0-9_-]{0,20}$")
+
+
+def load_language_model() -> LocalModel:
+    """Adapter factory: the resident model from the environment (ModelUnavailable)."""
+    return LlamaCppModel.load(ModelSettings.from_env(os.environ))
+
+
+def load_soft_scorer(model: LocalModel) -> SoftScorer:
+    """Adapter factory: the soft scorer with the story models (exit 4 on failure)."""
+    return SoftScorer.load(model, ModelSettings.from_env(os.environ))
+
+
+def _drafts(text: str) -> int:
+    if not text.isdigit() or not 1 <= int(text) <= 400:
+        raise argparse.ArgumentTypeError("must be a whole number from 1 to 400")
+    return int(text)
+
+
+def _seed(text: str) -> int:
+    if not text.isdigit():
+        raise argparse.ArgumentTypeError("must be a whole number, 0 or more")
+    return int(text)
+
+
+def _rater(text: str) -> str:
+    if not _RATER.fullmatch(text):
+        raise argparse.ArgumentTypeError(
+            "must be up to 20 letters, digits, _ or -, never a full name"
+        )
+    return text
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -56,6 +129,29 @@ def build_parser() -> argparse.ArgumentParser:
         "--tool", choices=BUILT_TOOLS, default="renikud", help="sound tool to test"
     )
     test.add_argument("--out", help="write the report JSON here instead of stdout")
+    translate = commands.add_parser(
+        "translate",
+        parents=[common],
+        help="translate song sections into Hebrew drafts, scored and picked",
+    )
+    translate.add_argument("song", metavar="SONG", help="song model JSON")
+    translate.add_argument(
+        "--section", action="append", required=True, help="section id (repeatable)"
+    )
+    translate.add_argument(
+        "--out-dir", required=True, help="new or empty folder for the four outputs"
+    )
+    translate.add_argument(
+        "--drafts", type=_drafts, default=40, help="drafts per section, 1-400"
+    )
+    translate.add_argument("--seed", type=_seed, default=0, help="base seed")
+    translate.add_argument("--preset", default=DEFAULT_PRESET, help="preset id")
+    translate.add_argument(
+        "--translator", default="local-5a", help="registered translator name"
+    )
+    translate.add_argument(
+        "--rater", type=_rater, default="", help="nickname for the ratings template"
+    )
     return parser
 
 
@@ -116,6 +212,156 @@ def _phonology_test(args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _translate(args: argparse.Namespace) -> int:
+    """ydk:cli:vocalign/translate: check, load, run each section, then write all."""
+    start = time.perf_counter()
+    run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    if args.translator not in TRANSLATORS:
+        raise UnknownTranslator(args.translator, sorted(TRANSLATORS))
+    out = Path(args.out_dir)
+    created = _claim_out_dir(out)
+    written: list[Path] = []
+    try:
+        song = load_song(args.song)
+        song_sha256 = hashlib.sha256(Path(args.song).read_bytes()).hexdigest()
+        preset = load_preset(args.preset)
+        check_sections(song, args.section)
+        model = load_language_model()
+        soft = load_soft_scorer(model)
+        phonology = Phonology(make_sound_tool("renikud"))
+        translator = TRANSLATORS[args.translator](model)
+        effort = Effort(drafts=args.drafts, seed=args.seed)
+        logs = [
+            run_section(
+                song,
+                section.id,
+                translator,
+                soft,
+                phonology,
+                preset,
+                effort,
+                progress=_progress(section.id),
+            )
+            for section in song.sections
+            if section.id in args.section
+        ]
+        draft = Draft(
+            format_version=1,
+            lines={
+                outcome.line_id: outcome.picked.hebrew
+                for log in logs
+                for outcome in log.lines
+                if outcome.picked is not None
+            },
+        )
+        report = score_draft(song, draft, preset, phonology, soft)
+        run_log = RunLog(
+            run_id=run_id,
+            vocalign_version=version("vocalign"),
+            song_sha256=song_sha256,
+            translator=args.translator,
+            model={**model.describe(), **STORY_MODELS},
+            preset=preset,
+            effort=effort,
+            sections=tuple(logs),
+            pass_share=run_pass_share(logs),
+            seconds=round(time.perf_counter() - start, 3),
+        )
+        draft_text = json.dumps(
+            {"format_version": 1, "lines": dict(draft.lines)},
+            ensure_ascii=False,
+            indent=2,
+        )
+        _check_empty(out)  # never overwrite a file that appeared during the run
+        for name, text in (
+            ("draft.json", draft_text + "\n"),
+            ("report.json", report_json(report)),
+            ("run-log.json", run_log.model_dump_json(indent=2) + "\n"),
+        ):
+            written.append(out / name)
+            write_text(out / name, text)
+        written.append(out / "ratings.json")
+        write_template(
+            song,
+            draft,
+            run_id,
+            args.rater,
+            out / "ratings.json",
+            flagged=[o.line_id for log in logs for o in log.lines if o.flagged],
+        )
+    except BaseException:
+        for path in written:
+            path.unlink(missing_ok=True)
+        if created:
+            with contextlib.suppress(OSError):
+                out.rmdir()
+        raise
+    sys.stderr.write(_translate_summary(logs))
+    return EXIT_OK
+
+
+def _progress(section_id: str) -> Callable[[str], None]:
+    """One stderr line per section phase as it starts."""
+
+    def show(phase: str) -> None:
+        sys.stderr.write(f"{section_id}: {phase}\n")
+
+    return show
+
+
+def _claim_out_dir(out: Path) -> bool:
+    """Create --out-dir, or accept an existing empty one; True when created here."""
+    try:
+        out.mkdir()
+        return True
+    except FileExistsError:
+        pass
+    except FileNotFoundError:
+        raise OutputDirNotEmpty(out, "parent folder missing") from None
+    except PermissionError:
+        raise OutputDirNotEmpty(out, "permission denied") from None
+    except OSError as exc:
+        raise OutputDirNotEmpty(out, exc.strerror or type(exc).__name__) from None
+    if not out.is_dir():
+        raise OutputDirNotEmpty(out, "a file is in the way")
+    _check_empty(out)
+    return False
+
+
+def _check_empty(out: Path) -> None:
+    """Raise OutputDirNotEmpty if the folder holds anything or cannot be listed."""
+    try:
+        if any(out.iterdir()):
+            raise OutputDirNotEmpty(out)
+    except OSError as exc:
+        raise OutputDirNotEmpty(out, exc.strerror or type(exc).__name__) from None
+
+
+def _translate_summary(logs: Sequence[SectionLog]) -> str:
+    lines: list[str] = []
+    for log in logs:
+        sid = log.section_id
+        lines.append(
+            f"{sid}: pass share {log.pass_share} "
+            f"({log.passing_lines} of {log.candidate_lines} candidate lines)"
+        )
+        lines.append(
+            f"{sid}: rescued {log.repair_rescued} of {log.repair_tried} lines tried"
+        )
+        lines += [
+            f"{sid}: flagged {o.line_id}: {' '.join(o.flag_reasons)}"
+            for o in log.lines
+            if o.flagged
+        ]
+        story = log.story
+        if story is not None and story.suspect != "none":
+            back = " / ".join(story.back_translation.splitlines())
+            lines.append(
+                f"{sid}: story suspect ({story.suspect}); back-translation: {back}"
+            )
+    return "".join(f"{line}\n" for line in lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run the command line and return the exit code."""
     parser = build_parser()
@@ -125,6 +371,8 @@ def main(argv: list[str] | None = None) -> int:
             return _score(args)
         if args.command == "phonology-test":
             return _phonology_test(args)
+        if args.command == "translate":
+            return _translate(args)
         parser.print_usage(sys.stderr)
         return EXIT_INVALID_INPUT
     except Exception as exc:

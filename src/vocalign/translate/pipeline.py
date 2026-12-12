@@ -109,8 +109,12 @@ def run_section(
     phonology: LinePhonology,
     preset: Preset,
     effort: Effort,
+    progress: Callable[[str], None] | None = None,
 ) -> SectionLog:
-    """Drafts, scoring, repair, picking and the final story check for one section."""
+    """Drafts, scoring, repair, picking and the final story check for one section.
+
+    progress, if given, is called with each phase name as the phase starts.
+    """
     request = build_request(song, section_id, preset)
     k = next(i for i, s in enumerate(song.sections) if s.id == section_id)
     section = song.sections[k]
@@ -120,6 +124,8 @@ def run_section(
     seconds: dict[str, float] = {}
 
     def timed(phase: str, work: Callable[[], T]) -> T:
+        if progress is not None:
+            progress(phase)
         start = time.perf_counter()
         result = work()
         seconds[phase] = round(time.perf_counter() - start, 3)

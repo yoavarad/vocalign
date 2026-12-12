@@ -25,6 +25,11 @@ class Preset(BaseModel):
     bend_penalty: dict[BendKind, NonNegativeFloat]
     normal_clash_penalty: NonNegativeFloat
     max_form_combinations: int = Field(ge=1, le=4096)
+    story_weight: NonNegativeFloat
+    story_floor_penalty: NonNegativeFloat
+    story_contradiction_limit: float = Field(ge=0, le=1)
+    story_similarity_floor: float = Field(ge=-1, le=1)
+    naturalness_weight: NonNegativeFloat
 
     @model_validator(mode="after")
     def _every_key_present(self) -> Self:

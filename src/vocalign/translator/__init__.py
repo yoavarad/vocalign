@@ -11,6 +11,7 @@ from vocalign.translator.entities import (
     draft_seed,
     repair_seed,
 )
+from vocalign.translator.local5a import Local5a
 from vocalign.translator.registry import (
     Translator,
     UnknownTranslator,
@@ -24,6 +25,7 @@ __all__ = [
     "Effort",
     "FailingCandidate",
     "LineTarget",
+    "Local5a",
     "RepairNote",
     "SectionRequest",
     "TaggedDraft",

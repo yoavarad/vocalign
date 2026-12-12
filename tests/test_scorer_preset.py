@@ -26,7 +26,7 @@ def test_song_feel_numbers_match_scorer_spec() -> None:
         story_weight=4,
         story_floor_penalty=20,
         story_contradiction_limit=0.5,
-        story_similarity_floor=0.5,
+        story_similarity_floor=0.65,
         naturalness_weight=0.5,
     )
 

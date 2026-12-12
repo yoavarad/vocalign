@@ -13,9 +13,9 @@ from vocalign.errors import InputFileUnreadable, OutputFileUnwritable
 from vocalign.ratings import RatingsInvalid, load, summarize, write_template
 from vocalign.song import Draft, Song
 
-WORD = "שלום"  # shin lamed vav mem
-OTHER = "בית"  # bet yod tav
-MARKED = "שָׁלוֹם"  # WORD with vowel marks
+WORD = "\u05e9\u05dc\u05d5\u05dd"  # shin lamed vav mem
+OTHER = "\u05d1\u05d9\u05ea"  # bet yod tav
+MARKED = "\u05e9\u05c1\u05b8\u05dc\u05d5\u05b9\u05dd"  # WORD with vowel marks
 DELIVERED = f"{WORD} {OTHER}"
 
 

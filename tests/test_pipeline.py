@@ -17,6 +17,7 @@ import vocalign
 from vocalign.errors import EXIT_INVALID_INPUT
 from vocalign.phonology import LineSounds, RhymeSound, Syllable, WordForm, WordSounds
 from vocalign.scorer import Preset, load_preset
+from vocalign.softscore.story import StoryCheck
 from vocalign.song import (
     Draft,
     KeptText,
@@ -90,12 +91,15 @@ class StubPhonology:
         )
 
 
-@dataclass(frozen=True)
-class Story:
-    """A story check result tagged with the Hebrew it was asked about."""
-
-    penalty: float
-    hebrew: tuple[str, ...]
+def _checked(hebrew: Sequence[str]) -> StoryCheck:
+    """A story check tagged with the Hebrew it was asked about."""
+    return StoryCheck(
+        back_translation=" / ".join(hebrew),
+        contradiction=0.0,
+        similarity=1.0,
+        suspect="none",
+        penalty=1.0,
+    )
 
 
 class StubSoft:
@@ -115,10 +119,10 @@ class StubSoft:
 
     def story(
         self, english_lines: list[str], hebrew_lines: list[str], preset: Preset
-    ) -> Story:
+    ) -> StoryCheck:
         """Record the call."""
         self.story_calls.append((list(english_lines), list(hebrew_lines)))
-        return Story(penalty=1.0, hebrew=tuple(hebrew_lines))
+        return _checked(hebrew_lines)
 
 
 class TestTranslator:
@@ -381,7 +385,7 @@ def test_final_story_is_checked_once_more_on_the_picked_section() -> None:
     picked = tuple(o.picked.hebrew for o in log.lines if o.picked is not None)
     assert picked == ("זח", PASS["l1"], "זח", "זח")
     assert soft.story_calls[-1][1] == list(picked)
-    assert log.story == Story(penalty=1.0, hebrew=picked)
+    assert log.story == _checked(picked)
 
 
 def test_locked_line_is_added_and_anchors_its_section_story() -> None:
@@ -422,7 +426,7 @@ def test_locked_only_section_asks_no_drafts_and_checks_story() -> None:
     assert log.drafts.requested == 0
     assert all(o.locked and o.candidates == 0 for o in log.lines)
     assert soft.story_calls == [(["english a", "english b"], ["אבג", "דהו"])]
-    assert log.story == Story(penalty=1.0, hebrew=("אבג", "דהו"))
+    assert log.story == _checked(("אבג", "דהו"))
 
 
 def test_seconds_cover_every_phase() -> None:

@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from vocalign.picker import Candidate
 from vocalign.scorer import Preset
+from vocalign.softscore.story import StoryCheck
 from vocalign.translator import Effort
 
 
@@ -49,9 +50,8 @@ class SectionLog(_Frozen):
     lines: tuple[LineOutcome, ...]
     repair_tried: int = Field(ge=0)
     repair_rescued: int = Field(ge=0)
-    # The soft scorer's ydk:entity:softscore/StoryCheck; None when the section has
-    # no Hebrew line at all.
-    story: Any
+    # None when the section has no Hebrew line at all.
+    story: StoryCheck | None
     seconds: Mapping[str, float]
 
 

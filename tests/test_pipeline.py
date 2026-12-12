@@ -28,7 +28,7 @@ from vocalign.song import (
     Song,
     Voice,
 )
-from vocalign.song.model import BendKind, Lock
+from vocalign.song.model import BendKind, Lock, Strength
 from vocalign.translate import (
     RunLog,
     SectionInvalid,
@@ -41,9 +41,11 @@ from vocalign.translate import (
 from vocalign.translator import (
     DraftBatch,
     Effort,
+    RepairNote,
     SectionRequest,
     TaggedDraft,
     draft_seed,
+    repair_seed,
 )
 
 PRESET = load_preset()
@@ -130,11 +132,14 @@ class TestTranslator:
         self,
         drafts: Sequence[dict[str, str]],
         unusable: dict[str, int] | None = None,
+        repairs: dict[str, Sequence[str | None]] | None = None,
     ) -> None:
-        """Store the drafts to return."""
+        """Store the drafts to return and each line's scripted repair attempts."""
         self.drafts = drafts
         self.unusable = unusable or {}
         self.calls: list[tuple[SectionRequest, int, int]] = []
+        self.repairs = repairs or {}
+        self.repair_calls: list[tuple[SectionRequest, int]] = []
 
     @property
     def name(self) -> str:
@@ -160,18 +165,35 @@ class TestTranslator:
         )
 
     def repair_line(self, request: SectionRequest, seed: int) -> str | None:
-        """Never used here."""
-        return None
+        """Return the line's next scripted attempt; None once the script ends."""
+        assert request.repair is not None
+        line_id = request.repair.line_id
+        done = sum(
+            r.repair is not None and r.repair.line_id == line_id
+            for r, _ in self.repair_calls
+        )
+        self.repair_calls.append((request, seed))
+        script = self.repairs.get(line_id, ())
+        return script[done] if done < len(script) else None
+
+    def notes(self) -> dict[str, RepairNote]:
+        """The repair note of each repaired line."""
+        return {r.repair.line_id: r.repair for r, _ in self.repair_calls if r.repair}
 
 
 # --- fixtures ---------------------------------------------------------------
 
 
-def _slot(bends: tuple[BendKind, ...] = ()) -> Slot:
+def _slot(
+    bends: tuple[BendKind, ...] = (),
+    strength: Strength = "normal",
+    phrase_start: bool = False,
+) -> Slot:
     return Slot(
         english_syllable="la",
         notes=(Note(pitch=60, onset=0.0, length=0.5),),
-        strength="normal",
+        strength=strength,
+        phrase_start=phrase_start,
         bends=bends,
     )
 
@@ -350,7 +372,7 @@ def test_line_outcomes_count_and_pick() -> None:
     assert not by_id["l0"].flagged
     assert by_id["l3"].passing == 0
     assert by_id["l3"].flagged
-    assert (by_id["l3"].repaired, by_id["l3"].repair_attempts) == ("not_rescued", 0)
+    assert (by_id["l3"].repaired, by_id["l3"].repair_attempts) == ("not_rescued", 10)
     assert (log.repair_tried, log.repair_rescued) == (2, 0)  # l2 and l3
 
 
@@ -429,6 +451,173 @@ def test_seconds_cover_every_phase() -> None:
     log = _run(_song(FOUR), "s", TestTranslator(_pass_share_drafts()))
     assert list(log.seconds) == ["drafts", "scoring", "repair", "picking", "final"]
     assert all(v >= 0 for v in log.seconds.values())
+
+
+# --- repair round -----------------------------------------------------------
+
+# Every draft below misses a 3-slot line by one or two syllables.
+SHORT = "de"
+SHORTER = "f"
+LONG = "ghij"
+FIT = "xyz"
+
+ONE = Section(id="s", name="S", lines=(_line("a"),))
+
+
+def test_repair_stops_at_the_fourth_passing_attempt() -> None:
+    translator = TestTranslator(
+        [{"a": SHORT}], repairs={"a": (SHORTER, None, LONG, FIT, "uvw")}
+    )
+    log = _run(_song(ONE), "s", translator)
+    (outcome,) = log.lines
+    assert len(translator.repair_calls) == 4
+    assert (outcome.repaired, outcome.repair_attempts) == ("rescued", 4)
+    assert (log.repair_tried, log.repair_rescued) == (1, 1)
+    picked = outcome.picked
+    assert picked is not None
+    assert (picked.hebrew, picked.source, picked.attempt, picked.draft_index) == (
+        FIT,
+        "repair",
+        4,
+        None,
+    )
+    assert not outcome.flagged
+    assert outcome.flag_reasons == ()
+
+
+def test_repair_that_never_passes_makes_ten_attempts() -> None:
+    translator = TestTranslator([{"a": SHORT}], repairs={"a": (SHORTER,) * 20})
+    log = _run(_song(ONE), "s", translator)
+    (outcome,) = log.lines
+    assert len(translator.repair_calls) == 10
+    assert (outcome.repaired, outcome.repair_attempts) == ("not_rescued", 10)
+    assert (log.repair_tried, log.repair_rescued) == (1, 0)
+
+
+def test_a_line_with_a_passing_draft_is_not_repaired() -> None:
+    translator = TestTranslator([{"a": SHORT}, {"a": FIT}])
+    log = _run(_song(ONE), "s", translator)
+    assert translator.repair_calls == []
+    assert (log.repair_tried, log.repair_rescued) == (0, 0)
+    assert log.lines[0].repaired == "not_needed"
+
+
+def test_repairs_change_the_rescue_count_but_not_pass_share() -> None:
+    drafts = [{"a": SHORT}, {"a": LONG}]
+    never = _run(_song(ONE), "s", TestTranslator(drafts))
+    rescued = _run(_song(ONE), "s", TestTranslator(drafts, repairs={"a": (FIT,)}))
+    assert (never.repair_rescued, rescued.repair_rescued) == (0, 1)
+    for log in (never, rescued):
+        assert (log.candidate_lines, log.passing_lines, log.pass_share) == (2, 0, 0.0)
+        assert log.unique_candidate_lines == 2
+        assert (log.lines[0].candidates, log.lines[0].passing) == (2, 0)
+
+
+def test_repair_seeds_use_section_line_position_and_attempt() -> None:
+    lines = (_line("x", lock="hand_written", locked=FIT), _line("a"))
+    song = _song(FOUR, Section(id="t", name="T", lines=lines))
+    translator = TestTranslator([{"a": SHORT}])
+    _run(song, "t", translator, effort=Effort(drafts=1, seed=5))
+    assert [seed for _, seed in translator.repair_calls] == [
+        repair_seed(5, 1, 1, j) for j in range(1, 11)
+    ]
+
+
+def test_repair_note_holds_the_three_best_distinct_candidates() -> None:
+    drafts = [{"a": t} for t in (SHORTER, SHORT, SHORT, "klmnop", LONG)]
+    translator = TestTranslator(drafts)
+    _run(_song(ONE), "s", translator)
+    request = translator.repair_calls[0][0]
+    assert request.section_id == "s"
+    note = translator.notes()["a"]
+    assert [f.hebrew for f in note.failing] == [SHORT, LONG, SHORTER]
+    assert [f.reasons for f in note.failing] == [
+        ("1 syllable too few.",),
+        ("1 syllable too many.",),
+        ("2 syllables too few.",),
+    ]
+
+
+def test_reasons_name_crossing_words() -> None:
+    line = Line(
+        id="a",
+        english="english a",
+        rhyme_group=None,
+        slots=(_slot(), _slot(phrase_start=True), _slot()),
+    )
+    translator = TestTranslator([{"a": "de f"}])
+    _run(_song(Section(id="s", name="S", lines=(line,))), "s", translator)
+    (failing,) = translator.notes()["a"].failing
+    assert failing.reasons == ("words crossing a phrase boundary: de.",)
+
+
+KEPT = "\u05e7\u05e7"
+
+
+def test_reasons_name_strong_clashes_and_missing_kept_text() -> None:
+    kept = KeptText(english="hello", hebrew=KEPT, first_slot=0, slot_count=2)
+    line = Line(
+        id="a",
+        english="english a",
+        rhyme_group=None,
+        slots=(_slot(strength="weak"), _slot(strength="strong")),
+        kept_text=(kept,),
+    )
+    translator = TestTranslator([{"a": "de"}])
+    log = _run(_song(Section(id="s", name="S", lines=(line,))), "s", translator)
+    reasons = translator.notes()["a"].failing[0].reasons
+    assert reasons[0] == "words with a strong stress clash: de."
+    assert KEPT in reasons[1]
+    assert log.lines[0].flag_reasons == reasons
+
+
+def test_repair_line_takes_the_story_share_of_the_best_draft() -> None:
+    section = Section(id="s", name="S", lines=(_line("a"), _line("b")))
+    translator = TestTranslator([{"a": SHORT, "b": "rst"}], repairs={"a": (FIT,)})
+    soft = StubSoft()
+    log = _run(_song(section), "s", translator, soft)
+    picked = log.lines[0].picked
+    assert picked is not None
+    # The stub penalty of 1.0 is shared by the draft's two lines.
+    assert picked.score.soft["story"] == 0.5
+    assert picked.score.soft["naturalness"] == 0.0
+    assert picked.score.soft_penalty == 0.5
+    assert picked.score.rank_key == (0, 0, 0, 0.5)
+    # One story check for the draft, one for the picked section, none per repair.
+    assert len(soft.story_calls) == 2
+
+
+def test_all_unusable_drafts_repair_with_an_empty_note() -> None:
+    translator = TestTranslator([], unusable={"empty_line": 10}, repairs={"a": (FIT,)})
+    log = _run(_song(ONE), "s", translator)
+    assert translator.notes()["a"].failing == ()
+    picked = log.lines[0].picked
+    assert picked is not None
+    assert picked.score.soft["story"] == 0.0
+    assert log.lines[0].repaired == "rescued"
+
+
+# --- flagged delivery -------------------------------------------------------
+
+
+def test_least_bad_candidate_is_delivered_flagged_with_reasons() -> None:
+    translator = TestTranslator([{"a": SHORTER}], repairs={"a": (SHORT,)})
+    log = _run(_song(ONE), "s", translator)
+    (outcome,) = log.lines
+    assert outcome.picked is not None
+    assert (outcome.picked.hebrew, outcome.picked.source) == (SHORT, "repair")
+    assert outcome.flagged
+    assert outcome.flag_reasons == ("1 syllable too few.",)
+
+
+def test_only_unusable_drafts_and_repairs_give_no_candidate() -> None:
+    translator = TestTranslator([], unusable={"cut_off": 10})
+    log = _run(_song(ONE), "s", translator)
+    (outcome,) = log.lines
+    assert outcome.picked is None
+    assert outcome.flagged
+    assert outcome.flag_reasons == ("no_candidate",)
+    assert (outcome.repaired, outcome.repair_attempts) == ("not_rescued", 10)
 
 
 # --- run log ----------------------------------------------------------------

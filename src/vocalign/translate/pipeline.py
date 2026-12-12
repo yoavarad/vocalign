@@ -13,6 +13,7 @@ from vocalign.picker import Candidate, pick, rank
 from vocalign.scorer import LinePhonology, Preset, SoftScoring, count_range, score_draft
 from vocalign.song import Line, Song
 from vocalign.translate.log import DraftCounts, LineOutcome, SectionLog, share
+from vocalign.translate.repair import reasons, repair_line
 from vocalign.translator import (
     DraftBatch,
     Effort,
@@ -126,23 +127,48 @@ def run_section(
     drafted = timed(
         "scoring", lambda: _candidates(alone, batch, preset, phonology, soft)
     )
-    passing = {
-        lid: [c for c in drafted[lid] if c.score.status == "pass"] for lid in free
-    }
+    passing = {lid: [c for c in drafted[lid] if _passes(c)] for lid in free}
     needing = [lid for lid in free if not passing[lid]]
-    timed("repair", lambda: _repair_round(needing))
+    position = {line.id: p for p, line in enumerate(section.lines)}
+    repaired = timed(
+        "repair",
+        lambda: {
+            lid: repair_line(
+                alone,
+                lid,
+                drafted[lid],
+                request,
+                translator,
+                soft,
+                phonology,
+                preset,
+                effort.seed,
+                k,
+                position[lid],
+                effort.repair_attempts,
+                effort.repair_examples,
+            )
+            for lid in needing
+        },
+    )
+    repairs = {lid: found for lid, (found, _) in repaired.items()}
+    attempts = {lid: made for lid, (_, made) in repaired.items()}
+    rescued = {lid for lid, found in repairs.items() if any(map(_passes, found))}
     picked = timed(
         "picking",
         lambda: pick(
             song,
             section_id,
-            {lid: rank(drafted[lid], effort.keep) for lid in free},
+            {
+                lid: rank(drafted[lid] + repairs.get(lid, []), effort.keep)
+                for lid in free
+            },
             phonology,
         ),
     )
     story = timed("final", lambda: _final_story(section.lines, picked, soft, preset))
     every = [c for lid in free for c in drafted[lid]]
-    good = [c for c in every if c.score.status == "pass"]
+    good = [c for c in every if _passes(c)]
     return SectionLog(
         section_id=section_id,
         drafts=DraftCounts(
@@ -156,11 +182,27 @@ def run_section(
         unique_candidate_lines=len({(c.line_id, c.hebrew) for c in every}),
         unique_passing_lines=len({(c.line_id, c.hebrew) for c in good}),
         lines=tuple(
-            _outcome(line.id, drafted, passing, picked, line.lock != "none")
+            _locked_outcome(line.id)
+            if line.lock != "none"
+            else LineOutcome(
+                line_id=line.id,
+                locked=False,
+                candidates=len(drafted[line.id]),
+                passing=len(passing[line.id]),
+                repaired="not_needed"
+                if passing[line.id]
+                else "rescued"
+                if line.id in rescued
+                else "not_rescued",
+                repair_attempts=attempts.get(line.id, 0),
+                picked=picked[line.id],
+                flagged=_flagged(picked[line.id]),
+                flag_reasons=_flag_reasons(alone, picked[line.id], phonology),
+            )
             for line in section.lines
         ),
         repair_tried=len(needing),
-        repair_rescued=0,
+        repair_rescued=len(rescued),
         story=story,
         seconds=seconds,
     )
@@ -193,41 +235,35 @@ def _candidates(
     return found
 
 
-def _repair_round(needing: Sequence[str]) -> None:
-    """Seam for the repair round (T-pipeline-repair): no attempts are made yet."""
+def _passes(candidate: Candidate) -> bool:
+    return candidate.score.status == "pass"
 
 
-def _outcome(
-    line_id: str,
-    drafted: dict[str, list[Candidate]],
-    passing: dict[str, list[Candidate]],
-    picked: dict[str, Candidate | None],
-    locked: bool,
-) -> LineOutcome:
-    if locked:
-        return LineOutcome(
-            line_id=line_id,
-            locked=True,
-            candidates=0,
-            passing=0,
-            repaired="not_needed",
-            repair_attempts=0,
-            flagged=False,
-            flag_reasons=(),
-        )
-    chosen = picked[line_id]
-    # Flag reasons for a failing delivered line come with T-pipeline-repair.
+def _locked_outcome(line_id: str) -> LineOutcome:
     return LineOutcome(
         line_id=line_id,
-        locked=False,
-        candidates=len(drafted[line_id]),
-        passing=len(passing[line_id]),
-        repaired="not_needed" if passing[line_id] else "not_rescued",
+        locked=True,
+        candidates=0,
+        passing=0,
+        repaired="not_needed",
         repair_attempts=0,
-        picked=chosen,
-        flagged=chosen is None or chosen.score.status != "pass",
-        flag_reasons=("no_candidate",) if chosen is None else (),
+        flagged=False,
+        flag_reasons=(),
     )
+
+
+def _flagged(chosen: Candidate | None) -> bool:
+    """Flag a line that has no candidate or whose delivered line breaks a hard rule."""
+    return chosen is None or not _passes(chosen)
+
+
+def _flag_reasons(
+    song: Song, chosen: Candidate | None, phonology: LinePhonology
+) -> tuple[str, ...]:
+    """ydk:req:translator/flagged-delivery: the repair note's sentences."""
+    if chosen is None:
+        return ("no_candidate",)
+    return () if _passes(chosen) else reasons(song, chosen.score, phonology)
 
 
 def _final_story(

@@ -6,11 +6,12 @@ Uses the real scorer and picker directly; never imports a translator implementat
 
 import time
 from collections.abc import Callable, Sequence
-from typing import TypeVar
+from typing import Protocol, TypeVar
 
 from vocalign.errors import EXIT_INVALID_INPUT, VocalignError
 from vocalign.picker import Candidate, pick, rank
 from vocalign.scorer import LinePhonology, Preset, SoftScoring, count_range, score_draft
+from vocalign.softscore.story import StoryCheck
 from vocalign.song import Line, Song
 from vocalign.translate.log import DraftCounts, LineOutcome, SectionLog, share
 from vocalign.translate.repair import reasons, repair_line
@@ -24,6 +25,16 @@ from vocalign.translator import (
 )
 
 T = TypeVar("T")
+
+
+class SectionSoftScorer(SoftScoring, Protocol):
+    """A soft scorer whose story result is the StoryCheck the run log keeps."""
+
+    def story(
+        self, english_lines: list[str], hebrew_lines: list[str], preset: Preset
+    ) -> StoryCheck:
+        """Story check of one section."""
+        ...
 
 
 class SectionInvalid(VocalignError):
@@ -94,7 +105,7 @@ def run_section(
     song: Song,
     section_id: str,
     translator: Translator,
-    soft: SoftScoring,
+    soft: SectionSoftScorer,
     phonology: LinePhonology,
     preset: Preset,
     effort: Effort,
@@ -269,9 +280,9 @@ def _flag_reasons(
 def _final_story(
     lines: Sequence[Line],
     picked: dict[str, Candidate | None],
-    soft: SoftScoring,
+    soft: SectionSoftScorer,
     preset: Preset,
-) -> object:
+) -> StoryCheck | None:
     """Story check of the picked section: locked Hebrew and picked lines, in order."""
     english: list[str] = []
     hebrew: list[str] = []

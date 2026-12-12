@@ -4,7 +4,7 @@ naturalness). Stub model; invented text with no Hebrew letters.
 
 import ast
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 
@@ -35,7 +35,8 @@ class FailingModel:
 
 
 def scorer(model: object) -> SoftScorer:
-    return SoftScorer(cast("LocalModel", model))
+    # Naturalness never touches the two story models.
+    return SoftScorer(cast("LocalModel", model), cast("Any", None), cast("Any", None))
 
 
 def test_mean_and_penalty() -> None:

@@ -57,7 +57,7 @@ def test_vowel_marks_are_removed_before_scoring() -> None:
     model = StubModel([-1.0])
     soft = scorer(model)
 
-    marked = soft.naturalness("laָ laּ֑,  laׁ!", PRESET)
+    marked = soft.naturalness("la\u05b8 la\u05bc\u0591,  la\u05c1!", PRESET)
     plain = soft.naturalness("la la,  la!", PRESET)
 
     assert marked == plain

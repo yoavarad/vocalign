@@ -72,7 +72,8 @@ class Nli:
         self.ci = int(next(k for k, v in labels.items() if v.lower() == "contradiction"))
 
     def contradiction(self, premise: str, hypothesis: str) -> float:
-        logits = self.s.run(None, feeds(self.s, self.tok.encode(premise, hypothesis)))[0][0].astype(np.float64)
+        out = self.s.run(None, feeds(self.s, self.tok.encode(premise, hypothesis)))
+        logits = np.asarray(out[0])[0].astype(np.float64)
         p = np.exp(logits - logits.max())
         return float(p[self.ci] / p.sum())
 
@@ -90,7 +91,7 @@ class Embed:
 
     def vec(self, text: str) -> np.ndarray:
         enc = self.tok.encode(text)
-        h = self.s.run(None, feeds(self.s, enc))[0][0].astype(np.float64)
+        h = np.asarray(self.s.run(None, feeds(self.s, enc))[0])[0].astype(np.float64)
         if self.cls:
             v = h[0]
         else:
@@ -128,16 +129,16 @@ def main() -> None:
         print(f"  section both directions: mean {mean:.3f} s, max {worst:.3f} s, value {m.both(SECTION_EN, SECTION_BT):.4f}")
     for key in EMBED:
         t = time.perf_counter()
-        m = Embed(key)
+        e = Embed(key)
         load = time.perf_counter() - t
-        print(f"\n== EMBED {key} (load {load:.2f} s, cls={m.cls})")
+        print(f"\n== EMBED {key} (load {load:.2f} s, cls={e.cls})")
         for pid, (a, b) in PAIRS.items():
             t = time.perf_counter()
-            sim = m.similarity(a, b)
+            sim = e.similarity(a, b)
             dt = time.perf_counter() - t
             print(f"  {pid}\tsimilarity {sim:.4f}\t{dt:.3f} s")
-        mean, worst = timed(lambda: m.similarity(SECTION_EN, SECTION_BT))
-        sim = m.similarity(SECTION_EN, SECTION_BT)
+        mean, worst = timed(lambda: e.similarity(SECTION_EN, SECTION_BT))
+        sim = e.similarity(SECTION_EN, SECTION_BT)
         print(f"  section two embeddings: mean {mean:.3f} s, max {worst:.3f} s, value {sim:.4f}")
 
 

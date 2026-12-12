@@ -86,7 +86,7 @@ Significance (**judgment**): 10 pairs is a small sample. Passing shows the model
 
 ## Results
 
-Measured 2026-12-12 on this machine (Intel Core Ultra 7 155H, 22 logical processors, Windows 11), CPU only. Everything below this heading was written after measuring.
+Measured 2026-12-12 on this machine (Intel Core Ultra 7 155H, 22 logical processors, Windows 11), CPU only (**verified**). The pre-registration above was committed in `a28dcc8`, before the first download, and is unchanged since (**verified**, `git log -p` of this file). Everything below this heading was written after measuring (**verified**, same history).
 
 ### Setup
 
@@ -94,11 +94,11 @@ Measured 2026-12-12 on this machine (Intel Core Ultra 7 155H, 22 logical process
 - Install: `uv venv --python 3.12 data/spikes/models/story-venv` then `uv pip install -r spikes/story/requirements.txt` (onnxruntime 1.32.0, tokenizers 0.23.3, numpy 2.5.5) installed cleanly on Windows in about 3 s from the uv cache, with no torch in the environment (**verified**, `uv pip list`). tokenizers pulls in huggingface-hub, which is never called (**verified**).
 - Every session reported only `CPUExecutionProvider` (**verified**, asserted in `measure.py`).
 - Scores are identical across two runs (**verified**); times vary by up to about 50 % between runs (**verified**).
-- **Not done: the 7B was not loaded on the GPU during timing.** The issue asks for it; this task's instructions allowed reading only the downloaded story files under `data/`, and the 7B's GGUF and llama.cpp libraries live there. Times below are without the 7B resident (**verified**); whether the 7B slows the CPU models is **unverified**.
+- **Not done: the 7B was not loaded on the GPU during timing.** [ydk:req:softscore/story-model-selection] rule 1 and [ydk:nfr:softscore/story-cpu-time] ask for it (bar 3 above omits it by mistake), so eligibility under rule 2 is shown only without the 7B; this task's instructions allowed reading only the downloaded story files under `data/`, and the 7B's GGUF and llama.cpp libraries live there. Times below are without the 7B resident (**verified**); whether the 7B slows the CPU models is **unverified**.
 
 ### Candidates
 
-Licenses: each repository declares its license only in the model card's metadata and has no LICENSE file (**verified**, API file listing and card read). Apache 2.0 and MIT both allow personal and research use (**verified**, standard texts). bge's card also says "The released models can be used for commercial purposes free of charge" (**verified**). The NLI models were trained on SNLI and MultiNLI and the embedding models on many datasets with their own licenses; whether those bind the weights is **unverified** (**judgment**: not a blocker for personal and research use).
+Licenses: each repository declares its license only in the model card's metadata and has no LICENSE file (**verified**, API file listing and card read). The Apache License 2.0 text (apache.org/licenses/LICENSE-2.0.txt, SHA-256 `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`) was read: section 2 grants a perpetual, worldwide, no-charge copyright license to reproduce and distribute the Work (**verified**). The MIT text that bge's card links (FlagEmbedding `LICENSE`, SHA-256 `587a673933425dbc36ec61268d3b954051b2d3ef3c9b322ede357976055ffdd5`) was read: it permits use "without restriction" with the notice kept (**verified**). Both allow personal and research use (**judgment** from those texts). bge's card also says "The released models can be used for commercial purposes free of charge" (**verified**). The NLI models were trained on SNLI and MultiNLI and the embedding models on many datasets with their own licenses; whether those bind the weights is **unverified** (**judgment**: not a blocker for personal and research use).
 
 | Key | Repository | Revision | File | Size (bytes) | SHA-256 | License |
 |---|---|---|---|---|---|---|
@@ -108,7 +108,7 @@ Licenses: each repository declares its license only in the model card's metadata
 | all-minilm-l6-v2 | [sentence-transformers/all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) | `1110a243fdf4706b3f48f1d95db1a4f5529b4d41` | `onnx/model.onnx` (FP32) | 90,405,214 | `6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452` | Apache 2.0 |
 | bge-small-en-v1.5 | [BAAI/bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5) | `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a` | `onnx/model.onnx` (FP32) | 133,093,490 | `828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35` | MIT |
 
-All sizes and SHA-256 are **verified**: computed on the downloaded files and matched to the repositories' LFS hashes. Each model also needs its `tokenizer.json` (DeBERTa 8.66 MB, MiniLM2 1.36 MB, all-MiniLM 0.47 MB, bge 0.71 MB) and `config.json`; the embedding models need `1_Pooling/config.json` (all-MiniLM: mean pooling; bge: CLS-token pooling, **verified**). Their hashes are printed by `fetch.py`.
+All sizes and SHA-256 are **verified**: computed on the downloaded files and matched to the repositories' LFS hashes. Each model also needs its `tokenizer.json` (DeBERTa 8.66 MB, MiniLM2 1.36 MB, all-MiniLM 0.47 MB, bge 0.71 MB) and `config.json`; the embedding models need `1_Pooling/config.json` (all-MiniLM: mean pooling; bge: CLS-token pooling, **verified**). Their hashes are printed by `fetch.py` (**verified**, run output).
 
 - The manifest's proposed `nli-deberta-v3-small` in FP32 is 568,032,787 bytes, over the 500 MB limit (**verified**, API listing), so it was measured only as the published 8-bit AVX2 file. This CPU has AVX2 and no AVX-512 (**verified**, docs/research/models.md).
 - All three NLI models output contradiction at index 0 (**verified**, `config.json` `id2label`).
@@ -174,18 +174,18 @@ Timing section, mean of 10 runs after one warm-up, two runs of the script (**ver
 | all-MiniLM-L6-v2, two embeddings | 0.249 s (0.277) | 0.374 s (0.546) |
 | bge-small-en-v1.5, two embeddings | 0.285 s (0.309) | 0.272 s (0.336) |
 
-Per pair (first call, no warm-up): NLI both directions 0.12 to 0.34 s, embeddings 0.05 to 0.41 s (**verified**, `measure.py` output). Load time per model 1.4 to 2.6 s (**verified**).
+Per pair (first call, no warm-up, runs 1 and 2): NLI both directions 0.12 to 0.34 s, embeddings 0.05 to 0.41 s; a third run after a type-only script fix gave the same scores and up to 0.55 s per embedding pair (**verified**, `measure.py` output). Load time per model 1.4 to 2.6 s (**verified**).
 
 ## Proposal (pending user approval)
 
-By the pre-registered rules (**judgment** only where marked):
+By the pre-registered rules; numbers are **verified** from the tables above, choices follow the pre-registered rules, and other **judgment** is marked:
 
 - **NLI: cross-encoder/nli-deberta-v3-xsmall**, `onnx/model.onnx` at `a150876415327c80daeff35ca6f68f5ed8cf5c24`, 284 MB, Apache 2.0. Largest gap (0.9982); all three NLI candidates meet bar 1, and the margins differ only in the third decimal (**judgment**: the choice between them is not meaningful on 10 pairs; deberta-v3-small 8-bit would do as well).
 - **Embedding: sentence-transformers/all-MiniLM-L6-v2**, `onnx/model.onnx` at `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`, 90 MB, Apache 2.0, mean pooling. Larger gap (0.6807 against 0.4675).
 - **story_contradiction_limit = 0.5** (unchanged placeholder; meets bar 1 with 5 of 5 and 0 of 5).
 - **story_similarity_floor = 0.65** (0.7629 minus 0.10, rounded down to 0.05; meets bar 2 with 0 of 5).
-- **CPU time**: 0.62 + 0.25 = about 0.87 s per 8-line section (run 1; run 2 about 1.00 s), under the 2 s limit, without the 7B on the GPU.
-- Setup (proposed): `VOCALIGN_NLI_MODEL` and `VOCALIGN_EMBED_MODEL` point at the two `model.onnx` files; each file's `tokenizer.json` and `config.json` (and `1_Pooling/config.json` for the embedding) sit beside it in the same folder layout as the repository.
+- **CPU time**: 0.62 + 0.25 = about 0.87 s per 8-line section (run 1; run 2 about 1.00 s), under the 2 s limit without the 7B on the GPU (**verified**); with the 7B resident **unverified**.
+- Setup (**judgment**, proposal): `VOCALIGN_NLI_MODEL` and `VOCALIGN_EMBED_MODEL` point at the two `model.onnx` files; each file's `tokenizer.json` and `config.json` (and `1_Pooling/config.json` for the embedding) sit beside it in the same folder layout as the repository.
 
 Significance (**judgment**): 10 pairs is a small sample, and every candidate separates them with a wide margin, so these numbers show the models are not obviously unfit and say little about which is better. Back-translated lyric lines are shorter and stranger than these sentences; the real check is the user's ratings at the decision point. A floor of 0.65 sits about 0.11 below the weakest paraphrase here (P5), so looser back-translations may be flagged lost more often than these pairs suggest (**unverified**).
 
@@ -193,4 +193,5 @@ Open for the user:
 
 1. Approve or change the two models and the two limits.
 2. Accept the CPU time measured without the 7B, or ask for a re-run with the 7B on the GPU.
-3. Whether the NLI model should be the 8-bit deberta-v3-small (172 MB, smaller file, slightly slower here) instead of the FP32 xsmall (284 MB).
+3. The preset JSON (`src/vocalign/scorer/presets/song-feel.json`) still holds the 0.5 floor placeholder; issue #101 (ONNX adapters, final story limits) sets it after approval, as #97 scopes the JSON out.
+4. Whether the NLI model should be the 8-bit deberta-v3-small (172 MB, smaller file, slightly slower here) instead of the FP32 xsmall (284 MB).

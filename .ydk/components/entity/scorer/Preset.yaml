@@ -64,7 +64,7 @@ fields:
     required: true
     default: 0.65
     constraints: "-1 to 1"
-    description: "Step 2 addition (proposed): similarity below this marks the story lost; 0.65 proposed by docs/research/story-models.md for all-MiniLM-L6-v2, pending user approval; the preset JSON still holds the 0.5 placeholder until T-story-adapters"
+    description: "Step 2 addition (proposed): similarity below this marks the story lost; 0.65 proposed by docs/research/story-models.md for all-MiniLM-L6-v2, pending user approval; the preset JSON still holds the 0.5 placeholder until issue #101 (T-story-adapters)"
   naturalness_weight:
     type: number
     required: true

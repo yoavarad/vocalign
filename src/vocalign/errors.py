@@ -64,6 +64,22 @@ class OutputFileUnwritable(VocalignError):
         self.reason = reason
 
 
+class OutputDirNotEmpty(VocalignError):
+    """ydk:exception:cli/OutputDirNotEmpty: also raised when it cannot be created."""
+
+    def __init__(self, path: str | Path, reason: str | None = None) -> None:
+        super().__init__(
+            "OUTPUT_DIR_NOT_EMPTY",
+            f"{path} is not empty; choose a new folder"
+            if reason is None
+            else f"cannot create {path}: {reason}",
+            [],
+            EXIT_INVALID_INPUT,
+        )
+        self.path = path
+        self.reason = reason
+
+
 class ModelUnavailable(VocalignError):
     """ydk:exception:models/ModelUnavailable"""
 

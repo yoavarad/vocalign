@@ -24,3 +24,4 @@
 - 2026-12-11: Rhyme grading (rich/plain/weak/none by sound) and rhyme group scoring with dropped-rhyme penalty and unreadable-line warnings (#45).
 - 2026-12-11: guard.py no longer blocks PR merge; only PR creation stays blocked outside stage 01 (#68).
 - 2026-12-11: Phrase-boundary and stress-clash rules with cost-aware best-alignment search (DP, never lists fits), StressClash and per-line LineRules result; latency test times check_line (#44).
+- 2026-12-12: RatingsStore (vocalign.ratings): ratings template, validation listing every problem, decision-point summary (#108).

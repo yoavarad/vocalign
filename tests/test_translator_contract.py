@@ -140,9 +140,10 @@ def test_effort_frozen() -> None:
 def test_repair_note_bounds() -> None:
     ok = {"hebrew": "שלום", "reasons": ["one syllable too many."]}
     RepairNote(line_id="l1", failing=[ok] * 3)
-    for n in (0, 4):
-        with pytest.raises(ValidationError):
-            RepairNote(line_id="l1", failing=[ok] * n)
+    # Empty when every draft was unusable (ydk:req:translator/repair-round rule 5).
+    RepairNote(line_id="l1", failing=[])
+    with pytest.raises(ValidationError):
+        RepairNote(line_id="l1", failing=[ok] * 4)
 
 
 def test_section_request_needs_lines_and_locked_hebrew() -> None:

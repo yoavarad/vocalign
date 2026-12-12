@@ -3,9 +3,11 @@
 No model, no GPU. Prompts and words are invented.
 """
 
+import gc
 import math
 import sys
 import types
+import weakref
 from pathlib import Path
 from typing import Any, ClassVar
 
@@ -346,3 +348,15 @@ def test_free_gpu_mib_is_none_without_nvidia_smi(
 
     monkeypatch.setattr(adapter.subprocess, "run", missing)
     assert adapter.free_gpu_mib() is None
+
+
+def test_log_callback_outlives_the_model(env: ModelSettings) -> None:
+    # llama.cpp keeps a raw pointer to it and logs while the model is being freed.
+    model = load(env)
+    fake: Dynamic = sys.modules["llama_cpp"]
+    callback = weakref.ref(fake.log_callback)
+    fake.log_callback = None
+    del model
+    FakeLlama.created.clear()
+    gc.collect()
+    assert callback() is not None

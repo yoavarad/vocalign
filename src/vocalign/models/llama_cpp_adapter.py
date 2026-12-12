@@ -73,6 +73,15 @@ def _load_backends(lib_dir: Path) -> None:
     ggml.ggml_backend_load_all_from_path(str(lib_dir).encode())
 
 
+def _keep_forever(callback: object) -> None:
+    """Never free the log callback.
+
+    llama.cpp keeps a raw pointer to it and logs while the model is being freed,
+    also at interpreter exit, so a freed callback crashes the process.
+    """
+    ctypes.pythonapi.Py_IncRef(ctypes.py_object(callback))
+
+
 def _runtime_error(exc: Exception) -> ModelUnavailable:
     return ModelUnavailable(f"runtime error: {exc}", SETUP_HINT)
 
@@ -86,9 +95,7 @@ class LlamaCppModel:
         runtime: str,
         size: int,
         offloaded: tuple[int, int] | None,
-        log_callback: Dynamic,
     ) -> None:
-        self._log_callback = log_callback  # keeps the C callback alive
         self._llm = llm
         self._runtime = runtime
         self._size = size
@@ -124,6 +131,7 @@ class LlamaCppModel:
                 captured.append((int(found.group(1)), int(found.group(2))))
 
         callback = llama_cpp.llama_log_callback(on_log)
+        _keep_forever(callback)
         llama_cpp.llama_log_set(callback, None)
         try:
             llm = llama_cpp.Llama(
@@ -144,7 +152,7 @@ class LlamaCppModel:
                 free_gpu_mib(),
             )
         runtime = f"llama-cpp-python {llama_cpp.__version__}"
-        return cls(llm, runtime, size, offloaded, callback)
+        return cls(llm, runtime, size, offloaded)
 
     def generate(self, prompt: str, sampling: Sampling) -> GeneratedText:
         """Complete the prompt; the result says whether it was cut off at max_tokens."""

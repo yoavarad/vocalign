@@ -21,8 +21,9 @@ testpaths = ["tests"]
 markers = [
     "renikud: needs the real renikud sound tool on this machine (opt-in, deselected by default)",
     "llm: needs the real language model on the GPU (opt-in, deselected by default)",
+    "story: needs the real story models and the tokenizers package (opt-in, deselected by default)",
 ]
-addopts = "-m 'not renikud and not llm'"
+addopts = "-m 'not renikud and not llm and not story'"
 
 [dependency-groups]
 dev = [
@@ -37,4 +38,5 @@ translator = [
     "nvidia-cublas==13.10.0.20 ; sys_platform == 'win32'",
     "nvidia-cuda-nvrtc==13.5.37 ; sys_platform == 'win32'",
     "nvidia-cuda-runtime==13.5.37 ; sys_platform == 'win32'",
+    "tokenizers==0.23.3",
 ]

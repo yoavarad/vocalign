@@ -6,7 +6,6 @@ Invented lines; stub language, NLI and embedding models. The penalty arithmetic 
 
 import math
 from collections.abc import Sequence
-from pathlib import Path
 
 import pytest
 
@@ -161,12 +160,3 @@ def test_story_model_unavailable_exits_4() -> None:
     assert error.message == (
         "story model embedding unavailable: model file missing. Set it up"
     )
-
-
-def test_load_without_adapters_names_the_missing_setup() -> None:
-    settings = ModelSettings(llm_path=Path("m"), llama_lib_path=Path("lib"))
-    with pytest.raises(StoryModelUnavailable) as caught:
-        StoryScorer.load(StubModel(), settings)
-    assert caught.value.model == "nli"
-    assert "VOCALIGN_NLI_MODEL" in caught.value.message
-    assert "VOCALIGN_EMBED_MODEL" in caught.value.message

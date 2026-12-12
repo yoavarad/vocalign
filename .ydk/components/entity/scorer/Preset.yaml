@@ -58,13 +58,13 @@ fields:
     required: true
     default: 0.5
     constraints: "0-1"
-    description: "Step 2 addition (proposed placeholder): contradiction at or above this marks the story reversed; final value set by ydk:req:softscore/story-model-selection before measuring"
+    description: "Step 2 addition (proposed): contradiction at or above this marks the story reversed; 0.5 approved by the user 2026-12-13, see docs/research/story-models.md"
   story_similarity_floor:
     type: number
     required: true
-    default: 0.5
+    default: 0.65
     constraints: "-1 to 1"
-    description: "Step 2 addition (proposed placeholder): similarity below this marks the story lost; final value set by ydk:req:softscore/story-model-selection before measuring"
+    description: "Step 2 addition (proposed): similarity below this marks the story lost; 0.65 for all-MiniLM-L6-v2, approved by the user 2026-12-13, see docs/research/story-models.md; the preset JSON still holds the 0.5 placeholder until issue #101 (T-story-adapters)"
   naturalness_weight:
     type: number
     required: true

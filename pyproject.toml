@@ -20,12 +20,21 @@ build-backend = "uv_build"
 testpaths = ["tests"]
 markers = [
     "renikud: needs the real renikud sound tool on this machine (opt-in, deselected by default)",
+    "llm: needs the real language model on the GPU (opt-in, deselected by default)",
 ]
-addopts = "-m 'not renikud'"
+addopts = "-m 'not renikud and not llm'"
 
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.7",
     "ty>=1.4.0",
+]
+# Not installed by default or in CI: `uv sync --group translator` (docs/research/models.md#setup).
+# The CUDA 13.0 llama-cpp-python wheel is on its GitHub release; PyPI has source only.
+translator = [
+    "llama-cpp-python @ https://github.com/abetlen/llama-cpp-python/releases/download/v0.3.37-cu130/llama_cpp_python-0.3.37-py3-none-win_amd64.whl ; sys_platform == 'win32'",
+    "nvidia-cublas==13.10.0.20 ; sys_platform == 'win32'",
+    "nvidia-cuda-nvrtc==13.5.37 ; sys_platform == 'win32'",
+    "nvidia-cuda-runtime==13.5.37 ; sys_platform == 'win32'",
 ]

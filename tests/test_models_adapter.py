@@ -20,7 +20,9 @@ from vocalign.models import llama_cpp_adapter as adapter
 
 Dynamic = Any  # a llama.cpp object or call result with no stubs
 
-SIZE = adapter.PINNED_BYTES
+# Fake PINNED_BYTES: a file of the real 4.3 GB size fills a Windows CI disk.
+SIZE = 4096
+REAL_PINNED_BYTES = adapter.PINNED_BYTES  # before the fixture patches it
 
 
 class FakeLlama:
@@ -104,6 +106,7 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> ModelSettings:
     FakeLlama.completion_error = None
     FakeLlama.scores_matrix = None
     FakeLlama.offload_line = b"load_tensors: offloaded 33/33 layers to GPU\n"
+    monkeypatch.setattr(adapter, "PINNED_BYTES", SIZE)
     monkeypatch.setitem(sys.modules, "llama_cpp", make_fake_module())
     monkeypatch.setattr(adapter, "_load_backends", lambda lib: None)
     monkeypatch.setattr(adapter, "_add_cuda_dll_dirs", lambda: None)
@@ -324,7 +327,8 @@ def test_describe_names_model_revision_bytes_and_runtime(env: ModelSettings) -> 
         == "dicta-il/dictalm2.0-instruct-GGUF dictalm2.0-instruct.Q4_K_M.gguf"
     )
     assert info["revision"] == "9ed3346a1440643825287abf86e28800005ec9b3"
-    assert info["bytes"] == 4_374_991_808
+    assert info["bytes"] == SIZE
+    assert REAL_PINNED_BYTES == 4_374_991_808
     assert info["runtime"] == "llama-cpp-python 0.3.37"
 
 

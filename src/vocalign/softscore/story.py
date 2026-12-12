@@ -1,11 +1,10 @@
 """The story floor per section (ydk:req:softscore/story-floor, ADR 0011 decision 3).
 
 The two CPU story models sit behind the NliModel and EmbeddingModel seams; their ONNX
-adapters come with T-story-adapters. A suspect section is penalised and flagged,
+adapters are in onnx_adapters. A suspect section is penalised and flagged,
 never rejected.
 """
 
-import importlib
 from collections.abc import Sequence
 from typing import Literal, NamedTuple, Protocol, Self
 
@@ -15,11 +14,6 @@ from vocalign.errors import EXIT_MODEL_UNAVAILABLE, VocalignError
 from vocalign.models import LocalModel, ModelSettings, Sampling
 from vocalign.scorer import Preset
 
-_ADAPTERS = "vocalign.softscore.onnx_adapters"
-_SETUP_HINT = (
-    "story models need VOCALIGN_NLI_MODEL and VOCALIGN_EMBED_MODEL and their ONNX "
-    "adapters (task T-story-adapters)"
-)
 # (proposed) wording; the [INST] wrapper is DictaLM 2.0's instruct format.
 _PROMPT = (
     "[INST] Translate these Hebrew song lines into English. Write exactly one English "
@@ -100,15 +94,10 @@ class StoryScorer:
     @classmethod
     def load(cls, model: LocalModel, settings: ModelSettings) -> Self:
         """Load the two story models; raises StoryModelUnavailable."""
-        try:
-            adapters = importlib.import_module(_ADAPTERS)
-        except ImportError:
-            raise StoryModelUnavailable(
-                "nli", "the ONNX adapter cannot be imported", _SETUP_HINT
-            ) from None
-        return cls(
-            model, adapters.load_nli(settings), adapters.load_embedding(settings)
-        )
+        # Imported here: the adapters import this module.
+        from vocalign.softscore.onnx_adapters import load_embedding, load_nli
+
+        return cls(model, load_nli(settings), load_embedding(settings))
 
     def story(
         self, english_lines: list[str], hebrew_lines: list[str], preset: Preset

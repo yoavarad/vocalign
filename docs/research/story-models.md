@@ -193,7 +193,7 @@ Significance (**judgment**): 10 pairs is a small sample, and every candidate sep
 
 Questions settled by the user's approval: the two models and the two limits, and the re-run beside the 7B (done below). Still open:
 
-1. The preset JSON (`src/vocalign/scorer/presets/song-feel.json`) still holds the 0.5 floor placeholder; issue #101 (ONNX adapters, final story limits) sets it after approval, as #97 scopes the JSON out.
+1. Settled by issue #101: the preset JSON (`src/vocalign/scorer/presets/song-feel.json`) holds the approved 0.65 floor.
 2. Whether the NLI model should be the 8-bit deberta-v3-small (172 MB, smaller file, slightly slower here) instead of the FP32 xsmall (284 MB).
 
 ## CPU time beside the 7B

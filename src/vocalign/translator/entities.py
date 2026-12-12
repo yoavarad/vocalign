@@ -40,10 +40,10 @@ class FailingCandidate(_Frozen):
 
 
 class RepairNote(_Frozen):
-    """ydk:entity:translator/RepairNote."""
+    """ydk:entity:translator/RepairNote: failing is empty with no usable draft."""
 
     line_id: StrictStr
-    failing: Annotated[tuple[FailingCandidate, ...], Field(min_length=1, max_length=3)]
+    failing: Annotated[tuple[FailingCandidate, ...], Field(max_length=3)]
 
 
 # The spec names the field "register", which shadows a pydantic classmethod.

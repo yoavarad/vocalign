@@ -390,6 +390,22 @@ def test_drafts_asked_with_effort_and_section_base_seed() -> None:
     assert base_seed == draft_seed(5, 1, 0)
 
 
+def test_progress_is_called_with_each_phase_in_order() -> None:
+    phases: list[str] = []
+    log = run_section(
+        _song(FOUR),
+        "s",
+        TestTranslator(_pass_share_drafts()),
+        StubSoft(),
+        StubPhonology(),
+        PRESET,
+        Effort(drafts=10),
+        progress=phases.append,
+    )
+    assert phases == ["drafts", "scoring", "repair", "picking", "final"]
+    assert list(log.seconds) == phases
+
+
 def test_no_candidates_gives_zero_pass_share() -> None:
     translator = TestTranslator([], unusable={"wrong_line_count": 10})
     log = _run(_song(FOUR), "s", translator)

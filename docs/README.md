@@ -43,3 +43,4 @@ Terms are defined in [CONTEXT.md](../CONTEXT.md). Setup and usage are in the [pr
 - [story-models.md](research/story-models.md): choice of the NLI and embedding models.
 - [audio.md](research/audio.md): audio alignment accuracy on one song.
 - [karaoke.md](research/karaoke.md): karaoke file format and player choice.
+- [practice-verse.md](research/practice-verse.md): the step 2 practice-verse run.

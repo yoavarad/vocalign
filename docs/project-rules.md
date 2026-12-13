@@ -11,7 +11,8 @@ Singable English-to-Hebrew song translation. Personal use for friends and family
 ## Conventions
 - Prefer YDK workflows over other plugins' workflows (for example superpowers). Use another plugin only where it adds to YDK, never instead of it.
 - Translation methods are pluggable; shared parts must not depend on a specific translator.
-- Copyrighted audio and lyrics are never committed. Exceptions: the cloud fallback sends lyrics out; songs verified free to share may be committed.
+- Copyrighted audio and lyrics are never committed; they stay under `data/` (git-ignored). Exception: songs verified free to share may be committed.
+- AI coding agents may read, print and edit files under `data/`, lyrics included (user decision, 2026-12-13). What an agent reads is sent to its model provider. The product itself still runs offline (`ydk:nfr:system/offline`).
 
 ## Research and measurement
 From the step 0 retrospective (`.ydk/retros/1.md`), accepted 2026-12-11.

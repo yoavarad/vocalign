@@ -21,3 +21,17 @@ All figures below are verified (printed by the harness or read from the run's fi
 - Story check: suspect "lost" yes, "reversed" no.
 
 The limits and the drafts default are unchanged. They are to be revisited with the user.
+
+## Decision point (2026-12-13)
+
+`ydk:req:translator/decision-point`. Sample: one 10-line verse, one rater, one run.
+
+**Outcome: fail.** The rater would not play the verse to friends and would not sing it (user report).
+
+- Lines: 10. Would play to friends: no.
+- The verse was **not sung**, a departure from the rule's step 2. Singability, fun and line marks were not rated.
+- Singable without edits: not measured. The harness prints 10 of 10 only because no line was marked (verified); that figure is not a result.
+- Naturalness against "unnatural" marks: no comparison, because 0 lines were marked. Mean penalty over the 10 lines: 1.4565 (verified).
+- Run pass share: 0.0760, at or above 0.05.
+
+**Direction for step 3** (rule 5): the cloud translator may be used for personal use; the local translator continues as research only.

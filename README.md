@@ -8,11 +8,11 @@ A project to translate English songs into Hebrew lyrics that can be sung on the 
 |---|---|
 | Step 0: research | Done. |
 | Step 1: song model, Hebrew phonology, scorer | Built. One accuracy bar failed (below). |
-| Step 2: local translator, soft scores, picking, ratings | Being built. |
+| Step 2: local translator, soft scores, picking, ratings | `vocalign translate` is built, but has not yet had a real end-to-end run on real models. |
 
 What does not work yet:
 
-- **There is no `vocalign translate` command.** It is task #109 ([PR #129](https://github.com/yoavarad/vocalign/pull/129), not merged). The translator, scoring, picking and ratings code exist as library parts only.
+- **`vocalign translate` has not yet had a real end-to-end run on real models.** Its end-to-end test uses stub models, so translation quality and run time are unknown.
 - The real-model run on a practice verse and the singing test have not happened.
 - **Optional-syllable accuracy failed its 95% bar** (31 of 115 words, [results](docs/research/phonology.md)). The reworked rules ([ADR 0010](docs/adrs/0010-optional-form-rules-v2.md)) are implemented but not measured: they wait for a new hand-checked test set.
 - Lyrics sheets, audio analysis and karaoke output are later steps. The song model is written by hand.
@@ -25,11 +25,11 @@ Needs [uv](https://docs.astral.sh/uv/) and Python 3.12.
 uv sync
 ```
 
-`vocalign score` and `vocalign phonology-test` also need the ReNikud sound tool model, set in `VOCALIGN_RENIKUD_MODEL`: follow [docs/setup-renikud.md](docs/setup-renikud.md).
+`vocalign score`, `phonology-test` and `translate` need the ReNikud sound tool model, set in `VOCALIGN_RENIKUD_MODEL`: follow [docs/setup-renikud.md](docs/setup-renikud.md).
 
-### Step 2 models (optional)
+### Step 2 models
 
-Only the opt-in `llm` and `story` tests use these today. The translator is developed on Windows with a 6 GB NVIDIA GPU.
+`vocalign translate` needs the `translator` group and all four variables below, as well as `VOCALIGN_RENIKUD_MODEL`. The opt-in `llm` and `story` tests use them too; `score` and `phonology-test` do not. The language model runs on the GPU with no CPU fallback; the translator is developed on Windows with a 6 GB NVIDIA GPU.
 
 ```powershell
 uv sync --group translator
@@ -45,6 +45,37 @@ uv sync --group translator
 For the two story models, keep the repository layout: `tokenizer.json` (and, for the NLI model, `config.json`) sits one folder above `onnx/`. Exact revisions are in the research files. A plain `uv sync` removes the `translator` group again.
 
 ## Usage
+
+### Translate
+
+```powershell
+uv run vocalign translate data/song.json --section verse --out-dir data/run1
+```
+
+`SONG` is a hand-written [song model](docs/specs/song-model.md).
+
+| Flag | Meaning |
+|---|---|
+| `--section ID` | Section to translate; required, repeatable. |
+| `--out-dir DIR` | Required. A new or empty folder; its parent must exist. |
+| `--drafts N` | Drafts per section, 1 to 400 (default 40). |
+| `--seed N` | Base seed (default 0). |
+| `--preset ID` | Scoring weights (default `song-feel`). |
+| `--translator NAME` | Default and only one: `local-5a`. |
+| `--rater NICK` | Nickname for the ratings file: up to 20 letters, digits, `_` or `-`. |
+
+Progress and a summary per section (pass share, repaired lines, flagged lines, suspect story) go to stderr. Four files are written to `--out-dir` after every section is done; a failed run leaves none of them:
+
+| File | Content |
+|---|---|
+| `draft.json` | The picked Hebrew lines; `score` can re-score it. |
+| `report.json` | The score report, with story and naturalness filled. |
+| `run-log.json` | Settings, models, candidates, back-translations and timings. |
+| `ratings.json` | A template to fill in by hand after singing. |
+
+These files hold lyrics or translations, so keep them under `data/`.
+
+### Score
 
 Score a Hebrew draft against a song model. Both files are JSON; this example is invented.
 
@@ -94,7 +125,7 @@ lines: 1 pass, 0 fail, 0 unreadable, 0 accepted_locked; rhyme groups dropped: 0;
 
 `uv run vocalign phonology-test TEST_SET.json` measures the sound tool and form rules on a hand-checked set.
 
-Exit codes: 0 ok, 1 internal error, 2 invalid input, 3 sound tool unavailable, 4 language or story model unavailable (not reachable from the current commands). `--debug` prints the traceback of internal errors.
+Exit codes: 0 ok, 1 internal error, 2 invalid input, 3 sound tool unavailable, 4 language or story model unavailable. `--debug` prints the traceback of internal errors.
 
 ## Tests
 
@@ -128,7 +159,7 @@ Tests that need real models are deselected by default and never run in CI. They 
 | `src/vocalign/scorer/` | Hard rules, rhyme, penalties, presets |
 | `src/vocalign/models/` | Local language model adapter |
 | `src/vocalign/softscore/` | Naturalness and story floor |
-| `src/vocalign/translator/`, `translate/` | Translator contract, local translator, section pipeline, repair |
+| `src/vocalign/translator/`, `src/vocalign/translate/` | Translator contract, local translator, section pipeline, repair |
 | `src/vocalign/picker/`, `ratings/` | Candidate picking, ratings file |
 | `spikes/` | Throwaway research scripts |
 | `tests/` | Tests and invented fixtures |

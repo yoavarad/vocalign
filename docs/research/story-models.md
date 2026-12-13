@@ -187,7 +187,7 @@ By the pre-registered rules; numbers are **verified** from the tables above, cho
 - **story_contradiction_limit = 0.5** (unchanged placeholder; meets bar 1 with 5 of 5 and 0 of 5).
 - **story_similarity_floor = 0.65** (0.7629 minus 0.10, rounded down to 0.05; meets bar 2 with 0 of 5).
 - **CPU time**: 0.62 + 0.25 = about 0.87 s per 8-line section (run 1; run 2 about 1.00 s), under the 2 s limit without the 7B on the GPU (**verified**); beside the resident 7B about 0.79 s idle and 0.86 s while it generates (**verified**, below).
-- Setup (**judgment**, proposal): `VOCALIGN_NLI_MODEL` and `VOCALIGN_EMBED_MODEL` point at the two `model.onnx` files; each file's `tokenizer.json` and `config.json` (and `1_Pooling/config.json` for the embedding) sit beside it in the same folder layout as the repository.
+- Setup (**judgment**, proposal): `VOCALIGN_NLI_MODEL` and `VOCALIGN_EMBED_MODEL` point at the two `model.onnx` files; the repository's folder layout is kept: `tokenizer.json` (and `config.json` for the NLI model) sits one folder above `onnx/`.
 
 Significance (**judgment**): 10 pairs is a small sample, and every candidate separates them with a wide margin, so these numbers show the models are not obviously unfit and say little about which is better. Back-translated lyric lines are shorter and stranger than these sentences; the real check is the user's ratings at the decision point. A floor of 0.65 sits about 0.11 below the weakest paraphrase here (P5), so looser back-translations may be flagged lost more often than these pairs suggest (**unverified**).
 

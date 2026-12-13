@@ -43,12 +43,20 @@ from vocalign.translate import (
     run_pass_share,
     run_section,
 )
-from vocalign.translator import Effort, Local5a, Translator, UnknownTranslator
+from vocalign.translator import (
+    Effort,
+    Local5a,
+    Translator,
+    UnknownTranslator,
+    get_translator,
+    registered_names,
+)
 
 BUILT_TOOLS = ["renikud"]  # phonikud joins once its adapter is built
 
-# Translators by registry name, built on the loaded language model. Names are
-# known before any model loads, so an unknown --translator fails first.
+# Built-in translators, built on the loaded language model; registered ones are
+# ready made. Both are known before a model loads, so an unknown
+# --translator fails first.
 TRANSLATORS: dict[str, Callable[[LocalModel], Translator]] = {"local-5a": Local5a}
 
 # The pinned story models (ydk:lib:softscore/nli-model, embedding-model).
@@ -216,8 +224,9 @@ def _translate(args: argparse.Namespace) -> int:
     """ydk:cli:vocalign/translate: check, load, run each section, then write all."""
     start = time.perf_counter()
     run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    if args.translator not in TRANSLATORS:
-        raise UnknownTranslator(args.translator, sorted(TRANSLATORS))
+    names = sorted({*TRANSLATORS, *registered_names()})
+    if args.translator not in names:
+        raise UnknownTranslator(args.translator, names)
     out = Path(args.out_dir)
     created = _claim_out_dir(out)
     written: list[Path] = []
@@ -229,7 +238,12 @@ def _translate(args: argparse.Namespace) -> int:
         model = load_language_model()
         soft = load_soft_scorer(model)
         phonology = Phonology(make_sound_tool("renikud"))
-        translator = TRANSLATORS[args.translator](model)
+        # A registered translator wins over the built-in of the same name.
+        translator = (
+            get_translator(args.translator)
+            if args.translator in registered_names()
+            else TRANSLATORS[args.translator](model)
+        )
         effort = Effort(drafts=args.drafts, seed=args.seed)
         logs = [
             run_section(

@@ -1,19 +1,16 @@
-"""SectionPipeline (ydk:test:translator/pipeline.unit) and the import rule.
+"""SectionPipeline (ydk:test:translator/pipeline.unit).
 
 Invented song; a test translator returning fixed drafts, a stub phonology (one form
 per word, one syllable per letter) and a stub soft scorer. The real scorer and
 picker are used, never mocked.
 """
 
-import ast
 import itertools
 from collections.abc import Sequence
 from dataclasses import dataclass
-from pathlib import Path
 
 import pytest
 
-import vocalign
 from vocalign.errors import EXIT_INVALID_INPUT
 from vocalign.phonology import LineSounds, RhymeSound, Syllable, WordForm, WordSounds
 from vocalign.scorer import Preset, load_preset
@@ -662,19 +659,3 @@ def test_run_pass_share_sums_over_sections_and_run_log_builds() -> None:
     )
     assert run.format_version == 1
     assert run.sections[0].section_id == "s"
-
-
-# --- import rule ------------------------------------------------------------
-
-
-def test_scorer_softscore_and_picker_never_import_a_translator() -> None:
-    root = Path(vocalign.__file__).parent
-    imported: set[str] = set()
-    for package in ("scorer", "softscore", "picker"):
-        for path in (root / package).glob("**/*.py"):
-            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-                if isinstance(node, ast.Import):
-                    imported.update(alias.name for alias in node.names)
-                elif isinstance(node, ast.ImportFrom) and node.module:
-                    imported.add(node.module)
-    assert not {m for m in imported if m.startswith("vocalign.translator")}

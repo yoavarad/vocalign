@@ -45,3 +45,11 @@ From the step 2 Stage 01 spec (`docs/specs/step2-overview.md`, ADR 0011), 2026-1
 - Run logs and ratings files hold Hebrew and back-translations: they stay under `data/`; findings docs copy numbers only.
 - Commands never overwrite a non-empty output folder, so a filled ratings file cannot be lost.
 - Story models stay "(proposed)" until the research task has read their licenses and measured them.
+
+## Step 2 retro rules
+From the step 2 retrospective (`.ydk/retros/88.md`), accepted 2026-12-19.
+- Run the real models end to end once, on a small input, as soon as the first command path exists.
+- A merge requires every check on the exact head commit to have succeeded; the absence of a failure is not enough.
+- Tests never create large real files; patch pinned sizes down.
+- Before the next translation method is judged, check meaning per line, not only per section.
+- Report a metric as not measured when its inputs were not collected, even if the tool prints a number.
